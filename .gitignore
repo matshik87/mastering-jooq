@@ -1,0 +1,6 @@
+.gradle
+*/target/
+target/
+.idea/
+gradle/wrapper/gradle-wrapper.jar
+.attach_pid*
