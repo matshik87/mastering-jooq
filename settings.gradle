@@ -1,0 +1,2 @@
+rootProject.name = 'spring-with-jooq'
+include('chpt-01')
