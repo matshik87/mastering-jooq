@@ -1,5 +1,4 @@
 dependencies {
-//    implementation("mysql:mysql-connector-java:8.2.0")
     implementation("org.springframework.boot:spring-boot-starter")
     implementation("org.springframework.boot:spring-boot-starter-jooq")
     implementation "org.springframework.boot:spring-boot-starter-web"

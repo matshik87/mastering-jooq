@@ -42,8 +42,11 @@ allprojects {
     apply plugin: 'org.liquibase.gradle'
     buildDir = 'target/'
 
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
+    kotlin {
+        jvmToolchain {
+            languageVersion.set(JavaLanguageVersion.of(17))
+        }
+    }
 
     repositories {
         mavenLocal()
@@ -51,7 +54,7 @@ allprojects {
     }
 
     dependencies {
-        implementation("com.mysql:mysql-connector-j:8.2.0")
+        implementation("com.mysql:mysql-connector-j")
         implementation("org.jetbrains.kotlin:kotlin-stdlib")
         implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
         implementation("org.jetbrains.kotlin:kotlin-reflect")
