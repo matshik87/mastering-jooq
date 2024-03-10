@@ -1,4 +1,4 @@
-package jooq
+package org.packt.jooq
 
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
