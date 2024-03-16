@@ -25,7 +25,7 @@ buildscript {
 ext {
     appVersion = "1.0.0-SNAPSHOT"
     baseGroup = "org.packt.jooq"
-    testContainersVersion = '1.18.1'
+    jooqVersion = '3.18.9'
     mockitoVersion = '3.2.0'
     assertJVersion = '3.22.0'
     awaitilityVersion = '4.2.0'
@@ -54,7 +54,6 @@ allprojects {
     }
 
     dependencies {
-        implementation("com.mysql:mysql-connector-j")
         implementation("org.jetbrains.kotlin:kotlin-stdlib")
         implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
         implementation("org.jetbrains.kotlin:kotlin-reflect")
