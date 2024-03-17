@@ -9,4 +9,5 @@ http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
     <include file="db/changeSets/employee_schema.sql"/>
     <include file="db/changeSets/customer_schema.sql"/>
     <include file="db/changeSets/order_schema.sql"/>
+    <include file="db/changeSets/customerdetails_table.sql"/>
 </databaseChangeLog>
