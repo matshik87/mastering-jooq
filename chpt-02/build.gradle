@@ -26,7 +26,7 @@ dependencies {
 }
 
 version = appVersion
-group = "${baseGroup}.chpt01"
+group = "${baseGroup}.chpt02"
 
 test {
     useJUnitPlatform()
