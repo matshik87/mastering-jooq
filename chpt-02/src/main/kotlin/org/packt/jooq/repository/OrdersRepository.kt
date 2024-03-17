@@ -2,8 +2,10 @@ package org.packt.jooq.repository
 
 import org.jooq.DSLContext
 import org.packt.jooq.api.queries.OrderByDateRequest
+import org.packt.jooq.api.responses.CustomerWithOrderDate
 import org.packt.jooq.model.office.OrderEntity
 import org.packt.jooq.model.schema.tables.Order.Companion.ORDER
+import org.packt.jooq.model.schema.tables.references.CUSTOMER
 import org.springframework.stereotype.Repository
 
 @Repository
@@ -19,5 +21,12 @@ class OrdersRepository(private var context: DSLContext) {
         return context.selectFrom(getTableReference())
                 .where(condition)
                 .fetchInto(OrderEntity::class.java)
+    }
+    fun getCustomersWithOrderName(): List<CustomerWithOrderDate>? {
+        return context.select(CUSTOMER.CUSTOMER_NAME, ORDER.ORDER_DATE)
+                .from(ORDER)
+                .leftJoin(CUSTOMER).using(CUSTOMER.CUSTOMER_NUMBER)
+                .orderBy(ORDER.ORDER_DATE.desc())
+                .fetchInto(CustomerWithOrderDate::class.java)
     }
 }
