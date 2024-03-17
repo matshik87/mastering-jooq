@@ -7,7 +7,9 @@ import org.packt.jooq.model.office.OrderEntity
 import org.packt.jooq.model.schema.tables.Order.Companion.ORDER
 import org.packt.jooq.model.schema.tables.references.CUSTOMER
 import org.springframework.stereotype.Repository
+import org.springframework.transaction.annotation.Transactional
 
+@Transactional(readOnly = true)
 @Repository
 class OrdersRepository(private var context: DSLContext) {
     private fun getTableReference() = ORDER
@@ -22,6 +24,7 @@ class OrdersRepository(private var context: DSLContext) {
                 .where(condition)
                 .fetchInto(OrderEntity::class.java)
     }
+
     fun getCustomersWithOrderName(): List<CustomerWithOrderDate>? {
         return context.select(CUSTOMER.CUSTOMER_NAME, ORDER.ORDER_DATE)
                 .from(ORDER)
