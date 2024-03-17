@@ -9,7 +9,10 @@ import kotlin.collections.List
 import org.jooq.Catalog
 import org.jooq.Table
 import org.jooq.impl.SchemaImpl
+import org.packt.jooq.model.schema.tables.Customer
+import org.packt.jooq.model.schema.tables.Employee
 import org.packt.jooq.model.schema.tables.Office
+import org.packt.jooq.model.schema.tables.Order
 
 
 /**
@@ -26,13 +29,31 @@ open class DefaultSchema : SchemaImpl("", DefaultCatalog.DEFAULT_CATALOG) {
     }
 
     /**
+     * The table <code>customer</code>.
+     */
+    val CUSTOMER: Customer get() = Customer.CUSTOMER
+
+    /**
+     * The table <code>employee</code>.
+     */
+    val EMPLOYEE: Employee get() = Employee.EMPLOYEE
+
+    /**
      * The table <code>office</code>.
      */
     val OFFICE: Office get() = Office.OFFICE
 
+    /**
+     * The table <code>order</code>.
+     */
+    val ORDER: Order get() = Order.ORDER
+
     override fun getCatalog(): Catalog = DefaultCatalog.DEFAULT_CATALOG
 
     override fun getTables(): List<Table<*>> = listOf(
-        Office.OFFICE
+        Customer.CUSTOMER,
+        Employee.EMPLOYEE,
+        Office.OFFICE,
+        Order.ORDER
     )
 }
