@@ -8,7 +8,7 @@ import org.packt.jooq.model.schema.tables.references.OFFICE
 import org.springframework.stereotype.Repository
 
 @Repository
-class OfficeRepository(val context: DSLContext) {
+class OfficeRepository(private val context: DSLContext) {
     fun findOfficesInTerritory(territory: String): MutableList<Office> {
         return context.selectFrom(OFFICE)
                 .where(org.packt.jooq.model.schema.tables.Office.OFFICE.TERRITORY.equal(territory))
