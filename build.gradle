@@ -54,6 +54,7 @@ allprojects {
     }
 
     dependencies {
+        implementation("com.mysql:mysql-connector-j")
         implementation("org.jetbrains.kotlin:kotlin-stdlib")
         implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
         implementation("org.jetbrains.kotlin:kotlin-reflect")

@@ -1,4 +1,4 @@
-CREATE TABLE `office` (
+CREATE TABLE `office`.`office` (
   `office_code`         VARCHAR(10) NOT NULL,
   `city`                VARCHAR(50) DEFAULT NULL,
   `phone`               VARCHAR(50) NOT NULL,
