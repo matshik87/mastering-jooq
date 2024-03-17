@@ -7,6 +7,7 @@ package org.packt.jooq.model.schema.tables.references
 import org.packt.jooq.model.schema.tables.Customer
 import org.packt.jooq.model.schema.tables.Customerdetail
 import org.packt.jooq.model.schema.tables.Employee
+import org.packt.jooq.model.schema.tables.Manager
 import org.packt.jooq.model.schema.tables.Office
 import org.packt.jooq.model.schema.tables.Order
 
@@ -26,6 +27,11 @@ val CUSTOMERDETAIL: Customerdetail = Customerdetail.CUSTOMERDETAIL
  * The table <code>employee</code>.
  */
 val EMPLOYEE: Employee = Employee.EMPLOYEE
+
+/**
+ * The table <code>manager</code>.
+ */
+val MANAGER: Manager = Manager.MANAGER
 
 /**
  * The table <code>office</code>.

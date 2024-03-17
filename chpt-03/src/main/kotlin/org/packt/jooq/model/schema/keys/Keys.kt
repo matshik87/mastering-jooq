@@ -11,11 +11,13 @@ import org.jooq.impl.Internal
 import org.packt.jooq.model.schema.tables.Customer
 import org.packt.jooq.model.schema.tables.Customerdetail
 import org.packt.jooq.model.schema.tables.Employee
+import org.packt.jooq.model.schema.tables.Manager
 import org.packt.jooq.model.schema.tables.Office
 import org.packt.jooq.model.schema.tables.Order
 import org.packt.jooq.model.schema.tables.records.CustomerRecord
 import org.packt.jooq.model.schema.tables.records.CustomerdetailRecord
 import org.packt.jooq.model.schema.tables.records.EmployeeRecord
+import org.packt.jooq.model.schema.tables.records.ManagerRecord
 import org.packt.jooq.model.schema.tables.records.OfficeRecord
 import org.packt.jooq.model.schema.tables.records.OrderRecord
 
@@ -30,6 +32,7 @@ val KEY_CUSTOMER_PRIMARY: UniqueKey<CustomerRecord> = Internal.createUniqueKey(C
 val KEY_CUSTOMERDETAIL_CUSTOMERDETAIL_ADDRESS_LINE_FIRST_UK: UniqueKey<CustomerdetailRecord> = Internal.createUniqueKey(Customerdetail.CUSTOMERDETAIL, DSL.name("KEY_customerdetail_customerdetail_address_line_first_uk"), arrayOf(Customerdetail.CUSTOMERDETAIL.ADDRESS_LINE_FIRST), true)
 val KEY_CUSTOMERDETAIL_PRIMARY: UniqueKey<CustomerdetailRecord> = Internal.createUniqueKey(Customerdetail.CUSTOMERDETAIL, DSL.name("KEY_customerdetail_PRIMARY"), arrayOf(Customerdetail.CUSTOMERDETAIL.CUSTOMER_NUMBER), true)
 val KEY_EMPLOYEE_PRIMARY: UniqueKey<EmployeeRecord> = Internal.createUniqueKey(Employee.EMPLOYEE, DSL.name("KEY_employee_PRIMARY"), arrayOf(Employee.EMPLOYEE.EMPLOYEE_NUMBER), true)
+val KEY_MANAGER_PRIMARY: UniqueKey<ManagerRecord> = Internal.createUniqueKey(Manager.MANAGER, DSL.name("KEY_manager_PRIMARY"), arrayOf(Manager.MANAGER.MANAGER_ID), true)
 val KEY_OFFICE_OFFICE_POSTAL_CODE_UK: UniqueKey<OfficeRecord> = Internal.createUniqueKey(Office.OFFICE, DSL.name("KEY_office_office_postal_code_uk"), arrayOf(Office.OFFICE.POSTAL_CODE), true)
 val KEY_OFFICE_PRIMARY: UniqueKey<OfficeRecord> = Internal.createUniqueKey(Office.OFFICE, DSL.name("KEY_office_PRIMARY"), arrayOf(Office.OFFICE.OFFICE_CODE), true)
 val KEY_ORDER_PRIMARY: UniqueKey<OrderRecord> = Internal.createUniqueKey(Order.ORDER, DSL.name("KEY_order_PRIMARY"), arrayOf(Order.ORDER.ORDER_ID), true)
