@@ -1,9 +1,11 @@
 package org.packt.jooq.api
 
-import org.packt.jooq.model.office.Order
+import org.packt.jooq.api.queries.OrderByDateRequest
+import org.packt.jooq.model.office.OrderEntity
 import org.packt.jooq.repository.OrdersRepository
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 
@@ -11,7 +13,12 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/orders")
 class OrdersController(val repository: OrdersRepository) {
     @GetMapping
-    fun getAllOrders(): ResponseEntity<List<Order>> {
+    fun getAllOrders(): ResponseEntity<List<OrderEntity>> {
         return ResponseEntity.ok(repository.findAll())
+    }
+
+    @GetMapping("/requiredDate")
+    fun getOrderByRequiredDate(@RequestBody query: OrderByDateRequest): ResponseEntity<List<OrderEntity>> {
+        return ResponseEntity.ok(repository.getOrdersByRequiredDateRange(query))
     }
 }

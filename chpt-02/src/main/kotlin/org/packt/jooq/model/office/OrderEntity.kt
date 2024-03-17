@@ -3,7 +3,7 @@ package org.packt.jooq.model.office
 import java.math.BigDecimal
 import java.time.LocalDate
 
-class Order(
+class OrderEntity(
         var orderId: Long?,
         var orderDate: LocalDate?,
         var requiredDate: LocalDate?,
