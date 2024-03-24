@@ -10,6 +10,9 @@ import org.packt.jooq.model.schema.tables.Employee
 import org.packt.jooq.model.schema.tables.Manager
 import org.packt.jooq.model.schema.tables.Office
 import org.packt.jooq.model.schema.tables.Order
+import org.packt.jooq.model.schema.tables.Orderdetail
+import org.packt.jooq.model.schema.tables.Product
+import org.packt.jooq.model.schema.tables.Productline
 
 
 
@@ -42,3 +45,18 @@ val OFFICE: Office = Office.OFFICE
  * The table <code>order</code>.
  */
 val ORDER: Order = Order.ORDER
+
+/**
+ * The table <code>orderdetail</code>.
+ */
+val ORDERDETAIL: Orderdetail = Orderdetail.ORDERDETAIL
+
+/**
+ * The table <code>product</code>.
+ */
+val PRODUCT: Product = Product.PRODUCT
+
+/**
+ * The table <code>productline</code>.
+ */
+val PRODUCTLINE: Productline = Productline.PRODUCTLINE

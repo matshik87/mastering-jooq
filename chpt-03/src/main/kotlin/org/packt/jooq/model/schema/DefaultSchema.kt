@@ -15,6 +15,9 @@ import org.packt.jooq.model.schema.tables.Employee
 import org.packt.jooq.model.schema.tables.Manager
 import org.packt.jooq.model.schema.tables.Office
 import org.packt.jooq.model.schema.tables.Order
+import org.packt.jooq.model.schema.tables.Orderdetail
+import org.packt.jooq.model.schema.tables.Product
+import org.packt.jooq.model.schema.tables.Productline
 
 
 /**
@@ -60,6 +63,21 @@ open class DefaultSchema : SchemaImpl("", DefaultCatalog.DEFAULT_CATALOG) {
      */
     val ORDER: Order get() = Order.ORDER
 
+    /**
+     * The table <code>orderdetail</code>.
+     */
+    val ORDERDETAIL: Orderdetail get() = Orderdetail.ORDERDETAIL
+
+    /**
+     * The table <code>product</code>.
+     */
+    val PRODUCT: Product get() = Product.PRODUCT
+
+    /**
+     * The table <code>productline</code>.
+     */
+    val PRODUCTLINE: Productline get() = Productline.PRODUCTLINE
+
     override fun getCatalog(): Catalog = DefaultCatalog.DEFAULT_CATALOG
 
     override fun getTables(): List<Table<*>> = listOf(
@@ -68,6 +86,9 @@ open class DefaultSchema : SchemaImpl("", DefaultCatalog.DEFAULT_CATALOG) {
         Employee.EMPLOYEE,
         Manager.MANAGER,
         Office.OFFICE,
-        Order.ORDER
+        Order.ORDER,
+        Orderdetail.ORDERDETAIL,
+        Product.PRODUCT,
+        Productline.PRODUCTLINE
     )
 }
