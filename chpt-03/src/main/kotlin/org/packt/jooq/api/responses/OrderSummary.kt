@@ -4,7 +4,7 @@ import java.math.BigDecimal
 
 data class OrderSummary(
         val orderLineNumber: Int,
-        val itemsCount: BigDecimal,
+        val itemsCount: Int,
         val total: BigDecimal
 ) {
 }
