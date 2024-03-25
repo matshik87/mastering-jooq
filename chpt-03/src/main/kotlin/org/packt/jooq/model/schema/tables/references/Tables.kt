@@ -11,6 +11,7 @@ import org.packt.jooq.model.schema.tables.Manager
 import org.packt.jooq.model.schema.tables.Office
 import org.packt.jooq.model.schema.tables.Order
 import org.packt.jooq.model.schema.tables.Orderdetail
+import org.packt.jooq.model.schema.tables.Payment
 import org.packt.jooq.model.schema.tables.Product
 import org.packt.jooq.model.schema.tables.Productline
 
@@ -50,6 +51,11 @@ val ORDER: Order = Order.ORDER
  * The table <code>orderdetail</code>.
  */
 val ORDERDETAIL: Orderdetail = Orderdetail.ORDERDETAIL
+
+/**
+ * The table <code>payment</code>.
+ */
+val PAYMENT: Payment = Payment.PAYMENT
 
 /**
  * The table <code>product</code>.

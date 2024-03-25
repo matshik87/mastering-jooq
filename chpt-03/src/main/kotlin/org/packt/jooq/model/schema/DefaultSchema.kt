@@ -16,6 +16,7 @@ import org.packt.jooq.model.schema.tables.Manager
 import org.packt.jooq.model.schema.tables.Office
 import org.packt.jooq.model.schema.tables.Order
 import org.packt.jooq.model.schema.tables.Orderdetail
+import org.packt.jooq.model.schema.tables.Payment
 import org.packt.jooq.model.schema.tables.Product
 import org.packt.jooq.model.schema.tables.Productline
 
@@ -69,6 +70,11 @@ open class DefaultSchema : SchemaImpl("", DefaultCatalog.DEFAULT_CATALOG) {
     val ORDERDETAIL: Orderdetail get() = Orderdetail.ORDERDETAIL
 
     /**
+     * The table <code>payment</code>.
+     */
+    val PAYMENT: Payment get() = Payment.PAYMENT
+
+    /**
      * The table <code>product</code>.
      */
     val PRODUCT: Product get() = Product.PRODUCT
@@ -88,6 +94,7 @@ open class DefaultSchema : SchemaImpl("", DefaultCatalog.DEFAULT_CATALOG) {
         Office.OFFICE,
         Order.ORDER,
         Orderdetail.ORDERDETAIL,
+        Payment.PAYMENT,
         Product.PRODUCT,
         Productline.PRODUCTLINE
     )

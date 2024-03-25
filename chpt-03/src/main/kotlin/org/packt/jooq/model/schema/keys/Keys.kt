@@ -15,6 +15,7 @@ import org.packt.jooq.model.schema.tables.Manager
 import org.packt.jooq.model.schema.tables.Office
 import org.packt.jooq.model.schema.tables.Order
 import org.packt.jooq.model.schema.tables.Orderdetail
+import org.packt.jooq.model.schema.tables.Payment
 import org.packt.jooq.model.schema.tables.Product
 import org.packt.jooq.model.schema.tables.Productline
 import org.packt.jooq.model.schema.tables.records.CustomerRecord
@@ -24,6 +25,7 @@ import org.packt.jooq.model.schema.tables.records.ManagerRecord
 import org.packt.jooq.model.schema.tables.records.OfficeRecord
 import org.packt.jooq.model.schema.tables.records.OrderRecord
 import org.packt.jooq.model.schema.tables.records.OrderdetailRecord
+import org.packt.jooq.model.schema.tables.records.PaymentRecord
 import org.packt.jooq.model.schema.tables.records.ProductRecord
 import org.packt.jooq.model.schema.tables.records.ProductlineRecord
 
@@ -44,6 +46,8 @@ val KEY_OFFICE_PRIMARY: UniqueKey<OfficeRecord> = Internal.createUniqueKey(Offic
 val KEY_ORDER_PRIMARY: UniqueKey<OrderRecord> = Internal.createUniqueKey(Order.ORDER, DSL.name("KEY_order_PRIMARY"), arrayOf(Order.ORDER.ORDER_ID), true)
 val KEY_ORDERDETAIL_ORDERDETAIL_UK: UniqueKey<OrderdetailRecord> = Internal.createUniqueKey(Orderdetail.ORDERDETAIL, DSL.name("KEY_orderdetail_orderdetail_uk"), arrayOf(Orderdetail.ORDERDETAIL.ORDER_ID, Orderdetail.ORDERDETAIL.PRODUCT_ID), true)
 val KEY_ORDERDETAIL_PRIMARY: UniqueKey<OrderdetailRecord> = Internal.createUniqueKey(Orderdetail.ORDERDETAIL, DSL.name("KEY_orderdetail_PRIMARY"), arrayOf(Orderdetail.ORDERDETAIL.ORDERDETAIL_ID), true)
+val KEY_PAYMENT_CHECK_NUMBER_UK: UniqueKey<PaymentRecord> = Internal.createUniqueKey(Payment.PAYMENT, DSL.name("KEY_payment_check_number_uk"), arrayOf(Payment.PAYMENT.CHECK_NUMBER), true)
+val KEY_PAYMENT_PRIMARY: UniqueKey<PaymentRecord> = Internal.createUniqueKey(Payment.PAYMENT, DSL.name("KEY_payment_PRIMARY"), arrayOf(Payment.PAYMENT.CUSTOMER_NUMBER, Payment.PAYMENT.CHECK_NUMBER), true)
 val KEY_PRODUCT_PRIMARY: UniqueKey<ProductRecord> = Internal.createUniqueKey(Product.PRODUCT, DSL.name("KEY_product_PRIMARY"), arrayOf(Product.PRODUCT.PRODUCT_ID), true)
 val KEY_PRODUCTLINE_PRIMARY: UniqueKey<ProductlineRecord> = Internal.createUniqueKey(Productline.PRODUCTLINE, DSL.name("KEY_productline_PRIMARY"), arrayOf(Productline.PRODUCTLINE.PRODUCT_LINE, Productline.PRODUCTLINE.CODE), true)
 val KEY_PRODUCTLINE_PRODUCTLINE_UK: UniqueKey<ProductlineRecord> = Internal.createUniqueKey(Productline.PRODUCTLINE, DSL.name("KEY_productline_productline_uk"), arrayOf(Productline.PRODUCTLINE.PRODUCT_LINE), true)
@@ -59,4 +63,5 @@ val EMPLOYEE_OFFICE_FK: ForeignKey<EmployeeRecord, OfficeRecord> = Internal.crea
 val ORDER_CUSTOMER_FK: ForeignKey<OrderRecord, CustomerRecord> = Internal.createForeignKey(Order.ORDER, DSL.name("order_customer_fk"), arrayOf(Order.ORDER.CUSTOMER_NUMBER), org.packt.jooq.model.schema.keys.KEY_CUSTOMER_PRIMARY, arrayOf(Customer.CUSTOMER.CUSTOMER_NUMBER), true)
 val ORDERDETAIL_ORDER_FK: ForeignKey<OrderdetailRecord, OrderRecord> = Internal.createForeignKey(Orderdetail.ORDERDETAIL, DSL.name("orderdetail_order_fk"), arrayOf(Orderdetail.ORDERDETAIL.ORDER_ID), org.packt.jooq.model.schema.keys.KEY_ORDER_PRIMARY, arrayOf(Order.ORDER.ORDER_ID), true)
 val ORDERDETAIL_PRODUCT_FK: ForeignKey<OrderdetailRecord, ProductRecord> = Internal.createForeignKey(Orderdetail.ORDERDETAIL, DSL.name("orderdetail_product_fk"), arrayOf(Orderdetail.ORDERDETAIL.PRODUCT_ID), org.packt.jooq.model.schema.keys.KEY_PRODUCT_PRIMARY, arrayOf(Product.PRODUCT.PRODUCT_ID), true)
+val PAYMENT_CUSTOMER_FK: ForeignKey<PaymentRecord, CustomerRecord> = Internal.createForeignKey(Payment.PAYMENT, DSL.name("payment_customer_fk"), arrayOf(Payment.PAYMENT.CUSTOMER_NUMBER), org.packt.jooq.model.schema.keys.KEY_CUSTOMER_PRIMARY, arrayOf(Customer.CUSTOMER.CUSTOMER_NUMBER), true)
 val PRODUCT_PRODUCTLINE_FK: ForeignKey<ProductRecord, ProductlineRecord> = Internal.createForeignKey(Product.PRODUCT, DSL.name("product_productline_fk"), arrayOf(Product.PRODUCT.PRODUCT_LINE, Product.PRODUCT.CODE), org.packt.jooq.model.schema.keys.KEY_PRODUCTLINE_PRIMARY, arrayOf(Productline.PRODUCTLINE.PRODUCT_LINE, Productline.PRODUCTLINE.CODE), true)

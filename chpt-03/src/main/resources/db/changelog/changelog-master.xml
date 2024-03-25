@@ -13,4 +13,5 @@ http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
     <include file="db/changeSets/manager-table.sql"/>
     <include file="db/changeSets/product_schema.sql"/>
     <include file="db/changeSets/order_detail_schema.sql"/>
+    <include file="db/changeSets/payment_schema.sql"/>
 </databaseChangeLog>
