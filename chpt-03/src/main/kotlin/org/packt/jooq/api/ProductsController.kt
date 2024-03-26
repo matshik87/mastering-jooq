@@ -15,4 +15,9 @@ class ProductsController(val repository: ProductRepository) {
     fun getAllCustomersByOrderDate(@PathVariable idik: Long): ResponseEntity<List<ProductWithPrice>> {
         return ResponseEntity.ok(repository.getShortDescriptionById(idik))
     }
+
+    @GetMapping("/byCollation/{collation}")
+    fun getProductNamesByCollation(@PathVariable collation: String): ResponseEntity<List<String?>> {
+        return ResponseEntity.ok(repository.productsInOrder(collation))
+    }
 }
