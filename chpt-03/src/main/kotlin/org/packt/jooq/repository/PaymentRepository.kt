@@ -2,10 +2,13 @@ package org.packt.jooq.repository
 
 import org.jooq.DSLContext
 import org.packt.jooq.api.responses.InvoiceToDate
+import org.packt.jooq.api.responses.PaymentAmountWithDate
 import org.packt.jooq.model.schema.tables.references.PAYMENT
 import org.springframework.stereotype.Repository
+import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
 
+@Transactional(readOnly = true)
 @Repository
 class PaymentRepository(private val context: DSLContext) {
     fun getPaymentsForCustomer(customerNumber: Long): List<InvoiceToDate> {
@@ -26,5 +29,12 @@ class PaymentRepository(private val context: DSLContext) {
                 .from(PAYMENT)
                 .where(PAYMENT.CUSTOMER_NUMBER.eq(customerNumber))
                 .fetch { InvoiceToDate(it.value1(), it.value2()) }
+    }
+
+    fun getPaymentsByDate(date: LocalDate): List<PaymentAmountWithDate> {
+        return context.select(PAYMENT.INVOICE_AMOUNT, PAYMENT.PAYMENT_DATE.cast(LocalDate::class.java).`as`("date"))
+                .from(PAYMENT)
+                .where(PAYMENT.PAYMENT_DATE.cast(LocalDate::class.java).eq(date))
+                .fetch { PaymentAmountWithDate(it!!.value1(), it.value2()) }
     }
 }
