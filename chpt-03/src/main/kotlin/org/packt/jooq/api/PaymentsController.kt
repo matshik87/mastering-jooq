@@ -13,6 +13,6 @@ import org.springframework.web.bind.annotation.RestController
 class PaymentsController(val repository: PaymentRepository) {
     @GetMapping("/{customerNumber}")
     fun getAllCustomersByOrderDate(@PathVariable customerNumber: Long): ResponseEntity<List<InvoiceToDate>> {
-        return ResponseEntity.ok(repository.getPaymentsForCustomer(customerNumber))
+        return ResponseEntity.ok(repository.getPaymentsForCustomer2(customerNumber))
     }
 }

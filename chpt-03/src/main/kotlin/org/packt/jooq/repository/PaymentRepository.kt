@@ -17,4 +17,14 @@ class PaymentRepository(private val context: DSLContext) {
                 .where(PAYMENT.CUSTOMER_NUMBER.eq(customerNumber))
                 .fetch { InvoiceToDate(it.value1(), it.value2()) }
     }
+
+    fun getPaymentsForCustomer2(customerNumber: Long): List<InvoiceToDate> {
+        return context.select(
+                PAYMENT.INVOICE_AMOUNT.coerce(String::class.java).`as`("invoiceAmount"),
+                PAYMENT.CACHING_DATE.coerce(LocalDate::class.java).`as`("cachingDate")
+        )
+                .from(PAYMENT)
+                .where(PAYMENT.CUSTOMER_NUMBER.eq(customerNumber))
+                .fetch { InvoiceToDate(it.value1(), it.value2()) }
+    }
 }
