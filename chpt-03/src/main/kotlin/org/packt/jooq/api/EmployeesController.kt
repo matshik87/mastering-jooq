@@ -1,5 +1,6 @@
 package org.packt.jooq.api
 
+import org.packt.jooq.api.responses.EmployeeDetailsSalary
 import org.packt.jooq.model.office.Employee
 import org.packt.jooq.repository.EmployeeRepository
 import org.springframework.http.ResponseEntity
@@ -14,5 +15,10 @@ class EmployeesController(private val repository: EmployeeRepository) {
     @GetMapping("/{id}")
     fun getAllOrders(@PathVariable id: String): ResponseEntity<List<Employee>> {
         return ResponseEntity.ok(repository.getTitleByEmployeeId(id))
+    }
+
+    @GetMapping("/bySalary/{baseSalary}")
+    fun getShortDetailsByBaseSalary(@PathVariable baseSalary: Int): ResponseEntity<List<EmployeeDetailsSalary>> {
+        return ResponseEntity.ok(repository.getEmployeesUpToSalary(baseSalary))
     }
 }
