@@ -19,6 +19,7 @@ import org.packt.jooq.model.schema.tables.Orderdetail
 import org.packt.jooq.model.schema.tables.Payment
 import org.packt.jooq.model.schema.tables.Product
 import org.packt.jooq.model.schema.tables.Productline
+import org.packt.jooq.model.schema.tables.Sale
 
 
 /**
@@ -84,6 +85,11 @@ open class DefaultSchema : SchemaImpl("", DefaultCatalog.DEFAULT_CATALOG) {
      */
     val PRODUCTLINE: Productline get() = Productline.PRODUCTLINE
 
+    /**
+     * The table <code>sale</code>.
+     */
+    val SALE: Sale get() = Sale.SALE
+
     override fun getCatalog(): Catalog = DefaultCatalog.DEFAULT_CATALOG
 
     override fun getTables(): List<Table<*>> = listOf(
@@ -96,6 +102,7 @@ open class DefaultSchema : SchemaImpl("", DefaultCatalog.DEFAULT_CATALOG) {
         Orderdetail.ORDERDETAIL,
         Payment.PAYMENT,
         Product.PRODUCT,
-        Productline.PRODUCTLINE
+        Productline.PRODUCTLINE,
+        Sale.SALE
     )
 }

@@ -14,6 +14,7 @@ import org.packt.jooq.model.schema.tables.Orderdetail
 import org.packt.jooq.model.schema.tables.Payment
 import org.packt.jooq.model.schema.tables.Product
 import org.packt.jooq.model.schema.tables.Productline
+import org.packt.jooq.model.schema.tables.Sale
 
 
 
@@ -66,3 +67,8 @@ val PRODUCT: Product = Product.PRODUCT
  * The table <code>productline</code>.
  */
 val PRODUCTLINE: Productline = Productline.PRODUCTLINE
+
+/**
+ * The table <code>sale</code>.
+ */
+val SALE: Sale = Sale.SALE
