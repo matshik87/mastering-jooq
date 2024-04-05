@@ -2,3 +2,4 @@ rootProject.name = 'spring-with-jooq'
 include('chpt-01')
 include('chpt-02')
 include('chpt-03')
+include('chpt-04')
