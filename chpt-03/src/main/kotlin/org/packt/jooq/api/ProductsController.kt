@@ -1,0 +1,23 @@
+package org.packt.jooq.api
+
+import org.packt.jooq.api.responses.ProductWithPrice
+import org.packt.jooq.repository.ProductRepository
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
+
+@RestController
+@RequestMapping("/products")
+class ProductsController(val repository: ProductRepository) {
+    @GetMapping("/{idik}")
+    fun getAllCustomersByOrderDate(@PathVariable idik: Long): ResponseEntity<List<ProductWithPrice>> {
+        return ResponseEntity.ok(repository.getShortDescriptionById(idik))
+    }
+
+    @GetMapping("/byCollation/{collation}")
+    fun getProductNamesByCollation(@PathVariable collation: String): ResponseEntity<List<String?>> {
+        return ResponseEntity.ok(repository.productsInOrder(collation))
+    }
+}
