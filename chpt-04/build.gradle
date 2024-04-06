@@ -62,6 +62,7 @@ jooq {
                         directory = 'target/generated-schema'
                     }
                     generate {
+                        daos = true
                         implicitJoinPathsAsKotlinProperties = true
                         kotlinSetterJvmNameAnnotationsOnIsPrefix = true
                         pojosAsKotlinDataClasses = true
