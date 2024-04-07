@@ -1,0 +1,29 @@
+package org.packt.jooq.repository.office
+
+import org.jooq.DSLContext
+import org.jooq.impl.DAOImpl
+import org.packt.jooq.model.office.OfficeEntity
+import org.packt.jooq.model.schema.tables.pojos.Office
+import org.packt.jooq.model.schema.tables.records.OfficeRecord
+import org.packt.jooq.model.schema.tables.references.OFFICE
+import org.springframework.stereotype.Repository
+import org.springframework.transaction.annotation.Transactional
+
+@Transactional(readOnly = true)
+@Repository
+class OfficeRepositoryImpl(private val context: DSLContext) :
+        DAOImpl<OfficeRecord, Office, String>(OFFICE, Office::class.java, context.configuration()),
+        OfficeRepository {
+    override fun findOfficesInTerritory(territory: String): MutableList<OfficeEntity> {
+        return context.selectFrom(OFFICE)
+                .where(org.packt.jooq.model.schema.tables.Office.OFFICE.TERRITORY.equal(territory))
+                .fetchInto(OfficeEntity::class.java);
+    }
+
+    override fun findAllOfficeEntities(): List<OfficeEntity> {
+        return context.selectFrom(OFFICE)
+                .fetchInto(OfficeEntity::class.java);
+    }
+
+    override fun getId(instance: Office?): String? = instance?.officeCode
+}
