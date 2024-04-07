@@ -1,7 +1,7 @@
 package org.packt.jooq.api
 
 import org.packt.jooq.model.schema.tables.pojos.Sale
-import org.packt.jooq.repository.SalesRespository
+import org.packt.jooq.repository.sales.SalesRespository
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable

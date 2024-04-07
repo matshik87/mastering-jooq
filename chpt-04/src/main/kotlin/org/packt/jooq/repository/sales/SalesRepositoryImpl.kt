@@ -1,4 +1,4 @@
-package org.packt.jooq.repository
+package org.packt.jooq.repository.sales
 
 import org.jooq.DSLContext
 import org.jooq.impl.DAOImpl
