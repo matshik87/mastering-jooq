@@ -1,0 +1,12 @@
+package org.packt.jooq.repository.employee
+
+import org.jooq.DAO
+import org.packt.jooq.api.responses.EmployeeDetailsSalary
+import org.packt.jooq.model.schema.tables.pojos.Employee
+import org.packt.jooq.model.schema.tables.records.EmployeeRecord
+
+interface EmployeeRepository : DAO<EmployeeRecord, Employee, Long> {
+    fun getTitleByEmployeeId(officeCode: String): List<org.packt.jooq.model.office.Employee>
+
+    fun getEmployeesUpToSalary(salary: Int): List<EmployeeDetailsSalary>
+}
