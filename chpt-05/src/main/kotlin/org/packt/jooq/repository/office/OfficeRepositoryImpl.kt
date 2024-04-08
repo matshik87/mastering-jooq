@@ -2,6 +2,7 @@ package org.packt.jooq.repository.office
 
 import org.jooq.DSLContext
 import org.jooq.impl.DAOImpl
+import org.jooq.impl.DSL
 import org.packt.jooq.model.office.OfficeEntity
 import org.packt.jooq.model.schema.tables.pojos.Office
 import org.packt.jooq.model.schema.tables.records.OfficeRecord
@@ -23,6 +24,12 @@ class OfficeRepositoryImpl(private val context: DSLContext) :
     override fun findAllOfficeEntities(): List<OfficeEntity> {
         return context.selectFrom(OFFICE)
                 .fetchInto(OfficeEntity::class.java);
+    }
+
+    override fun getOfficeWithCity(): List<Office> {
+        return context.select(DSL.nvl(OFFICE.CITY, "N/A").`as`(OFFICE.CITY), OFFICE.asterisk().except(OFFICE.CITY))
+                .from(OFFICE)
+                .fetchInto(Office::class.java)
     }
 
     override fun getId(instance: Office?): String? = instance?.officeCode

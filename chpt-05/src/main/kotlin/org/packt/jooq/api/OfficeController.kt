@@ -1,6 +1,7 @@
 package org.packt.jooq.api
 
 import org.packt.jooq.model.office.OfficeEntity
+import org.packt.jooq.model.schema.tables.pojos.Office
 import org.packt.jooq.repository.office.OfficeRepository
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -16,8 +17,13 @@ class OfficeController(val repository: OfficeRepository) {
         return ResponseEntity.ok(repository.findAllOfficeEntities());
     }
 
-    @GetMapping(value = ["/{territory}"])
+    @GetMapping(value = ["/territory/{territory}"])
     fun getOfficeByTerritory(@PathVariable territory: String): ResponseEntity<List<OfficeEntity>> {
         return ResponseEntity.ok(repository.findOfficesInTerritory(territory));
+    }
+
+    @GetMapping(value = ["/cities"])
+    fun getOfficeWithCity(): ResponseEntity<List<Office>> {
+        return ResponseEntity.ok(repository.getOfficeWithCity());
     }
 }

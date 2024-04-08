@@ -3,6 +3,7 @@ package org.packt.jooq.repository.order
 import org.jooq.DSLContext
 import org.jooq.Record3
 import org.jooq.impl.DAOImpl
+import org.jooq.impl.DSL
 import org.jooq.impl.DSL.sum
 import org.jooq.impl.DSL.`val`
 import org.packt.jooq.api.responses.OrderSummary
@@ -17,8 +18,7 @@ import java.math.BigDecimal
 @Repository
 class OrderDetailsRepositoryImpl(private val context: DSLContext) :
         DAOImpl<OrderdetailRecord, Orderdetail, Long>(ORDERDETAIL, Orderdetail::class.java, context.configuration()),
-        OrderDetailsRepository
-{
+        OrderDetailsRepository {
     override fun getAllOrderLinesSummary(): List<OrderSummary> {
         return context.select(
                 ORDERDETAIL.ORDER_LINE_NUMBER.`as`("orderLineNumber"),
@@ -44,6 +44,13 @@ class OrderDetailsRepositoryImpl(private val context: DSLContext) :
                 .fetch {
                     mapRecordToObject(it)
                 }
+    }
+
+    override fun getOrderDetailsForMinimalOrders(): List<Orderdetail> {
+        return context.selectFrom(ORDERDETAIL)
+                .orderBy(ORDERDETAIL.QUANTITY_ORDERED)
+                .limit(DSL.field(DSL.select(DSL.min(ORDERDETAIL.QUANTITY_ORDERED)).from(ORDERDETAIL)))
+                .fetchInto(Orderdetail::class.java)
     }
 
     private fun mapRecordToObject(it: Record3<Int?, BigDecimal, BigDecimal>) =

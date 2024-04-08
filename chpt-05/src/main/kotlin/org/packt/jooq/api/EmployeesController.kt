@@ -21,4 +21,9 @@ class EmployeesController(private val repository: EmployeeRepository) {
     fun getShortDetailsByBaseSalary(@PathVariable baseSalary: Int): ResponseEntity<List<EmployeeDetailsSalary>> {
         return ResponseEntity.ok(repository.getEmployeesUpToSalary(baseSalary))
     }
+
+    @GetMapping("/page/{page}")
+    fun getEmployeesByPage(@PathVariable page: Int): ResponseEntity<List<org.packt.jooq.model.schema.tables.pojos.Employee>> {
+        return ResponseEntity.ok(repository.getEmployees(page))
+    }
 }

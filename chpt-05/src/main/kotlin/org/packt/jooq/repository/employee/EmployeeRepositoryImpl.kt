@@ -31,5 +31,13 @@ class EmployeeRepositoryImpl(private val context: DSLContext) :
                 .toList()
     }
 
+    override fun getEmployees(perPage: Int): List<Employee> {
+        val limit = 5
+        val offset = limit * perPage
+        return context.selectFrom(EMPLOYEE)
+                .limit(offset, limit)
+                .fetchInto(Employee::class.java)
+    }
+
     override fun getId(instance: Employee?): Long? = instance?.employeeNumber
 }

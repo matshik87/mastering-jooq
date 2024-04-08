@@ -8,4 +8,5 @@ import org.packt.jooq.model.schema.tables.records.OfficeRecord
 interface OfficeRepository : DAO<OfficeRecord, Office, String> {
     fun findOfficesInTerritory(territory: String): MutableList<OfficeEntity>
     fun findAllOfficeEntities(): List<OfficeEntity>
+    fun getOfficeWithCity(): List<Office>
 }
