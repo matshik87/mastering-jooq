@@ -26,4 +26,9 @@ class OfficeController(val repository: OfficeRepository) {
     fun getOfficeWithCity(): ResponseEntity<List<Office>> {
         return ResponseEntity.ok(repository.getOfficeWithCity());
     }
+
+    @GetMapping(value = ["/cities/{pattern}"])
+    fun getOfficeWithCity(@PathVariable pattern: String): ResponseEntity<List<Office>> {
+        return ResponseEntity.ok(repository.getOfficesMatchingPattern(pattern));
+    }
 }

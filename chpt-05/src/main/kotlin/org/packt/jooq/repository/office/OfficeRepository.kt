@@ -9,4 +9,5 @@ interface OfficeRepository : DAO<OfficeRecord, Office, String> {
     fun findOfficesInTerritory(territory: String): MutableList<OfficeEntity>
     fun findAllOfficeEntities(): List<OfficeEntity>
     fun getOfficeWithCity(): List<Office>
+    fun getOfficesMatchingPattern(pattern: String): List<Office>
 }

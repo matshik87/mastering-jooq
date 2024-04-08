@@ -32,5 +32,13 @@ class OfficeRepositoryImpl(private val context: DSLContext) :
                 .fetchInto(Office::class.java)
     }
 
+    override fun getOfficesMatchingPattern(pattern: String): List<Office> {
+        return context.selectFrom(OFFICE)
+                .where(OFFICE.OFFICE_CODE.`in`(DSL.select(OFFICE.OFFICE_CODE)
+                        .from(OFFICE)
+                        .where(OFFICE.CITY.like("${pattern}%"))))
+                .fetchInto(Office::class.java)
+    }
+
     override fun getId(instance: Office?): String? = instance?.officeCode
 }
