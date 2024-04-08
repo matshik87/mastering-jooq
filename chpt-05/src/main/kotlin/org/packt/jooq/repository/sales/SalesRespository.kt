@@ -1,4 +1,4 @@
-package org.packt.jooq.repository
+package org.packt.jooq.repository.sales
 
 import org.packt.jooq.model.schema.tables.pojos.Sale
 

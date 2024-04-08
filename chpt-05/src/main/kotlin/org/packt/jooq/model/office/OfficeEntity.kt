@@ -2,7 +2,7 @@ package org.packt.jooq.model.office
 
 import java.io.Serializable
 
-class Office(
+class OfficeEntity(
         var officeCode: String?,
         var addressLineFirst: String?,
         var addressLineSecond: String?,

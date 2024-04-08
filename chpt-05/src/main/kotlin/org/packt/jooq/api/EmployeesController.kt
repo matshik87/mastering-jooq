@@ -2,7 +2,7 @@ package org.packt.jooq.api
 
 import org.packt.jooq.api.responses.EmployeeDetailsSalary
 import org.packt.jooq.model.office.Employee
-import org.packt.jooq.repository.EmployeeRepository
+import org.packt.jooq.repository.employee.EmployeeRepository
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable

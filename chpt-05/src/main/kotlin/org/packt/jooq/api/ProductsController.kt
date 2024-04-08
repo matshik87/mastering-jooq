@@ -1,7 +1,7 @@
 package org.packt.jooq.api
 
 import org.packt.jooq.api.responses.ProductWithPrice
-import org.packt.jooq.repository.ProductRepository
+import org.packt.jooq.repository.product.ProductRepository
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
