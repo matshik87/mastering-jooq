@@ -10,4 +10,5 @@ interface EmployeeRepository : DAO<EmployeeRecord, Employee, Long> {
 
     fun getEmployeesUpToSalary(salary: Int): List<EmployeeDetailsSalary>
     fun getEmployees(limit: Int): List<Employee>
+    fun getEmployeesWithSalaryGreaterThanAverage(): List<Employee>
 }

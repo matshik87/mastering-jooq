@@ -9,6 +9,7 @@ import org.packt.jooq.model.schema.tables.records.EmployeeRecord
 import org.packt.jooq.model.schema.tables.references.EMPLOYEE
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
+import java.math.BigDecimal
 
 @Transactional(readOnly = true)
 @Repository
@@ -36,6 +37,13 @@ class EmployeeRepositoryImpl(private val context: DSLContext) :
         val offset = limit * perPage
         return context.selectFrom(EMPLOYEE)
                 .limit(offset, limit)
+                .fetchInto(Employee::class.java)
+    }
+
+    override fun getEmployeesWithSalaryGreaterThanAverage(): List<Employee> {
+        return context.select(EMPLOYEE)
+                .from(EMPLOYEE)
+                .where(EMPLOYEE.SALARY.coerce(BigDecimal::class.java).ge(DSL.select(DSL.avg(EMPLOYEE.SALARY).plus(25000)).from(EMPLOYEE)))
                 .fetchInto(Employee::class.java)
     }
 

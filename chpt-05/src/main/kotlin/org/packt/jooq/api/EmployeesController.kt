@@ -26,4 +26,9 @@ class EmployeesController(private val repository: EmployeeRepository) {
     fun getEmployeesByPage(@PathVariable page: Int): ResponseEntity<List<org.packt.jooq.model.schema.tables.pojos.Employee>> {
         return ResponseEntity.ok(repository.getEmployees(page))
     }
+
+    @GetMapping("/avgSalary")
+    fun getEmployeesByPage(): ResponseEntity<List<org.packt.jooq.model.schema.tables.pojos.Employee>> {
+        return ResponseEntity.ok(repository.getEmployeesWithSalaryGreaterThanAverage())
+    }
 }
