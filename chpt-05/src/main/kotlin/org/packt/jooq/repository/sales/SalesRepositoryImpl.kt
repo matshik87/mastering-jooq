@@ -2,6 +2,7 @@ package org.packt.jooq.repository.sales
 
 import org.jooq.DSLContext
 import org.jooq.impl.DAOImpl
+import org.jooq.impl.DSL
 import org.packt.jooq.model.schema.tables.pojos.Sale
 import org.packt.jooq.model.schema.tables.records.SaleRecord
 import org.packt.jooq.model.schema.tables.references.SALE
@@ -22,6 +23,18 @@ class SalesRepositoryImpl(private val context: DSLContext) :
         return context.selectFrom(SALE)
                 .where(SALE.SALE_.gt(limit))
                 .orderBy(SALE.SALE_.asc())
+                .fetchInto(Sale::class.java)
+    }
+
+    override fun findSalesForAverage(): List<Sale> {
+        val avgSale = DSL.avg(SALE.SALE_).`as`("avgs").coerce(Double::class.java)
+        val sen = SALE.EMPLOYEE_NUMBER.`as`("sen")
+        val asTable = DSL.table(DSL.select(avgSale, sen)
+                .from(SALE)
+                .groupBy(SALE.EMPLOYEE_NUMBER))
+        return context.select(SALE.SALE_ID, SALE.SALE_)
+                .from(SALE, asTable)
+                .where(SALE.EMPLOYEE_NUMBER.eq(sen).and(SALE.SALE_.lt(avgSale)))
                 .fetchInto(Sale::class.java)
     }
 

@@ -20,4 +20,9 @@ class SalesController(val repository: SalesRespository) {
     fun getProductNamesByCollation(@PathVariable limit: Double): ResponseEntity<List<Sale>> {
         return ResponseEntity.ok(repository.findSaleAscGtLimit(limit))
     }
+
+    @GetMapping("/avg")
+    fun getAvgSale(): ResponseEntity<List<Sale>> {
+        return ResponseEntity.ok(repository.findSalesForAverage())
+    }
 }

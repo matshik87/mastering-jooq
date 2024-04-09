@@ -5,4 +5,5 @@ import org.packt.jooq.model.schema.tables.pojos.Sale
 interface SalesRespository {
     fun findSaleByFiscalYear(year: Int): List<Sale>
     fun findSaleAscGtLimit(limit: Double): List<Sale>
+    fun findSalesForAverage(): List<Sale>
 }
