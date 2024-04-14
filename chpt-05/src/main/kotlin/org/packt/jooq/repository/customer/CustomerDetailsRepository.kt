@@ -5,4 +5,5 @@ import org.packt.jooq.model.schema.tables.pojos.Customerdetail
 import org.packt.jooq.model.schema.tables.records.CustomerdetailRecord
 
 interface CustomerDetailsRepository : DAO<CustomerdetailRecord, Customerdetail, Long> {
+    fun getCustomerDetailsFromCities(): List<Customerdetail>
 }

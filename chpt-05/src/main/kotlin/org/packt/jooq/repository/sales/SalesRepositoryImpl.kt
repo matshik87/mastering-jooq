@@ -38,5 +38,13 @@ class SalesRepositoryImpl(private val context: DSLContext) :
                 .fetchInto(Sale::class.java)
     }
 
+    override fun findLargestSalesPerEmployees(): List<Sale> {
+        return context.select(SALE.EMPLOYEE_NUMBER, SALE.FISCAL_YEAR, DSL.max(SALE.SALE_).`as`("SALE"))
+                .from(SALE)
+                .groupBy(SALE.EMPLOYEE_NUMBER, SALE.FISCAL_YEAR)
+                .orderBy(SALE.FISCAL_YEAR)
+                .fetchInto(Sale::class.java)
+    }
+
     override fun getId(instance: Sale): Long? = instance.saleId
 }

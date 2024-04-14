@@ -20,4 +20,9 @@ class CustomerDetailsController(val repository: CustomerDetailsRepository) {
     fun getById(@PathVariable id: Long): ResponseEntity<Customerdetail?> {
         return ResponseEntity.ok(repository.findById(id))
     }
+
+    @GetMapping("/details/byOffice")
+    fun getCustomerDetailsByOffice(): ResponseEntity<List<Customerdetail?>> {
+        return ResponseEntity.ok(repository.getCustomerDetailsFromCities())
+    }
 }

@@ -25,4 +25,9 @@ class SalesController(val repository: SalesRespository) {
     fun getAvgSale(): ResponseEntity<List<Sale>> {
         return ResponseEntity.ok(repository.findSalesForAverage())
     }
+
+    @GetMapping("/annual")
+    fun getMaxPerYear(): ResponseEntity<List<Sale>> {
+        return ResponseEntity.ok(repository.findLargestSalesPerEmployees())
+    }
 }
