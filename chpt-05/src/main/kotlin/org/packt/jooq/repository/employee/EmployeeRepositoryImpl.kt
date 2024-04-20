@@ -4,8 +4,10 @@ import org.jooq.DSLContext
 import org.jooq.impl.DAOImpl
 import org.jooq.impl.DSL
 import org.packt.jooq.api.responses.EmployeeDetailsSalary
+import org.packt.jooq.model.office.PersonBaseDetails
 import org.packt.jooq.model.schema.tables.pojos.Employee
 import org.packt.jooq.model.schema.tables.records.EmployeeRecord
+import org.packt.jooq.model.schema.tables.references.CUSTOMER
 import org.packt.jooq.model.schema.tables.references.EMPLOYEE
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
@@ -45,6 +47,21 @@ class EmployeeRepositoryImpl(private val context: DSLContext) :
                 .from(EMPLOYEE)
                 .where(EMPLOYEE.SALARY.coerce(BigDecimal::class.java).ge(DSL.select(DSL.avg(EMPLOYEE.SALARY).plus(25000)).from(EMPLOYEE)))
                 .fetchInto(Employee::class.java)
+    }
+
+    override fun getBasicDetailsUnion(): List<PersonBaseDetails> {
+        return context.select(DSL.concat(EMPLOYEE.FIRST_NAME, DSL.inline(" "),
+                EMPLOYEE.LAST_NAME).`as`("fullname"),
+                DSL.`inline`("Employee").`as`("contactType")
+        )
+                .from(EMPLOYEE)
+                .union(DSL.select(
+                        DSL.concat(CUSTOMER.CONTACT_FIRST_NAME,
+                                DSL.inline(" "),
+                                CUSTOMER.CONTACT_LAST_NAME).`as`("fullen"),
+                        DSL.`inline`("Customer").`as`("customeren")
+                ).from(CUSTOMER))
+                .fetch { PersonBaseDetails(it.value1(), it.value2()) }
     }
 
     override fun getId(instance: Employee?): Long? = instance?.employeeNumber

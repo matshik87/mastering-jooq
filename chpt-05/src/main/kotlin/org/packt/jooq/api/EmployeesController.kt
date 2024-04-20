@@ -2,6 +2,7 @@ package org.packt.jooq.api
 
 import org.packt.jooq.api.responses.EmployeeDetailsSalary
 import org.packt.jooq.model.office.Employee
+import org.packt.jooq.model.office.PersonBaseDetails
 import org.packt.jooq.repository.employee.EmployeeRepository
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -30,5 +31,10 @@ class EmployeesController(private val repository: EmployeeRepository) {
     @GetMapping("/avgSalary")
     fun getEmployeesByPage(): ResponseEntity<List<org.packt.jooq.model.schema.tables.pojos.Employee>> {
         return ResponseEntity.ok(repository.getEmployeesWithSalaryGreaterThanAverage())
+    }
+
+    @GetMapping("/basic")
+    fun getBasicData(): ResponseEntity<List<PersonBaseDetails>> {
+        return ResponseEntity.ok(repository.getBasicDetailsUnion())
     }
 }
