@@ -6,6 +6,7 @@ import org.jooq.impl.DSL
 import org.packt.jooq.model.office.OfficeEntity
 import org.packt.jooq.model.schema.tables.pojos.Office
 import org.packt.jooq.model.schema.tables.records.OfficeRecord
+import org.packt.jooq.model.schema.tables.references.CUSTOMERDETAIL
 import org.packt.jooq.model.schema.tables.references.OFFICE
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
@@ -37,6 +38,15 @@ class OfficeRepositoryImpl(private val context: DSLContext) :
                 .where(OFFICE.OFFICE_CODE.`in`(DSL.select(OFFICE.OFFICE_CODE)
                         .from(OFFICE)
                         .where(OFFICE.CITY.like("${pattern}%"))))
+                .fetchInto(Office::class.java)
+    }
+
+    override fun getDistinctOffices(): List<Office> {
+        return context.select()
+                .from(OFFICE)
+                .join(CUSTOMERDETAIL)
+                .on(OFFICE.POSTAL_CODE.eq(CUSTOMERDETAIL.POSTAL_CODE))
+                .where(DSL.row(OFFICE.CITY, OFFICE.COUNTRY).isDistinctFrom(CUSTOMERDETAIL.CITY, CUSTOMERDETAIL.COUNTRY))
                 .fetchInto(Office::class.java)
     }
 
