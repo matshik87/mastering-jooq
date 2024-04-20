@@ -1,6 +1,7 @@
 package org.packt.jooq.api
 
 import org.packt.jooq.api.responses.ProductWithPrice
+import org.packt.jooq.model.product.ProductPrice
 import org.packt.jooq.repository.product.ProductRepository
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -19,5 +20,10 @@ class ProductsController(val repository: ProductRepository) {
     @GetMapping("/byCollation/{collation}")
     fun getProductNamesByCollation(@PathVariable collation: String): ResponseEntity<List<String?>> {
         return ResponseEntity.ok(repository.productsInOrder(collation))
+    }
+
+    @GetMapping("/prices")
+    fun getPricesIntersect(): ResponseEntity<List<ProductPrice>> {
+        return ResponseEntity.ok(repository.getPrices())
     }
 }

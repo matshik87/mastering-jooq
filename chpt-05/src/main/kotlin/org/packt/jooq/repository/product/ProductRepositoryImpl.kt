@@ -2,9 +2,12 @@ package org.packt.jooq.repository.product
 
 import org.jooq.DSLContext
 import org.jooq.impl.DAOImpl
+import org.jooq.impl.DSL
 import org.jooq.impl.SQLDataType
 import org.packt.jooq.api.responses.ProductWithPrice
+import org.packt.jooq.model.product.ProductPrice
 import org.packt.jooq.model.schema.tables.records.ProductRecord
+import org.packt.jooq.model.schema.tables.references.ORDERDETAIL
 import org.packt.jooq.model.schema.tables.references.PRODUCT
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
@@ -14,8 +17,7 @@ import org.springframework.transaction.annotation.Transactional
 class ProductRepositoryImpl(private val context: DSLContext) :
         DAOImpl<ProductRecord, org.packt.jooq.model.schema.tables.pojos.Product, Long>
         (PRODUCT, org.packt.jooq.model.schema.tables.pojos.Product::class.java, context.configuration()),
-    ProductRepository
-{
+        ProductRepository {
     override fun getShortDescriptionById(id: Long): List<ProductWithPrice> {
         return context.select(
                 PRODUCT.BUY_PRICE.cast(SQLDataType.DECIMAL(10, 5)).`as`("buy_price"),
@@ -32,6 +34,13 @@ class ProductRepositoryImpl(private val context: DSLContext) :
                 .map { it.value1() }
                 .filter { it!!.isNotBlank() }
                 .toList()
+    }
+
+    override fun getPrices(): List<ProductPrice> {
+        return context.select(PRODUCT.BUY_PRICE)
+                .from(PRODUCT)
+                .intersect(DSL.select(ORDERDETAIL.PRICE_EACH).from(ORDERDETAIL))
+                .fetch { ProductPrice(it.value1()) }
     }
 
     override fun getId(instance: org.packt.jooq.model.schema.tables.pojos.Product?): Long? {
