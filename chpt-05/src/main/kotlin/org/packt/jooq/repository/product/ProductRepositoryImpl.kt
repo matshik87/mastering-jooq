@@ -6,6 +6,7 @@ import org.jooq.impl.DSL
 import org.jooq.impl.SQLDataType
 import org.packt.jooq.api.responses.ProductWithPrice
 import org.packt.jooq.model.product.ProductPrice
+import org.packt.jooq.model.schema.tables.pojos.Product
 import org.packt.jooq.model.schema.tables.records.ProductRecord
 import org.packt.jooq.model.schema.tables.references.ORDERDETAIL
 import org.packt.jooq.model.schema.tables.references.PRODUCT
@@ -43,6 +44,13 @@ class ProductRepositoryImpl(private val context: DSLContext) :
                 .fetch { ProductPrice(it.value1()) }
     }
 
+    override fun getDistinctByVendorAndScale(): List<Product> {
+        return context.selectDistinct(PRODUCT.asterisk())
+                .on(PRODUCT.PRODUCT_VENDOR, PRODUCT.PRODUCT_SCALE)
+                .from(PRODUCT)
+                .orderBy(PRODUCT.PRODUCT_VENDOR, PRODUCT.PRODUCT_SCALE)
+                .fetchInto(Product::class.java)
+    }
     override fun getId(instance: org.packt.jooq.model.schema.tables.pojos.Product?): Long? {
         return instance?.productId
     }
