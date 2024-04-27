@@ -11,5 +11,5 @@ interface OrdersRepository {
     fun getOrdersByRequiredDateRange(query: OrderByDateRequest): List<OrderEntity>?
 
     fun getCustomersWithOrderName(): List<CustomerWithOrderDate>?
-    fun addOrder(product: NewOrder): Order?
+    fun addOrder(newOrder: NewOrder): Order?
 }

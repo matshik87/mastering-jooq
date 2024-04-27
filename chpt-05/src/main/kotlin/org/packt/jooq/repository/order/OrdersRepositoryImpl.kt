@@ -2,6 +2,7 @@ package org.packt.jooq.repository.order
 
 import org.jooq.DSLContext
 import org.jooq.impl.DAOImpl
+import org.jooq.impl.DSL
 import org.packt.jooq.api.queries.OrderByDateRequest
 import org.packt.jooq.api.responses.CustomerWithOrderDate
 import org.packt.jooq.model.office.OrderEntity
@@ -46,8 +47,8 @@ class OrdersRepositoryImpl(private var context: DSLContext) :
         return context.insertInto(ORDER)
                 .columns(ORDER.ORDER_DATE, ORDER.REQUIRED_DATE, ORDER.SHIPPED_DATE, ORDER.STATUS, ORDER.COMMENTS,
                         ORDER.CUSTOMER_NUMBER, ORDER.AMOUNT)
-                .values(newOrder.orderDate, newOrder.requiredDate, newOrder.shippedDate, newOrder.status,
-                        newOrder.comments, newOrder.customerNumber, newOrder.amount)
+                .values(DSL.row(newOrder.orderDate, newOrder.requiredDate, newOrder.shippedDate, newOrder.status,
+                        newOrder.comments, newOrder.customerNumber, newOrder.amount))
                 .returning()
                 .fetchOneInto(Order::class.java)
     }
