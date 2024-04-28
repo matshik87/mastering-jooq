@@ -2,6 +2,7 @@ package org.packt.jooq.repository.office
 
 import org.jooq.DAO
 import org.packt.jooq.model.office.OfficeEntity
+import org.packt.jooq.model.office.UpdateOffice
 import org.packt.jooq.model.schema.tables.pojos.Office
 import org.packt.jooq.model.schema.tables.records.OfficeRecord
 
@@ -11,4 +12,7 @@ interface OfficeRepository : DAO<OfficeRecord, Office, String> {
     fun getOfficeWithCity(): List<Office>
     fun getOfficesMatchingPattern(pattern: String): List<Office>
     fun getDistinctOffices(): List<Office>
+    fun createOffice(newOffice: OfficeEntity): Office?
+    fun updateCityAndCountry(updateOffice: UpdateOffice): Unit
+    fun removeOffice(officeCode: String): Unit
 }

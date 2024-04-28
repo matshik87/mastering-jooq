@@ -11,9 +11,10 @@ class OfficeEntity(
         var phone: String?,
         var postalCode: String?,
         var state: String?,
-        var territory: String?
+        var territory: String?,
+        var internalBudget: Int?
 ) : Serializable {
     constructor() : this(null, null, null, null, null, null,
-            null, null, null) {
+            null, null, null, null) {
     }
 }

@@ -1,12 +1,19 @@
 package org.packt.jooq.api
 
 import org.packt.jooq.model.office.OfficeEntity
+import org.packt.jooq.model.office.UpdateOffice
 import org.packt.jooq.model.schema.tables.pojos.Office
 import org.packt.jooq.repository.office.OfficeRepository
+import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
@@ -35,5 +42,22 @@ class OfficeController(val repository: OfficeRepository) {
     @GetMapping("/distinct")
     fun getDistinctOffices(): ResponseEntity<List<Office>> {
         return ResponseEntity.ok(repository.getDistinctOffices())
+    }
+
+    @PostMapping
+    fun addOffice(@RequestBody newOffice: OfficeEntity): ResponseEntity<Office?> {
+        return ResponseEntity.ok(repository.createOffice(newOffice))
+    }
+
+    @PutMapping
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    fun updateCityAndCountry(@RequestBody updateRequest: UpdateOffice): Unit {
+        repository.updateCityAndCountry(updateRequest)
+    }
+
+    @DeleteMapping("/{officeCode}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun removeOffice(@PathVariable officeCode: String): Unit {
+        repository.removeOffice(officeCode)
     }
 }
