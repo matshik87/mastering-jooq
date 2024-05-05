@@ -4,11 +4,13 @@ import org.jooq.DSLContext
 import org.jooq.impl.DAOImpl
 import org.jooq.impl.DSL
 import org.packt.jooq.api.responses.EmployeeDetailsSalary
+import org.packt.jooq.model.EmployeeWithSales
 import org.packt.jooq.model.office.PersonBaseDetails
 import org.packt.jooq.model.schema.tables.pojos.Employee
 import org.packt.jooq.model.schema.tables.records.EmployeeRecord
 import org.packt.jooq.model.schema.tables.references.CUSTOMER
 import org.packt.jooq.model.schema.tables.references.EMPLOYEE
+import org.packt.jooq.model.schema.tables.references.SALE
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
 import java.math.BigDecimal
@@ -62,6 +64,18 @@ class EmployeeRepositoryImpl(private val context: DSLContext) :
                         DSL.`inline`("Customer").`as`("customeren")
                 ).from(CUSTOMER))
                 .fetch { PersonBaseDetails(it.value1(), it.value2()) }
+    }
+
+    override fun getEmployeeWithSales(): List<EmployeeWithSales> {
+        return context.select(EMPLOYEE.FIRST_NAME, EMPLOYEE.LAST_NAME, SALE.SALE_)
+                .from(EMPLOYEE)
+                .leftOuterJoin(SALE)
+                .on(EMPLOYEE.EMPLOYEE_NUMBER.eq(SALE.EMPLOYEE_NUMBER))
+                .map {
+                    EmployeeWithSales(it.value1(), it.value2(), it.value3()?.let { value ->
+                        BigDecimal.valueOf(value)
+                    })
+                }
     }
 
     override fun getId(instance: Employee?): Long? = instance?.employeeNumber
