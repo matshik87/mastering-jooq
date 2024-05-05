@@ -1,0 +1,40 @@
+package org.packt.jooq.api
+
+import org.packt.jooq.api.responses.EmployeeDetailsSalary
+import org.packt.jooq.model.office.Employee
+import org.packt.jooq.model.office.PersonBaseDetails
+import org.packt.jooq.repository.employee.EmployeeRepository
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
+
+@RestController
+@RequestMapping("/employees")
+class EmployeesController(private val repository: EmployeeRepository) {
+    @GetMapping("/{id}")
+    fun getAllOrders(@PathVariable id: String): ResponseEntity<List<Employee>> {
+        return ResponseEntity.ok(repository.getTitleByEmployeeId(id))
+    }
+
+    @GetMapping("/bySalary/{baseSalary}")
+    fun getShortDetailsByBaseSalary(@PathVariable baseSalary: Int): ResponseEntity<List<EmployeeDetailsSalary>> {
+        return ResponseEntity.ok(repository.getEmployeesUpToSalary(baseSalary))
+    }
+
+    @GetMapping("/page/{page}")
+    fun getEmployeesByPage(@PathVariable page: Int): ResponseEntity<List<org.packt.jooq.model.schema.tables.pojos.Employee>> {
+        return ResponseEntity.ok(repository.getEmployees(page))
+    }
+
+    @GetMapping("/avgSalary")
+    fun getEmployeesByPage(): ResponseEntity<List<org.packt.jooq.model.schema.tables.pojos.Employee>> {
+        return ResponseEntity.ok(repository.getEmployeesWithSalaryGreaterThanAverage())
+    }
+
+    @GetMapping("/basic")
+    fun getBasicData(): ResponseEntity<List<PersonBaseDetails>> {
+        return ResponseEntity.ok(repository.getBasicDetailsUnion())
+    }
+}
