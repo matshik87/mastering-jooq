@@ -89,4 +89,25 @@ open class ProductRecord() : UpdatableRecordImpl<ProductRecord>(Product.PRODUCT)
         this.productUid = productUid
         resetChangedOnNotNull()
     }
+
+    /**
+     * Create a detached, initialised ProductRecord
+     */
+    constructor(value: org.packt.jooq.model.schema.tables.pojos.Product?): this() {
+        if (value != null) {
+            this.productId = value.productId
+            this.productName = value.productName
+            this.productLine = value.productLine
+            this.code = value.code
+            this.productScale = value.productScale
+            this.productVendor = value.productVendor
+            this.productDescription = value.productDescription
+            this.quantityInStock = value.quantityInStock
+            this.buyPrice = value.buyPrice
+            this.msrp = value.msrp
+            this.specs = value.specs
+            this.productUid = value.productUid
+            resetChangedOnNotNull()
+        }
+    }
 }

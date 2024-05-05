@@ -65,4 +65,20 @@ open class PaymentRecord() : UpdatableRecordImpl<PaymentRecord>(Payment.PAYMENT)
         this.modified = modified
         resetChangedOnNotNull()
     }
+
+    /**
+     * Create a detached, initialised PaymentRecord
+     */
+    constructor(value: org.packt.jooq.model.schema.tables.pojos.Payment?): this() {
+        if (value != null) {
+            this.customerNumber = value.customerNumber
+            this.checkNumber = value.checkNumber
+            this.paymentDate = value.paymentDate
+            this.invoiceAmount = value.invoiceAmount
+            this.cachingDate = value.cachingDate
+            this.version = value.version
+            this.modified = value.modified
+            resetChangedOnNotNull()
+        }
+    }
 }

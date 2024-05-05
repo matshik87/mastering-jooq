@@ -14,6 +14,7 @@ import org.packt.jooq.model.schema.tables.Customerdetail
 import org.packt.jooq.model.schema.tables.Employee
 import org.packt.jooq.model.schema.tables.Manager
 import org.packt.jooq.model.schema.tables.Office
+import org.packt.jooq.model.schema.tables.OfficeHasManager
 import org.packt.jooq.model.schema.tables.Order
 import org.packt.jooq.model.schema.tables.Orderdetail
 import org.packt.jooq.model.schema.tables.Payment
@@ -61,6 +62,11 @@ open class DefaultSchema : SchemaImpl("", DefaultCatalog.DEFAULT_CATALOG) {
     val OFFICE: Office get() = Office.OFFICE
 
     /**
+     * The table <code>office_has_manager</code>.
+     */
+    val OFFICE_HAS_MANAGER: OfficeHasManager get() = OfficeHasManager.OFFICE_HAS_MANAGER
+
+    /**
      * The table <code>order</code>.
      */
     val ORDER: Order get() = Order.ORDER
@@ -98,6 +104,7 @@ open class DefaultSchema : SchemaImpl("", DefaultCatalog.DEFAULT_CATALOG) {
         Employee.EMPLOYEE,
         Manager.MANAGER,
         Office.OFFICE,
+        OfficeHasManager.OFFICE_HAS_MANAGER,
         Order.ORDER,
         Orderdetail.ORDERDETAIL,
         Payment.PAYMENT,

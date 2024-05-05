@@ -69,4 +69,21 @@ open class CustomerRecord() : UpdatableRecordImpl<CustomerRecord>(Customer.CUSTO
         this.firstBuyDate = firstBuyDate
         resetChangedOnNotNull()
     }
+
+    /**
+     * Create a detached, initialised CustomerRecord
+     */
+    constructor(value: org.packt.jooq.model.schema.tables.pojos.Customer?): this() {
+        if (value != null) {
+            this.customerNumber = value.customerNumber
+            this.customerName = value.customerName
+            this.contactLastName = value.contactLastName
+            this.contactFirstName = value.contactFirstName
+            this.phone = value.phone
+            this.salesRepEmployeeNumber = value.salesRepEmployeeNumber
+            this.creditLimit = value.creditLimit
+            this.firstBuyDate = value.firstBuyDate
+            resetChangedOnNotNull()
+        }
+    }
 }

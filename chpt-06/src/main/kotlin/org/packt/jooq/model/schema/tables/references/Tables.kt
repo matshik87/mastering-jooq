@@ -9,6 +9,7 @@ import org.packt.jooq.model.schema.tables.Customerdetail
 import org.packt.jooq.model.schema.tables.Employee
 import org.packt.jooq.model.schema.tables.Manager
 import org.packt.jooq.model.schema.tables.Office
+import org.packt.jooq.model.schema.tables.OfficeHasManager
 import org.packt.jooq.model.schema.tables.Order
 import org.packt.jooq.model.schema.tables.Orderdetail
 import org.packt.jooq.model.schema.tables.Payment
@@ -42,6 +43,11 @@ val MANAGER: Manager = Manager.MANAGER
  * The table <code>office</code>.
  */
 val OFFICE: Office = Office.OFFICE
+
+/**
+ * The table <code>office_has_manager</code>.
+ */
+val OFFICE_HAS_MANAGER: OfficeHasManager = OfficeHasManager.OFFICE_HAS_MANAGER
 
 /**
  * The table <code>order</code>.

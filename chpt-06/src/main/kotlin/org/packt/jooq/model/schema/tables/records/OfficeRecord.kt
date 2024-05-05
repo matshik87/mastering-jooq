@@ -82,4 +82,24 @@ open class OfficeRecord() : UpdatableRecordImpl<OfficeRecord>(Office.OFFICE) {
         this.internalBudget = internalBudget
         resetChangedOnNotNull()
     }
+
+    /**
+     * Create a detached, initialised OfficeRecord
+     */
+    constructor(value: org.packt.jooq.model.schema.tables.pojos.Office?): this() {
+        if (value != null) {
+            this.officeCode = value.officeCode
+            this.city = value.city
+            this.phone = value.phone
+            this.addressLineFirst = value.addressLineFirst
+            this.addressLineSecond = value.addressLineSecond
+            this.state = value.state
+            this.country = value.country
+            this.postalCode = value.postalCode
+            this.territory = value.territory
+            this.location = value.location
+            this.internalBudget = value.internalBudget
+            resetChangedOnNotNull()
+        }
+    }
 }

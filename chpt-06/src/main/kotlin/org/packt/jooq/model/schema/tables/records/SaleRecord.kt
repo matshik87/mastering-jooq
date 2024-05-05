@@ -79,4 +79,23 @@ open class SaleRecord() : UpdatableRecordImpl<SaleRecord>(Sale.SALE) {
         this.trend = trend
         resetChangedOnNotNull()
     }
+
+    /**
+     * Create a detached, initialised SaleRecord
+     */
+    constructor(value: org.packt.jooq.model.schema.tables.pojos.Sale?): this() {
+        if (value != null) {
+            this.saleId = value.saleId
+            this.fiscalYear = value.fiscalYear
+            this.sale = value.sale
+            this.employeeNumber = value.employeeNumber
+            this.hot = value.hot
+            this.rate = value.rate
+            this.vat = value.vat
+            this.fiscalMonth = value.fiscalMonth
+            this.revenueGrowth = value.revenueGrowth
+            this.trend = value.trend
+            resetChangedOnNotNull()
+        }
+    }
 }

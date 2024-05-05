@@ -59,4 +59,19 @@ open class OrderdetailRecord() : UpdatableRecordImpl<OrderdetailRecord>(Orderdet
         this.orderLineNumber = orderLineNumber
         resetChangedOnNotNull()
     }
+
+    /**
+     * Create a detached, initialised OrderdetailRecord
+     */
+    constructor(value: org.packt.jooq.model.schema.tables.pojos.Orderdetail?): this() {
+        if (value != null) {
+            this.orderdetailId = value.orderdetailId
+            this.orderId = value.orderId
+            this.productId = value.productId
+            this.quantityOrdered = value.quantityOrdered
+            this.priceEach = value.priceEach
+            this.orderLineNumber = value.orderLineNumber
+            resetChangedOnNotNull()
+        }
+    }
 }

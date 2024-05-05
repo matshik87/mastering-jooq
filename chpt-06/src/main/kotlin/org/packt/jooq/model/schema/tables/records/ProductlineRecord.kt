@@ -59,4 +59,19 @@ open class ProductlineRecord() : UpdatableRecordImpl<ProductlineRecord>(Productl
         this.createdOn = createdOn
         resetChangedOnNotNull()
     }
+
+    /**
+     * Create a detached, initialised ProductlineRecord
+     */
+    constructor(value: org.packt.jooq.model.schema.tables.pojos.Productline?): this() {
+        if (value != null) {
+            this.productLine = value.productLine
+            this.code = value.code
+            this.textDescription = value.textDescription
+            this.htmlDescription = value.htmlDescription
+            this.image = value.image
+            this.createdOn = value.createdOn
+            resetChangedOnNotNull()
+        }
+    }
 }

@@ -62,4 +62,20 @@ open class CustomerdetailRecord() : UpdatableRecordImpl<CustomerdetailRecord>(Cu
         this.country = country
         resetChangedOnNotNull()
     }
+
+    /**
+     * Create a detached, initialised CustomerdetailRecord
+     */
+    constructor(value: org.packt.jooq.model.schema.tables.pojos.Customerdetail?): this() {
+        if (value != null) {
+            this.customerNumber = value.customerNumber
+            this.addressLineFirst = value.addressLineFirst
+            this.addressLineSecond = value.addressLineSecond
+            this.city = value.city
+            this.state = value.state
+            this.postalCode = value.postalCode
+            this.country = value.country
+            resetChangedOnNotNull()
+        }
+    }
 }

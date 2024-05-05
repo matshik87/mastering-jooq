@@ -87,4 +87,25 @@ open class EmployeeRecord() : UpdatableRecordImpl<EmployeeRecord>(Employee.EMPLO
         this.monthlyBonus = monthlyBonus
         resetChangedOnNotNull()
     }
+
+    /**
+     * Create a detached, initialised EmployeeRecord
+     */
+    constructor(value: org.packt.jooq.model.schema.tables.pojos.Employee?): this() {
+        if (value != null) {
+            this.employeeNumber = value.employeeNumber
+            this.lastName = value.lastName
+            this.firstName = value.firstName
+            this.extension = value.extension
+            this.email = value.email
+            this.officeCode = value.officeCode
+            this.salary = value.salary
+            this.commission = value.commission
+            this.reportsTo = value.reportsTo
+            this.jobTitle = value.jobTitle
+            this.employeeOfYear = value.employeeOfYear
+            this.monthlyBonus = value.monthlyBonus
+            resetChangedOnNotNull()
+        }
+    }
 }

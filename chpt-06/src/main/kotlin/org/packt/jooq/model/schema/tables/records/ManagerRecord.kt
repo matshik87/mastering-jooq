@@ -48,4 +48,17 @@ open class ManagerRecord() : UpdatableRecordImpl<ManagerRecord>(Manager.MANAGER)
         this.managerEvaluation = managerEvaluation
         resetChangedOnNotNull()
     }
+
+    /**
+     * Create a detached, initialised ManagerRecord
+     */
+    constructor(value: org.packt.jooq.model.schema.tables.pojos.Manager?): this() {
+        if (value != null) {
+            this.managerId = value.managerId
+            this.managerName = value.managerName
+            this.managerDetail = value.managerDetail
+            this.managerEvaluation = value.managerEvaluation
+            resetChangedOnNotNull()
+        }
+    }
 }
