@@ -1,0 +1,57 @@
+package org.packt.jooq.repository.order
+
+import org.jooq.DSLContext
+import org.jooq.impl.DAOImpl
+import org.jooq.impl.DSL
+import org.packt.jooq.api.queries.OrderByDateRequest
+import org.packt.jooq.api.responses.CustomerWithOrderDate
+import org.packt.jooq.model.office.OrderEntity
+import org.packt.jooq.model.product.NewOrder
+import org.packt.jooq.model.schema.tables.Order.Companion.ORDER
+import org.packt.jooq.model.schema.tables.pojos.Order
+import org.packt.jooq.model.schema.tables.records.OrderRecord
+import org.packt.jooq.model.schema.tables.references.CUSTOMER
+import org.springframework.stereotype.Repository
+import org.springframework.transaction.annotation.Transactional
+
+@Repository
+class OrdersRepositoryImpl(private var context: DSLContext) :
+        DAOImpl<OrderRecord, Order, Long>(ORDER, Order::class.java, context.configuration()),
+        OrdersRepository {
+    private fun getTableReference() = ORDER
+
+    @Transactional(readOnly = true)
+    override fun findAllInEntity(): List<OrderEntity> {
+        return context.selectFrom(getTableReference()).fetchInto(OrderEntity::class.java)
+    }
+
+    @Transactional(readOnly = true)
+    override fun getOrdersByRequiredDateRange(query: OrderByDateRequest): List<OrderEntity>? {
+        val condition = getTableReference().REQUIRED_DATE.between(query.fromDate, query.toDate)
+        return context.selectFrom(getTableReference())
+                .where(condition)
+                .fetchInto(OrderEntity::class.java)
+    }
+
+    @Transactional(readOnly = true)
+    override fun getCustomersWithOrderName(): List<CustomerWithOrderDate>? {
+        return context.select(CUSTOMER.CUSTOMER_NAME, ORDER.ORDER_DATE)
+                .from(ORDER)
+                .leftJoin(CUSTOMER).using(CUSTOMER.CUSTOMER_NUMBER)
+                .orderBy(ORDER.ORDER_DATE.desc())
+                .fetchInto(CustomerWithOrderDate::class.java)
+    }
+
+    @Transactional
+    override fun addOrder(newOrder: NewOrder): Order? {
+        return context.insertInto(ORDER)
+                .columns(ORDER.ORDER_DATE, ORDER.REQUIRED_DATE, ORDER.SHIPPED_DATE, ORDER.STATUS, ORDER.COMMENTS,
+                        ORDER.CUSTOMER_NUMBER, ORDER.AMOUNT)
+                .values(DSL.row(newOrder.orderDate, newOrder.requiredDate, newOrder.shippedDate, newOrder.status,
+                        newOrder.comments, newOrder.customerNumber, newOrder.amount))
+                .returning()
+                .fetchOneInto(Order::class.java)
+    }
+
+    override fun getId(instance: Order?): Long? = instance?.orderId
+}
