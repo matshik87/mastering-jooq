@@ -12,7 +12,7 @@ class YearMonthConverter : Converter<Int, YearMonth> {
     }
 
     override fun to(userObject: YearMonth?): Int? {
-        return userObject?.let { it.get(ChronoField.PROLEPTIC_MONTH) }
+        return userObject?.let { it.getLong(ChronoField.PROLEPTIC_MONTH).toInt() }
     }
 
     override fun fromType(): Class<Int> {

@@ -1,11 +1,15 @@
 package org.packt.jooq.api
 
 import org.packt.jooq.model.customer.CustomerFirst
+import org.packt.jooq.model.customer.CustomerShort
+import org.packt.jooq.model.schema.tables.pojos.Customer
 import org.packt.jooq.model.schema.tables.pojos.Customerdetail
 import org.packt.jooq.repository.customer.CustomerDetailsRepository
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 
@@ -30,5 +34,10 @@ class CustomerDetailsController(val repository: CustomerDetailsRepository) {
     @GetMapping("/first")
     fun getFirst(): ResponseEntity<List<CustomerFirst>> {
         return ResponseEntity.ok(repository.getCustomerFistData())
+    }
+
+    @PostMapping
+    fun createNew(@RequestBody request: CustomerShort): ResponseEntity<Customer> {
+        return ResponseEntity.ok(repository.createNew(request))
     }
 }
