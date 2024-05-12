@@ -1,5 +1,6 @@
 package org.packt.jooq.api
 
+import org.packt.jooq.model.customer.CustomerFirst
 import org.packt.jooq.model.schema.tables.pojos.Customerdetail
 import org.packt.jooq.repository.customer.CustomerDetailsRepository
 import org.springframework.http.ResponseEntity
@@ -24,5 +25,10 @@ class CustomerDetailsController(val repository: CustomerDetailsRepository) {
     @GetMapping("/details/byOffice")
     fun getCustomerDetailsByOffice(): ResponseEntity<List<Customerdetail?>> {
         return ResponseEntity.ok(repository.getCustomerDetailsFromCities())
+    }
+
+    @GetMapping("/first")
+    fun getFirst(): ResponseEntity<List<CustomerFirst>> {
+        return ResponseEntity.ok(repository.getCustomerFistData())
     }
 }
