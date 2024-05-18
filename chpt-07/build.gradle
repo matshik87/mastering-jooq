@@ -18,6 +18,7 @@ dependencies {
     implementation "org.liquibase:liquibase-core"
     jooqGenerator "com.mysql:mysql-connector-j"
     jooqGenerator "org.jooq:jooq-meta-extensions:$jooqVersion"
+    implementation 'com.vividsolutions:jts:1.13'
     runtimeOnly 'org.springframework.boot:spring-boot-devtools'
     testImplementation('org.springframework.boot:spring-boot-starter-test') {
         exclude group: 'org.junit.vintage', module: 'junit-vintage-engine'
