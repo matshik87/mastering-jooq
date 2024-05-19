@@ -5,6 +5,7 @@ package org.packt.jooq.model.schema.tables.pojos
 
 
 import org.packt.jooq.model.sale.RateTypes
+import org.packt.jooq.model.sale.Trends
 import org.packt.jooq.model.sale.VatTypes
 import java.io.Serializable
 
@@ -23,7 +24,7 @@ data class Sale(
         var vat: VatTypes? = null,
         var fiscalMonth: Int? = null,
         var revenueGrowth: Double? = null,
-        var trend: String? = null
+        var trend: Trends? = null
 ) : Serializable {
 
 

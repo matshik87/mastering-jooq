@@ -7,6 +7,7 @@ package org.packt.jooq.model.schema.tables.records
 import org.jooq.Record1
 import org.jooq.impl.UpdatableRecordImpl
 import org.packt.jooq.model.sale.RateTypes
+import org.packt.jooq.model.sale.Trends
 import org.packt.jooq.model.sale.VatTypes
 import org.packt.jooq.model.schema.tables.Sale
 
@@ -53,9 +54,9 @@ open class SaleRecord() : UpdatableRecordImpl<SaleRecord>(Sale.SALE) {
         set(value): Unit = set(8, value)
         get(): Double? = get(8) as Double?
 
-    open var trend: String?
+    open var trend: Trends?
         set(value): Unit = set(9, value)
-        get(): String? = get(9) as String?
+        get(): Trends? = get(9) as Trends?
 
     // -------------------------------------------------------------------------
     // Primary key information
@@ -66,7 +67,7 @@ open class SaleRecord() : UpdatableRecordImpl<SaleRecord>(Sale.SALE) {
     /**
      * Create a detached, initialised SaleRecord
      */
-    constructor(saleId: Long? = null, fiscalYear: Int? = null, sale: Double? = null, employeeNumber: Long? = null, hot: Byte? = null, rate: RateTypes? = null, vat: VatTypes? = null, fiscalMonth: Int? = null, revenueGrowth: Double? = null, trend: String? = null) : this() {
+    constructor(saleId: Long? = null, fiscalYear: Int? = null, sale: Double? = null, employeeNumber: Long? = null, hot: Byte? = null, rate: RateTypes? = null, vat: VatTypes? = null, fiscalMonth: Int? = null, revenueGrowth: Double? = null, trend: Trends? = null) : this() {
         this.saleId = saleId
         this.fiscalYear = fiscalYear
         this.sale = sale

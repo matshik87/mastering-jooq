@@ -19,8 +19,10 @@ import org.jooq.impl.Internal
 import org.jooq.impl.SQLDataType
 import org.jooq.impl.TableImpl
 import org.packt.jooq.model.converters.RateTypesConverter
+import org.packt.jooq.model.converters.TrendsConverter
 import org.packt.jooq.model.converters.VatTypesConverter
 import org.packt.jooq.model.sale.RateTypes
+import org.packt.jooq.model.sale.Trends
 import org.packt.jooq.model.sale.VatTypes
 import org.packt.jooq.model.schema.DefaultSchema
 import org.packt.jooq.model.schema.keys.KEY_SALE_PRIMARY
@@ -56,6 +58,7 @@ open class Sale(
         val SALE: Sale = Sale()
         private val rateTypesConverter = RateTypesConverter()
         private val vatTypesConverter = VatTypesConverter()
+        private val trendsConverter = TrendsConverter()
     }
 
     /**
@@ -111,7 +114,7 @@ open class Sale(
     /**
      * The column <code>sale.trend</code>.
      */
-    val TREND: TableField<SaleRecord, String?> = createField(DSL.name("trend"), SQLDataType.VARCHAR(10), this, "")
+    val TREND: TableField<SaleRecord, Trends?> = createField(DSL.name("trend"), SQLDataType.VARCHAR(10), this, "", trendsConverter)
 
     private constructor(alias: Name, aliased: Table<SaleRecord>?) : this(alias, null, null, aliased, null)
     private constructor(alias: Name, aliased: Table<SaleRecord>?, parameters: Array<Field<*>?>?) : this(alias, null, null, aliased, parameters)
