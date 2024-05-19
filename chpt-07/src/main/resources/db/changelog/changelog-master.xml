@@ -16,4 +16,5 @@ http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
     <include file="db/changeSets/payment_schema.sql"/>
     <include file="db/changeSets/sale_schema.sql"/>
     <include file="db/changeSets/office_has_manager_schema.sql"/>
+    <include file="db/changeSets/sale_changing_enums_to_varchar.sql"/>
 </databaseChangeLog>

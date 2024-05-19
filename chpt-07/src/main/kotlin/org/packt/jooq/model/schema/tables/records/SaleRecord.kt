@@ -6,8 +6,8 @@ package org.packt.jooq.model.schema.tables.records
 
 import org.jooq.Record1
 import org.jooq.impl.UpdatableRecordImpl
-import org.packt.jooq.model.schema.enums.SaleRate
-import org.packt.jooq.model.schema.enums.SaleVat
+import org.packt.jooq.model.sale.RateTypes
+import org.packt.jooq.model.sale.VatTypes
 import org.packt.jooq.model.schema.tables.Sale
 
 
@@ -37,13 +37,13 @@ open class SaleRecord() : UpdatableRecordImpl<SaleRecord>(Sale.SALE) {
         set(value): Unit = set(4, value)
         get(): Byte? = get(4) as Byte?
 
-    open var rate: SaleRate?
+    open var rate: RateTypes?
         set(value): Unit = set(5, value)
-        get(): SaleRate? = get(5) as SaleRate?
+        get(): RateTypes? = get(5) as RateTypes?
 
-    open var vat: SaleVat?
+    open var vat: VatTypes?
         set(value): Unit = set(6, value)
-        get(): SaleVat? = get(6) as SaleVat?
+        get(): VatTypes? = get(6) as VatTypes?
 
     open var fiscalMonth: Int?
         set(value): Unit = set(7, value)
@@ -66,7 +66,7 @@ open class SaleRecord() : UpdatableRecordImpl<SaleRecord>(Sale.SALE) {
     /**
      * Create a detached, initialised SaleRecord
      */
-    constructor(saleId: Long? = null, fiscalYear: Int? = null, sale: Double? = null, employeeNumber: Long? = null, hot: Byte? = null, rate: SaleRate? = null, vat: SaleVat? = null, fiscalMonth: Int? = null, revenueGrowth: Double? = null, trend: String? = null): this() {
+    constructor(saleId: Long? = null, fiscalYear: Int? = null, sale: Double? = null, employeeNumber: Long? = null, hot: Byte? = null, rate: RateTypes? = null, vat: VatTypes? = null, fiscalMonth: Int? = null, revenueGrowth: Double? = null, trend: String? = null) : this() {
         this.saleId = saleId
         this.fiscalYear = fiscalYear
         this.sale = sale
@@ -83,7 +83,7 @@ open class SaleRecord() : UpdatableRecordImpl<SaleRecord>(Sale.SALE) {
     /**
      * Create a detached, initialised SaleRecord
      */
-    constructor(value: org.packt.jooq.model.schema.tables.pojos.Sale?): this() {
+    constructor(value: org.packt.jooq.model.schema.tables.pojos.Sale?) : this() {
         if (value != null) {
             this.saleId = value.saleId
             this.fiscalYear = value.fiscalYear

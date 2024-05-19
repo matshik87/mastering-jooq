@@ -3,6 +3,7 @@ package org.packt.jooq.repository.sales
 import org.jooq.DSLContext
 import org.jooq.impl.DAOImpl
 import org.jooq.impl.DSL
+import org.packt.jooq.api.responses.NewSale
 import org.packt.jooq.model.schema.tables.pojos.Sale
 import org.packt.jooq.model.schema.tables.records.SaleRecord
 import org.packt.jooq.model.schema.tables.references.SALE
@@ -10,15 +11,16 @@ import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
 
 @Repository
-@Transactional(readOnly = true)
 class SalesRepositoryImpl(private val context: DSLContext) :
         DAOImpl<SaleRecord, Sale, Long>(SALE, Sale::class.java, context.configuration()), SalesRespository {
+    @Transactional(readOnly = true)
     override fun findSaleByFiscalYear(year: Int): List<Sale> {
         return context.selectFrom(SALE)
                 .where(SALE.FISCAL_YEAR.equal(year))
                 .fetchInto(Sale::class.java)
     }
 
+    @Transactional(readOnly = true)
     override fun findSaleAscGtLimit(limit: Double): List<Sale> {
         return context.selectFrom(SALE)
                 .where(SALE.SALE_.gt(limit))
@@ -26,6 +28,7 @@ class SalesRepositoryImpl(private val context: DSLContext) :
                 .fetchInto(Sale::class.java)
     }
 
+    @Transactional(readOnly = true)
     override fun findSalesForAverage(): List<Sale> {
         val avgSale = DSL.avg(SALE.SALE_).`as`("avgs").coerce(Double::class.java)
         val sen = SALE.EMPLOYEE_NUMBER.`as`("sen")
@@ -38,12 +41,24 @@ class SalesRepositoryImpl(private val context: DSLContext) :
                 .fetchInto(Sale::class.java)
     }
 
+    @Transactional(readOnly = true)
     override fun findLargestSalesPerEmployees(): List<Sale> {
         return context.select(SALE.EMPLOYEE_NUMBER, SALE.FISCAL_YEAR, DSL.max(SALE.SALE_).`as`("SALE"))
                 .from(SALE)
                 .groupBy(SALE.EMPLOYEE_NUMBER, SALE.FISCAL_YEAR)
                 .orderBy(SALE.FISCAL_YEAR)
                 .fetchInto(Sale::class.java)
+    }
+
+    @Transactional
+    override fun addSale(newSale: NewSale): Sale? {
+        return context.insertInto(SALE)
+                .columns(SALE.FISCAL_YEAR, SALE.SALE_, SALE.EMPLOYEE_NUMBER, SALE.RATE, SALE.VAT,
+                        SALE.FISCAL_MONTH, SALE.REVENUE_GROWTH, SALE.TREND)
+                .values(newSale.fiscalYear, newSale.sale, newSale.employeeNumber, newSale.rate, newSale.vat,
+                        newSale.fiscalMonth, newSale.revenueGrowth, newSale.trend)
+                .returning()
+                .fetchOneInto(Sale::class.java)
     }
 
     override fun getId(instance: Sale): Long? = instance.saleId

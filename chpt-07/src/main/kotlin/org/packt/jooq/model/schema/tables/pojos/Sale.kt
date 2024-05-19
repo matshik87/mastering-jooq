@@ -4,10 +4,9 @@
 package org.packt.jooq.model.schema.tables.pojos
 
 
+import org.packt.jooq.model.sale.RateTypes
+import org.packt.jooq.model.sale.VatTypes
 import java.io.Serializable
-
-import org.packt.jooq.model.schema.enums.SaleRate
-import org.packt.jooq.model.schema.enums.SaleVat
 
 
 /**
@@ -15,17 +14,17 @@ import org.packt.jooq.model.schema.enums.SaleVat
  */
 @Suppress("UNCHECKED_CAST")
 data class Sale(
-    var saleId: Long? = null,
-    var fiscalYear: Int? = null,
-    var sale: Double? = null,
-    var employeeNumber: Long? = null,
-    var hot: Byte? = null,
-    var rate: SaleRate? = null,
-    var vat: SaleVat? = null,
-    var fiscalMonth: Int? = null,
-    var revenueGrowth: Double? = null,
-    var trend: String? = null
-): Serializable {
+        var saleId: Long? = null,
+        var fiscalYear: Int? = null,
+        var sale: Double? = null,
+        var employeeNumber: Long? = null,
+        var hot: Byte? = null,
+        var rate: RateTypes? = null,
+        var vat: VatTypes? = null,
+        var fiscalMonth: Int? = null,
+        var revenueGrowth: Double? = null,
+        var trend: String? = null
+) : Serializable {
 
 
     override fun equals(other: Any?): Boolean {
@@ -39,62 +38,52 @@ data class Sale(
         if (this.saleId == null) {
             if (o.saleId != null)
                 return false
-        }
-        else if (this.saleId != o.saleId)
+        } else if (this.saleId != o.saleId)
             return false
         if (this.fiscalYear == null) {
             if (o.fiscalYear != null)
                 return false
-        }
-        else if (this.fiscalYear != o.fiscalYear)
+        } else if (this.fiscalYear != o.fiscalYear)
             return false
         if (this.sale == null) {
             if (o.sale != null)
                 return false
-        }
-        else if (this.sale != o.sale)
+        } else if (this.sale != o.sale)
             return false
         if (this.employeeNumber == null) {
             if (o.employeeNumber != null)
                 return false
-        }
-        else if (this.employeeNumber != o.employeeNumber)
+        } else if (this.employeeNumber != o.employeeNumber)
             return false
         if (this.hot == null) {
             if (o.hot != null)
                 return false
-        }
-        else if (this.hot != o.hot)
+        } else if (this.hot != o.hot)
             return false
         if (this.rate == null) {
             if (o.rate != null)
                 return false
-        }
-        else if (this.rate != o.rate)
+        } else if (this.rate != o.rate)
             return false
         if (this.vat == null) {
             if (o.vat != null)
                 return false
-        }
-        else if (this.vat != o.vat)
+        } else if (this.vat != o.vat)
             return false
         if (this.fiscalMonth == null) {
             if (o.fiscalMonth != null)
                 return false
-        }
-        else if (this.fiscalMonth != o.fiscalMonth)
+        } else if (this.fiscalMonth != o.fiscalMonth)
             return false
         if (this.revenueGrowth == null) {
             if (o.revenueGrowth != null)
                 return false
-        }
-        else if (this.revenueGrowth != o.revenueGrowth)
+        } else if (this.revenueGrowth != o.revenueGrowth)
             return false
         if (this.trend == null) {
             if (o.trend != null)
                 return false
-        }
-        else if (this.trend != o.trend)
+        } else if (this.trend != o.trend)
             return false
         return true
     }

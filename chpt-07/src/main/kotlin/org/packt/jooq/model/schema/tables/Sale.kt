@@ -4,8 +4,6 @@
 package org.packt.jooq.model.schema.tables
 
 
-import kotlin.collections.List
-
 import org.jooq.Field
 import org.jooq.ForeignKey
 import org.jooq.Identity
@@ -20,9 +18,11 @@ import org.jooq.impl.DSL
 import org.jooq.impl.Internal
 import org.jooq.impl.SQLDataType
 import org.jooq.impl.TableImpl
+import org.packt.jooq.model.converters.RateTypesConverter
+import org.packt.jooq.model.converters.VatTypesConverter
+import org.packt.jooq.model.sale.RateTypes
+import org.packt.jooq.model.sale.VatTypes
 import org.packt.jooq.model.schema.DefaultSchema
-import org.packt.jooq.model.schema.enums.SaleRate
-import org.packt.jooq.model.schema.enums.SaleVat
 import org.packt.jooq.model.schema.keys.KEY_SALE_PRIMARY
 import org.packt.jooq.model.schema.keys.SALE_EMPLOYEE_FK
 import org.packt.jooq.model.schema.tables.records.SaleRecord
@@ -33,20 +33,20 @@ import org.packt.jooq.model.schema.tables.records.SaleRecord
  */
 @Suppress("UNCHECKED_CAST")
 open class Sale(
-    alias: Name,
-    child: Table<out Record>?,
-    path: ForeignKey<out Record, SaleRecord>?,
-    aliased: Table<SaleRecord>?,
-    parameters: Array<Field<*>?>?
-): TableImpl<SaleRecord>(
-    alias,
-    DefaultSchema.DEFAULT_SCHEMA,
-    child,
-    path,
-    aliased,
-    parameters,
-    DSL.comment(""),
-    TableOptions.table()
+        alias: Name,
+        child: Table<out Record>?,
+        path: ForeignKey<out Record, SaleRecord>?,
+        aliased: Table<SaleRecord>?,
+        parameters: Array<Field<*>?>?
+) : TableImpl<SaleRecord>(
+        alias,
+        DefaultSchema.DEFAULT_SCHEMA,
+        child,
+        path,
+        aliased,
+        parameters,
+        DSL.comment(""),
+        TableOptions.table()
 ) {
     companion object {
 
@@ -54,6 +54,8 @@ open class Sale(
          * The reference instance of <code>sale</code>
          */
         val SALE: Sale = Sale()
+        private val rateTypesConverter = RateTypesConverter()
+        private val vatTypesConverter = VatTypesConverter()
     }
 
     /**
@@ -89,12 +91,12 @@ open class Sale(
     /**
      * The column <code>sale.rate</code>.
      */
-    val RATE: TableField<SaleRecord, SaleRate?> = createField(DSL.name("rate"), SQLDataType.VARCHAR(8).asEnumDataType(org.packt.jooq.model.schema.enums.SaleRate::class.java), this, "")
+    val RATE: TableField<SaleRecord, RateTypes?> = createField(DSL.name("rate"), SQLDataType.VARCHAR(10), this, "", rateTypesConverter)
 
     /**
      * The column <code>sale.vat</code>.
      */
-    val VAT: TableField<SaleRecord, SaleVat?> = createField(DSL.name("vat"), SQLDataType.VARCHAR(4).asEnumDataType(org.packt.jooq.model.schema.enums.SaleVat::class.java), this, "")
+    val VAT: TableField<SaleRecord, VatTypes?> = createField(DSL.name("vat"), SQLDataType.VARCHAR(5), this, "", vatTypesConverter)
 
     /**
      * The column <code>sale.fiscal_month</code>.
@@ -111,25 +113,26 @@ open class Sale(
      */
     val TREND: TableField<SaleRecord, String?> = createField(DSL.name("trend"), SQLDataType.VARCHAR(10), this, "")
 
-    private constructor(alias: Name, aliased: Table<SaleRecord>?): this(alias, null, null, aliased, null)
-    private constructor(alias: Name, aliased: Table<SaleRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, aliased, parameters)
+    private constructor(alias: Name, aliased: Table<SaleRecord>?) : this(alias, null, null, aliased, null)
+    private constructor(alias: Name, aliased: Table<SaleRecord>?, parameters: Array<Field<*>?>?) : this(alias, null, null, aliased, parameters)
 
     /**
      * Create an aliased <code>sale</code> table reference
      */
-    constructor(alias: String): this(DSL.name(alias))
+    constructor(alias: String) : this(DSL.name(alias))
 
     /**
      * Create an aliased <code>sale</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name) : this(alias, null)
 
     /**
      * Create a <code>sale</code> table reference
      */
-    constructor(): this(DSL.name("sale"), null)
+    constructor() : this(DSL.name("sale"), null)
 
-    constructor(child: Table<out Record>, key: ForeignKey<out Record, SaleRecord>): this(Internal.createPathAlias(child, key), child, key, SALE, null)
+    constructor(child: Table<out Record>, key: ForeignKey<out Record, SaleRecord>) : this(Internal.createPathAlias(child, key), child, key, SALE, null)
+
     override fun getSchema(): Schema? = if (aliased()) null else DefaultSchema.DEFAULT_SCHEMA
     override fun getIdentity(): Identity<SaleRecord, Long?> = super.getIdentity() as Identity<SaleRecord, Long?>
     override fun getPrimaryKey(): UniqueKey<SaleRecord> = KEY_SALE_PRIMARY
@@ -149,6 +152,7 @@ open class Sale(
 
     val employee: Employee
         get(): Employee = employee()
+
     override fun `as`(alias: String): Sale = Sale(DSL.name(alias), this)
     override fun `as`(alias: Name): Sale = Sale(alias, this)
     override fun `as`(alias: Table<*>): Sale = Sale(alias.getQualifiedName(), this)
