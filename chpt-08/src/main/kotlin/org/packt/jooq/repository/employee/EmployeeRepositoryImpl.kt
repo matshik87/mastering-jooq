@@ -89,5 +89,13 @@ class EmployeeRepositoryImpl(private val context: DSLContext) :
                 .fetch(mapping(nullOnAnyNull(::EmployeeToSale)))
     }
 
+    override fun getEmployeeAsJson(): String? {
+        return context.select(EMPLOYEE.FIRST_NAME, EMPLOYEE.LAST_NAME, EMPLOYEE.EMPLOYEE_NUMBER, EMPLOYEE.EMAIL,
+                EMPLOYEE.JOB_TITLE, EMPLOYEE.OFFICE_CODE)
+                .from(EMPLOYEE)
+                .fetch()
+                .formatJSON();
+    }
+
     override fun getId(instance: Employee?): Long? = instance?.employeeNumber
 }

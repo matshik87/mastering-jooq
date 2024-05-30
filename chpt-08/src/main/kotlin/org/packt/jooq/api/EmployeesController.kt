@@ -49,4 +49,9 @@ class EmployeesController(private val repository: EmployeeRepository) {
     fun getEmployeeToItsSales(): ResponseEntity<List<EmployeeToSale>> {
         return ResponseEntity.ok(repository.getEmployeeSalaryToSales())
     }
+
+    @GetMapping("/json")
+    fun getEmployeeAsJson(): ResponseEntity<String> {
+        return ResponseEntity.ok(repository.getEmployeeAsJson())
+    }
 }

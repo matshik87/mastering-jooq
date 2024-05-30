@@ -17,4 +17,5 @@ interface EmployeeRepository : DAO<EmployeeRecord, Employee, Long> {
     fun getBasicDetailsUnion(): List<PersonBaseDetails>
     fun getEmployeeWithSales(): List<EmployeeWithSales>
     fun getEmployeeSalaryToSales(): List<EmployeeToSale>
+    fun getEmployeeAsJson(): String?
 }
