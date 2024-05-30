@@ -1,0 +1,57 @@
+package org.packt.jooq.repository.product
+
+import org.jooq.DSLContext
+import org.jooq.impl.DAOImpl
+import org.jooq.impl.DSL
+import org.jooq.impl.SQLDataType
+import org.packt.jooq.api.responses.ProductWithPrice
+import org.packt.jooq.model.product.ProductPrice
+import org.packt.jooq.model.schema.tables.pojos.Product
+import org.packt.jooq.model.schema.tables.records.ProductRecord
+import org.packt.jooq.model.schema.tables.references.ORDERDETAIL
+import org.packt.jooq.model.schema.tables.references.PRODUCT
+import org.springframework.stereotype.Repository
+import org.springframework.transaction.annotation.Transactional
+
+@Transactional(readOnly = true)
+@Repository
+class ProductRepositoryImpl(private val context: DSLContext) :
+        DAOImpl<ProductRecord, org.packt.jooq.model.schema.tables.pojos.Product, Long>
+        (PRODUCT, org.packt.jooq.model.schema.tables.pojos.Product::class.java, context.configuration()),
+        ProductRepository {
+    override fun getShortDescriptionById(id: Long): List<ProductWithPrice> {
+        return context.select(
+                PRODUCT.BUY_PRICE.cast(SQLDataType.DECIMAL(10, 5)).`as`("buy_price"),
+                PRODUCT.PRODUCT_DESCRIPTION.cast(SQLDataType.VARCHAR(10)).`as`("produc_desc")
+        ).from(PRODUCT)
+                .where(PRODUCT.PRODUCT_ID.eq(id))
+                .fetch { ProductWithPrice(it.value1(), it.value2()) }
+    }
+
+    override fun productsInOrder(collation: String): List<String?> {
+        return context.select(PRODUCT.PRODUCT_NAME)
+                .from(PRODUCT)
+                .orderBy(PRODUCT.PRODUCT_NAME.collate(collation))
+                .map { it.value1() }
+                .filter { it!!.isNotBlank() }
+                .toList()
+    }
+
+    override fun getPrices(): List<ProductPrice> {
+        return context.select(PRODUCT.BUY_PRICE)
+                .from(PRODUCT)
+                .intersect(DSL.select(ORDERDETAIL.PRICE_EACH).from(ORDERDETAIL))
+                .fetch { ProductPrice(it.value1()) }
+    }
+
+    override fun getDistinctByVendorAndScale(): List<Product> {
+        return context.selectDistinct(PRODUCT.asterisk())
+                .on(PRODUCT.PRODUCT_VENDOR, PRODUCT.PRODUCT_SCALE)
+                .from(PRODUCT)
+                .orderBy(PRODUCT.PRODUCT_VENDOR, PRODUCT.PRODUCT_SCALE)
+                .fetchInto(Product::class.java)
+    }
+    override fun getId(instance: org.packt.jooq.model.schema.tables.pojos.Product?): Long? {
+        return instance?.productId
+    }
+}
