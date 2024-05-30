@@ -2,6 +2,7 @@ package org.packt.jooq.api
 
 import org.packt.jooq.model.customer.CustomerFirst
 import org.packt.jooq.model.customer.CustomerShort
+import org.packt.jooq.model.customer.PhoneToCreditLimit
 import org.packt.jooq.model.schema.tables.pojos.Customer
 import org.packt.jooq.model.schema.tables.pojos.Customerdetail
 import org.packt.jooq.repository.customer.CustomerDetailsRepository
@@ -39,5 +40,10 @@ class CustomerDetailsController(val repository: CustomerDetailsRepository) {
     @PostMapping
     fun createNew(@RequestBody request: CustomerShort): ResponseEntity<Customer> {
         return ResponseEntity.ok(repository.createNew(request))
+    }
+
+    @GetMapping("/map")
+    fun getCustomerMap(): ResponseEntity<List<PhoneToCreditLimit>> {
+        return ResponseEntity.ok(repository.getCustomerPhoneToCreditLimitMap())
     }
 }

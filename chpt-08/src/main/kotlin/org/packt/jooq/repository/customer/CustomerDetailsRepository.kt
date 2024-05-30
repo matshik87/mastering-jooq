@@ -3,6 +3,7 @@ package org.packt.jooq.repository.customer
 import org.jooq.DAO
 import org.packt.jooq.model.customer.CustomerFirst
 import org.packt.jooq.model.customer.CustomerShort
+import org.packt.jooq.model.customer.PhoneToCreditLimit
 import org.packt.jooq.model.schema.tables.pojos.Customer
 import org.packt.jooq.model.schema.tables.pojos.Customerdetail
 import org.packt.jooq.model.schema.tables.records.CustomerdetailRecord
@@ -11,4 +12,5 @@ interface CustomerDetailsRepository : DAO<CustomerdetailRecord, Customerdetail, 
     fun getCustomerDetailsFromCities(): List<Customerdetail>
     fun getCustomerFistData(): List<CustomerFirst>
     fun createNew(customer: CustomerShort): Customer?
+    fun getCustomerPhoneToCreditLimitMap(): List<PhoneToCreditLimit>
 }

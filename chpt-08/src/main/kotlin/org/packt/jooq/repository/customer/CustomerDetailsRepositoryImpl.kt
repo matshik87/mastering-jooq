@@ -1,11 +1,14 @@
 package org.packt.jooq.repository.customer
 
 import org.jooq.DSLContext
+import org.jooq.Functions.nullOnAnyNull
+import org.jooq.Records.mapping
 import org.jooq.impl.DAOImpl
 import org.jooq.impl.DSL
 import org.packt.jooq.model.converters.YearMonthConverter
 import org.packt.jooq.model.customer.CustomerFirst
 import org.packt.jooq.model.customer.CustomerShort
+import org.packt.jooq.model.customer.PhoneToCreditLimit
 import org.packt.jooq.model.schema.tables.pojos.Customer
 import org.packt.jooq.model.schema.tables.pojos.Customerdetail
 import org.packt.jooq.model.schema.tables.records.CustomerdetailRecord
@@ -45,6 +48,13 @@ class CustomerDetailsRepositoryImpl(private val context: DSLContext, private val
                         customer.contactFirstName, customer.phone, customer.firstBuyDate)
                 .returning()
                 .fetchOneInto(Customer::class.java)
+    }
+
+    @Transactional(readOnly = true)
+    override fun getCustomerPhoneToCreditLimitMap(): List<PhoneToCreditLimit> {
+        return context.select(CUSTOMER.PHONE, CUSTOMER.CREDIT_LIMIT)
+                .from(CUSTOMER)
+                .fetch(mapping(nullOnAnyNull(::PhoneToCreditLimit)))
     }
 
     override fun getId(instance: Customerdetail?): Long? = instance?.customerNumber
