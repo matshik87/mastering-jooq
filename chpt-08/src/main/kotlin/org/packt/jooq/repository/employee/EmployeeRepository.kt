@@ -2,7 +2,8 @@ package org.packt.jooq.repository.employee
 
 import org.jooq.DAO
 import org.packt.jooq.api.responses.EmployeeDetailsSalary
-import org.packt.jooq.model.EmployeeWithSales
+import org.packt.jooq.model.employee.EmployeeToSale
+import org.packt.jooq.model.employee.EmployeeWithSales
 import org.packt.jooq.model.office.PersonBaseDetails
 import org.packt.jooq.model.schema.tables.pojos.Employee
 import org.packt.jooq.model.schema.tables.records.EmployeeRecord
@@ -14,6 +15,6 @@ interface EmployeeRepository : DAO<EmployeeRecord, Employee, Long> {
     fun getEmployees(limit: Int): List<Employee>
     fun getEmployeesWithSalaryGreaterThanAverage(): List<Employee>
     fun getBasicDetailsUnion(): List<PersonBaseDetails>
-
     fun getEmployeeWithSales(): List<EmployeeWithSales>
+    fun getEmployeeSalaryToSales(): List<EmployeeToSale>
 }

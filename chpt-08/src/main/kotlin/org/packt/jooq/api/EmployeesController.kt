@@ -1,7 +1,8 @@
 package org.packt.jooq.api
 
 import org.packt.jooq.api.responses.EmployeeDetailsSalary
-import org.packt.jooq.model.EmployeeWithSales
+import org.packt.jooq.model.employee.EmployeeToSale
+import org.packt.jooq.model.employee.EmployeeWithSales
 import org.packt.jooq.model.office.Employee
 import org.packt.jooq.model.office.PersonBaseDetails
 import org.packt.jooq.repository.employee.EmployeeRepository
@@ -42,5 +43,10 @@ class EmployeesController(private val repository: EmployeeRepository) {
     @GetMapping("/sales")
     fun getEmployeesWithSales(): ResponseEntity<List<EmployeeWithSales>> {
         return ResponseEntity.ok(repository.getEmployeeWithSales())
+    }
+
+    @GetMapping("/map1")
+    fun getEmployeeToItsSales(): ResponseEntity<List<EmployeeToSale>> {
+        return ResponseEntity.ok(repository.getEmployeeSalaryToSales())
     }
 }

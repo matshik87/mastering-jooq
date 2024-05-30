@@ -1,10 +1,13 @@
 package org.packt.jooq.repository.employee
 
 import org.jooq.DSLContext
+import org.jooq.Functions.nullOnAnyNull
+import org.jooq.Records.mapping
 import org.jooq.impl.DAOImpl
 import org.jooq.impl.DSL
 import org.packt.jooq.api.responses.EmployeeDetailsSalary
-import org.packt.jooq.model.EmployeeWithSales
+import org.packt.jooq.model.employee.EmployeeToSale
+import org.packt.jooq.model.employee.EmployeeWithSales
 import org.packt.jooq.model.office.PersonBaseDetails
 import org.packt.jooq.model.schema.tables.pojos.Employee
 import org.packt.jooq.model.schema.tables.records.EmployeeRecord
@@ -76,6 +79,14 @@ class EmployeeRepositoryImpl(private val context: DSLContext) :
                         BigDecimal.valueOf(value)
                     })
                 }
+    }
+
+    override fun getEmployeeSalaryToSales(): List<EmployeeToSale> {
+        return context.select(EMPLOYEE.SALARY, SALE.SALE_)
+                .from(EMPLOYEE)
+                .leftJoin(SALE)
+                .on(EMPLOYEE.EMPLOYEE_NUMBER.eq(SALE.EMPLOYEE_NUMBER))
+                .fetch(mapping(nullOnAnyNull(::EmployeeToSale)))
     }
 
     override fun getId(instance: Employee?): Long? = instance?.employeeNumber

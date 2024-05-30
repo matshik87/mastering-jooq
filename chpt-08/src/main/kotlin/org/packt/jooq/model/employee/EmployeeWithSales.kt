@@ -1,4 +1,4 @@
-package org.packt.jooq.model
+package org.packt.jooq.model.employee
 
 import java.math.BigDecimal
 
