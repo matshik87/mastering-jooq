@@ -37,7 +37,13 @@ class EmployeeRepositoryImpl(private val context: DSLContext) :
                 .where(EMPLOYEE.EMPLOYEE_NUMBER.eq(employeeNumber))
                 .fetchOptionalInto(Employee::class.java)
                 .orElseThrow { ResourceNotFoundException("Employee could not be found by id $employeeNumber") }
+    }
 
+    override fun getByIdWithException(employeeNumber: Long): Employee {
+        return context.select(EMPLOYEE.asterisk())
+                .from(EMPLOYEE)
+                .where(EMPLOYEE.EMPLOYEE_NUMBER.eq(employeeNumber))
+                .fetchSingleInto(Employee::class.java)
     }
 
     override fun getEmployeesUpToSalary(salary: Int): List<EmployeeDetailsSalary> {
