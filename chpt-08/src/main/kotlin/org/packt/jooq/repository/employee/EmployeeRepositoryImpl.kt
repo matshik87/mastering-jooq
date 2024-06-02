@@ -8,6 +8,7 @@ import org.jooq.impl.DSL
 import org.packt.jooq.api.responses.EmployeeDetailsSalary
 import org.packt.jooq.model.employee.EmployeeToSale
 import org.packt.jooq.model.employee.EmployeeWithSales
+import org.packt.jooq.model.error.ResourceNotFoundException
 import org.packt.jooq.model.office.PersonBaseDetails
 import org.packt.jooq.model.schema.tables.pojos.Employee
 import org.packt.jooq.model.schema.tables.records.EmployeeRecord
@@ -28,6 +29,15 @@ class EmployeeRepositoryImpl(private val context: DSLContext) :
                 .from(EMPLOYEE)
                 .where(EMPLOYEE.OFFICE_CODE.eq(officeCode))
                 .fetchInto(org.packt.jooq.model.office.Employee::class.java)
+    }
+
+    override fun getById(employeeNumber: Long): Employee {
+        return context.select(EMPLOYEE.asterisk())
+                .from(EMPLOYEE)
+                .where(EMPLOYEE.EMPLOYEE_NUMBER.eq(employeeNumber))
+                .fetchOptionalInto(Employee::class.java)
+                .orElseThrow { ResourceNotFoundException("Employee could not be found by id $employeeNumber") }
+
     }
 
     override fun getEmployeesUpToSalary(salary: Int): List<EmployeeDetailsSalary> {

@@ -12,6 +12,7 @@ interface EmployeeRepository : DAO<EmployeeRecord, Employee, Long> {
     fun getTitleByEmployeeId(officeCode: String): List<org.packt.jooq.model.office.Employee>
 
     fun getEmployeesUpToSalary(salary: Int): List<EmployeeDetailsSalary>
+    fun getById(employeeNumber: Long): Employee
     fun getEmployees(limit: Int): List<Employee>
     fun getEmployeesWithSalaryGreaterThanAverage(): List<Employee>
     fun getBasicDetailsUnion(): List<PersonBaseDetails>
