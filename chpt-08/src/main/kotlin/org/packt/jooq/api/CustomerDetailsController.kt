@@ -42,8 +42,13 @@ class CustomerDetailsController(val repository: CustomerDetailsRepository) {
         return ResponseEntity.ok(repository.createNew(request))
     }
 
-    @GetMapping("/map")
+    @GetMapping("/map1")
     fun getCustomerMap(): ResponseEntity<List<PhoneToCreditLimit>> {
         return ResponseEntity.ok(repository.getCustomerPhoneToCreditLimitMap())
+    }
+
+    @GetMapping("/map2")
+    fun getCustomerMap2(): ResponseEntity<Map<Customer, Customerdetail>> {
+        return ResponseEntity.ok(repository.getCustomerToCustomerDetailsMap())
     }
 }

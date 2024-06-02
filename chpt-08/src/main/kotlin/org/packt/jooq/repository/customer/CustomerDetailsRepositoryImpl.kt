@@ -57,5 +57,14 @@ class CustomerDetailsRepositoryImpl(private val context: DSLContext, private val
                 .fetch(mapping(nullOnAnyNull(::PhoneToCreditLimit)))
     }
 
+    @Transactional(readOnly = true)
+    override fun getCustomerToCustomerDetailsMap(): Map<Customer, Customerdetail> {
+        return context.select()
+                .from(CUSTOMER)
+                .leftJoin(CUSTOMERDETAIL)
+                .on(CUSTOMER.CUSTOMER_NUMBER.eq(CUSTOMERDETAIL.CUSTOMER_NUMBER))
+                .fetchMap(Customer::class.java, Customerdetail::class.java)
+    }
+
     override fun getId(instance: Customerdetail?): Long? = instance?.customerNumber
 }
