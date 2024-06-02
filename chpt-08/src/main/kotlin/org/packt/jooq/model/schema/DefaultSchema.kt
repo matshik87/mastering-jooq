@@ -11,6 +11,7 @@ import org.jooq.Table
 import org.jooq.impl.SchemaImpl
 import org.packt.jooq.model.schema.tables.Customer
 import org.packt.jooq.model.schema.tables.Customerdetail
+import org.packt.jooq.model.schema.tables.Department
 import org.packt.jooq.model.schema.tables.Employee
 import org.packt.jooq.model.schema.tables.Manager
 import org.packt.jooq.model.schema.tables.Office
@@ -45,6 +46,11 @@ open class DefaultSchema : SchemaImpl("", DefaultCatalog.DEFAULT_CATALOG) {
      * The table <code>customerdetail</code>.
      */
     val CUSTOMERDETAIL: Customerdetail get() = Customerdetail.CUSTOMERDETAIL
+
+    /**
+     * The table <code>department</code>.
+     */
+    val DEPARTMENT: Department get() = Department.DEPARTMENT
 
     /**
      * The table <code>employee</code>.
@@ -101,6 +107,7 @@ open class DefaultSchema : SchemaImpl("", DefaultCatalog.DEFAULT_CATALOG) {
     override fun getTables(): List<Table<*>> = listOf(
         Customer.CUSTOMER,
         Customerdetail.CUSTOMERDETAIL,
+        Department.DEPARTMENT,
         Employee.EMPLOYEE,
         Manager.MANAGER,
         Office.OFFICE,
