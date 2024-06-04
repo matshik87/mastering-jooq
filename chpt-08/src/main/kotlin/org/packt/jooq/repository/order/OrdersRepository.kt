@@ -12,4 +12,5 @@ interface OrdersRepository {
 
     fun getCustomersWithOrderName(): List<CustomerWithOrderDate>?
     fun addOrder(newOrder: NewOrder): Order?
+    fun groupByCustomerNumber(): Map<Long?, List<Order>>
 }

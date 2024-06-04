@@ -53,5 +53,11 @@ class OrdersRepositoryImpl(private var context: DSLContext) :
                 .fetchOneInto(Order::class.java)
     }
 
+    @Transactional(readOnly = true)
+    override fun groupByCustomerNumber(): Map<Long?, List<Order>> {
+        return context.selectFrom(ORDER)
+                .fetchGroups(ORDER.CUSTOMER_NUMBER, Order::class.java)
+    }
+
     override fun getId(instance: Order?): Long? = instance?.orderId
 }

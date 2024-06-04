@@ -35,4 +35,9 @@ class OrdersController(val repository: OrdersRepository) {
     fun createOrder(@RequestBody order: NewOrder): ResponseEntity<Order> {
         return ResponseEntity.ok(repository.addOrder(order))
     }
+
+    @GetMapping("/byNumber")
+    fun getByCustomerNumber(): ResponseEntity<Map<Long?, List<Order>>> {
+        return ResponseEntity.ok(repository.groupByCustomerNumber())
+    }
 }
