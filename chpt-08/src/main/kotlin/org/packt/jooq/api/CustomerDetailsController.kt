@@ -51,4 +51,9 @@ class CustomerDetailsController(val repository: CustomerDetailsRepository) {
     fun getCustomerMap2(): ResponseEntity<Map<Customer, Customerdetail>> {
         return ResponseEntity.ok(repository.getCustomerToCustomerDetailsMap())
     }
+
+    @GetMapping("/map3")
+    fun getCustomerMap3(): ResponseEntity<Map<Long?, Customerdetail>> {
+        return ResponseEntity.ok(repository.getCustomerToCustomerDetailsMap2())
+    }
 }

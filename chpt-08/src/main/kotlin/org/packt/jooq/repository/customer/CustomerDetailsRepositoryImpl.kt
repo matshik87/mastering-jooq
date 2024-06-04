@@ -66,5 +66,14 @@ class CustomerDetailsRepositoryImpl(private val context: DSLContext, private val
                 .fetchMap(Customer::class.java, Customerdetail::class.java)
     }
 
+    @Transactional(readOnly = true)
+    override fun getCustomerToCustomerDetailsMap2(): MutableMap<Long?, Customerdetail> {
+        return context.select()
+                .from(CUSTOMER)
+                .leftJoin(CUSTOMERDETAIL)
+                .on(CUSTOMER.CUSTOMER_NUMBER.eq(CUSTOMERDETAIL.CUSTOMER_NUMBER))
+                .fetchMap(CUSTOMER.CUSTOMER_NUMBER) { it.into(Customerdetail::class.java) }
+    }
+
     override fun getId(instance: Customerdetail?): Long? = instance?.customerNumber
 }

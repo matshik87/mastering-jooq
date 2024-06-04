@@ -14,4 +14,5 @@ interface CustomerDetailsRepository : DAO<CustomerdetailRecord, Customerdetail, 
     fun createNew(customer: CustomerShort): Customer?
     fun getCustomerPhoneToCreditLimitMap(): List<PhoneToCreditLimit>
     fun getCustomerToCustomerDetailsMap(): Map<Customer, Customerdetail>
+    fun getCustomerToCustomerDetailsMap2(): MutableMap<Long?, Customerdetail>
 }
