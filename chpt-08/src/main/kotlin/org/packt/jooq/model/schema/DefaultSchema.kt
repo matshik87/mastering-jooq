@@ -9,6 +9,7 @@ import kotlin.collections.List
 import org.jooq.Catalog
 import org.jooq.Table
 import org.jooq.impl.SchemaImpl
+import org.packt.jooq.model.schema.tables.BankTransaction
 import org.packt.jooq.model.schema.tables.Customer
 import org.packt.jooq.model.schema.tables.Customerdetail
 import org.packt.jooq.model.schema.tables.Department
@@ -36,6 +37,11 @@ open class DefaultSchema : SchemaImpl("", DefaultCatalog.DEFAULT_CATALOG) {
          */
         val DEFAULT_SCHEMA: DefaultSchema = DefaultSchema()
     }
+
+    /**
+     * The table <code>bank_transaction</code>.
+     */
+    val BANK_TRANSACTION: BankTransaction get() = BankTransaction.BANK_TRANSACTION
 
     /**
      * The table <code>customer</code>.
@@ -105,6 +111,7 @@ open class DefaultSchema : SchemaImpl("", DefaultCatalog.DEFAULT_CATALOG) {
     override fun getCatalog(): Catalog = DefaultCatalog.DEFAULT_CATALOG
 
     override fun getTables(): List<Table<*>> = listOf(
+        BankTransaction.BANK_TRANSACTION,
         Customer.CUSTOMER,
         Customerdetail.CUSTOMERDETAIL,
         Department.DEPARTMENT,

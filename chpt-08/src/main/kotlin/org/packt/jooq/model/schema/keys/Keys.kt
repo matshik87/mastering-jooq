@@ -8,6 +8,7 @@ import org.jooq.ForeignKey
 import org.jooq.UniqueKey
 import org.jooq.impl.DSL
 import org.jooq.impl.Internal
+import org.packt.jooq.model.schema.tables.BankTransaction
 import org.packt.jooq.model.schema.tables.Customer
 import org.packt.jooq.model.schema.tables.Customerdetail
 import org.packt.jooq.model.schema.tables.Department
@@ -21,6 +22,7 @@ import org.packt.jooq.model.schema.tables.Payment
 import org.packt.jooq.model.schema.tables.Product
 import org.packt.jooq.model.schema.tables.Productline
 import org.packt.jooq.model.schema.tables.Sale
+import org.packt.jooq.model.schema.tables.records.BankTransactionRecord
 import org.packt.jooq.model.schema.tables.records.CustomerRecord
 import org.packt.jooq.model.schema.tables.records.CustomerdetailRecord
 import org.packt.jooq.model.schema.tables.records.DepartmentRecord
@@ -41,6 +43,7 @@ import org.packt.jooq.model.schema.tables.records.SaleRecord
 // UNIQUE and PRIMARY KEY definitions
 // -------------------------------------------------------------------------
 
+val KEY_BANK_TRANSACTION_PRIMARY: UniqueKey<BankTransactionRecord> = Internal.createUniqueKey(BankTransaction.BANK_TRANSACTION, DSL.name("KEY_bank_transaction_PRIMARY"), arrayOf(BankTransaction.BANK_TRANSACTION.TRANSACTION_ID), true)
 val KEY_CUSTOMER_CUSTOMER_NAME_UK: UniqueKey<CustomerRecord> = Internal.createUniqueKey(Customer.CUSTOMER, DSL.name("KEY_customer_customer_name_uk"), arrayOf(Customer.CUSTOMER.CUSTOMER_NAME), true)
 val KEY_CUSTOMER_PRIMARY: UniqueKey<CustomerRecord> = Internal.createUniqueKey(Customer.CUSTOMER, DSL.name("KEY_customer_PRIMARY"), arrayOf(Customer.CUSTOMER.CUSTOMER_NUMBER), true)
 val KEY_CUSTOMERDETAIL_CUSTOMERDETAIL_ADDRESS_LINE_FIRST_UK: UniqueKey<CustomerdetailRecord> = Internal.createUniqueKey(Customerdetail.CUSTOMERDETAIL, DSL.name("KEY_customerdetail_customerdetail_address_line_first_uk"), arrayOf(Customerdetail.CUSTOMERDETAIL.ADDRESS_LINE_FIRST), true)
@@ -66,6 +69,7 @@ val KEY_SALE_PRIMARY: UniqueKey<SaleRecord> = Internal.createUniqueKey(Sale.SALE
 // FOREIGN KEY definitions
 // -------------------------------------------------------------------------
 
+val BANK_TRANSACTION_CUSTOMER_FK: ForeignKey<BankTransactionRecord, PaymentRecord> = Internal.createForeignKey(BankTransaction.BANK_TRANSACTION, DSL.name("bank_transaction_customer_fk"), arrayOf(BankTransaction.BANK_TRANSACTION.CUSTOMER_NUMBER, BankTransaction.BANK_TRANSACTION.CHECK_NUMBER), org.packt.jooq.model.schema.keys.KEY_PAYMENT_PRIMARY, arrayOf(Payment.PAYMENT.CUSTOMER_NUMBER, Payment.PAYMENT.CHECK_NUMBER), true)
 val CUSTOMER_EMPLOYEE_FK: ForeignKey<CustomerRecord, EmployeeRecord> = Internal.createForeignKey(Customer.CUSTOMER, DSL.name("customer_employee_fk"), arrayOf(Customer.CUSTOMER.SALES_REP_EMPLOYEE_NUMBER), org.packt.jooq.model.schema.keys.KEY_EMPLOYEE_PRIMARY, arrayOf(Employee.EMPLOYEE.EMPLOYEE_NUMBER), true)
 val CUSTOMERDETAIL_CUSTOMER_FK: ForeignKey<CustomerdetailRecord, CustomerRecord> = Internal.createForeignKey(Customerdetail.CUSTOMERDETAIL, DSL.name("customerdetail_customer_fk"), arrayOf(Customerdetail.CUSTOMERDETAIL.CUSTOMER_NUMBER), org.packt.jooq.model.schema.keys.KEY_CUSTOMER_PRIMARY, arrayOf(Customer.CUSTOMER.CUSTOMER_NUMBER), true)
 val DEPARTMENT_OFFICE_FK: ForeignKey<DepartmentRecord, OfficeRecord> = Internal.createForeignKey(Department.DEPARTMENT, DSL.name("department_office_fk"), arrayOf(Department.DEPARTMENT.OFFICE_CODE), org.packt.jooq.model.schema.keys.KEY_OFFICE_PRIMARY, arrayOf(Office.OFFICE.OFFICE_CODE), true)
