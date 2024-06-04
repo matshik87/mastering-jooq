@@ -1,6 +1,7 @@
 package org.packt.jooq.repository.transaction
 
 import org.jooq.DSLContext
+import org.jooq.Records.intoGroups
 import org.jooq.impl.DAOImpl
 import org.packt.jooq.model.schema.tables.pojos.BankTransaction
 import org.packt.jooq.model.schema.tables.records.BankTransactionRecord
@@ -20,6 +21,13 @@ class TransactionsRepositoryImpl(private var context: DSLContext) :
         return context.select(BANK_TRANSACTION.CUSTOMER_NUMBER, BANK_TRANSACTION.TRANSFER_AMOUNT)
                 .from(BANK_TRANSACTION)
                 .fetchGroups(BANK_TRANSACTION.CUSTOMER_NUMBER, BANK_TRANSACTION.TRANSFER_AMOUNT)
+    }
+
+    @Transactional(readOnly = true)
+    override fun groupTransactionsByCustomerNumber2(): Map<Long?, List<BankTransaction?>> {
+        return context.select(BANK_TRANSACTION.CUSTOMER_NUMBER, BANK_TRANSACTION.TRANSFER_AMOUNT)
+                .from(BANK_TRANSACTION)
+                .collect(intoGroups({ it.getValue(BANK_TRANSACTION.CUSTOMER_NUMBER) }, { it.into(BankTransaction::class.java) }))
     }
 
     override fun getId(instance: BankTransaction?): Long? {
