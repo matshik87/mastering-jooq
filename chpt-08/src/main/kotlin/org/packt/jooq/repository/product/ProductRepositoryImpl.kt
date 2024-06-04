@@ -7,9 +7,11 @@ import org.jooq.impl.SQLDataType
 import org.packt.jooq.api.responses.ProductWithPrice
 import org.packt.jooq.model.product.ProductPrice
 import org.packt.jooq.model.schema.tables.pojos.Product
+import org.packt.jooq.model.schema.tables.pojos.Productline
 import org.packt.jooq.model.schema.tables.records.ProductRecord
 import org.packt.jooq.model.schema.tables.references.ORDERDETAIL
 import org.packt.jooq.model.schema.tables.references.PRODUCT
+import org.packt.jooq.model.schema.tables.references.PRODUCTLINE
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
 
@@ -51,6 +53,16 @@ class ProductRepositoryImpl(private val context: DSLContext) :
                 .orderBy(PRODUCT.PRODUCT_VENDOR, PRODUCT.PRODUCT_SCALE)
                 .fetchInto(Product::class.java)
     }
+
+    override fun getAllProductsForProductLine(): Map<Productline?, List<Product>> {
+        return context.select()
+                .from(PRODUCTLINE)
+                .leftJoin(PRODUCT)
+                .on(PRODUCTLINE.PRODUCT_LINE.eq(PRODUCT.PRODUCT_LINE))
+                .orderBy(PRODUCT.PRODUCT_VENDOR, PRODUCT.PRODUCT_SCALE)
+                .fetchGroups(Productline::class.java, Product::class.java)
+    }
+
     override fun getId(instance: org.packt.jooq.model.schema.tables.pojos.Product?): Long? {
         return instance?.productId
     }

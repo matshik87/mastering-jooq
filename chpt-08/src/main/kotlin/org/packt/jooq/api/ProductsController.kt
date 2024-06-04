@@ -3,6 +3,7 @@ package org.packt.jooq.api
 import org.packt.jooq.api.responses.ProductWithPrice
 import org.packt.jooq.model.product.ProductPrice
 import org.packt.jooq.model.schema.tables.pojos.Product
+import org.packt.jooq.model.schema.tables.pojos.Productline
 import org.packt.jooq.repository.product.ProductRepository
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -31,5 +32,10 @@ class ProductsController(val repository: ProductRepository) {
     @GetMapping("/distinct")
     fun getDistinctByVendorAndScale(): ResponseEntity<List<Product>> {
         return ResponseEntity.ok(repository.getDistinctByVendorAndScale())
+    }
+
+    @GetMapping("/byLines")
+    fun getByProductLines(): ResponseEntity<Map<Productline?, List<Product>>> {
+        return ResponseEntity.ok(repository.getAllProductsForProductLine())
     }
 }
