@@ -1,6 +1,7 @@
 package org.packt.jooq.api
 
 import org.packt.jooq.api.responses.ProductWithPrice
+import org.packt.jooq.model.product.FlatProductLine
 import org.packt.jooq.model.product.ProductPrice
 import org.packt.jooq.model.product.SimpleProductLine
 import org.packt.jooq.model.schema.tables.pojos.Product
@@ -43,5 +44,10 @@ class ProductsController(val repository: ProductRepository) {
     @GetMapping("/mapped")
     fun getMappedSimpleProductLines(): ResponseEntity<List<SimpleProductLine>> {
         return ResponseEntity.ok(repository.getMappedProductLines())
+    }
+
+    @GetMapping("/flatten")
+    fun getFlattenedStructure(): ResponseEntity<List<FlatProductLine>> {
+        return ResponseEntity.ok(repository.getFlattenProductLine())
     }
 }

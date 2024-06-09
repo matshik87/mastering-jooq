@@ -5,6 +5,7 @@ import org.jooq.impl.DAOImpl
 import org.jooq.impl.DSL
 import org.jooq.impl.SQLDataType
 import org.packt.jooq.api.responses.ProductWithPrice
+import org.packt.jooq.model.product.FlatProductLine
 import org.packt.jooq.model.product.ProductPrice
 import org.packt.jooq.model.product.SimpleProduct
 import org.packt.jooq.model.product.SimpleProductLine
@@ -85,6 +86,16 @@ class ProductRepositoryImpl(private val context: DSLContext) :
             }
             .filterNotNull()
             .toList()
+    }
+
+    override fun getFlattenProductLine(): List<FlatProductLine> {
+        return context.select(
+            PRODUCTLINE.PRODUCT_LINE, PRODUCTLINE.CODE, PRODUCT.PRODUCT_NAME.`as`("productName"),
+            PRODUCT.PRODUCT_VENDOR, PRODUCT.QUANTITY_IN_STOCK
+        ).from(PRODUCTLINE)
+            .leftJoin(PRODUCT)
+            .on(PRODUCTLINE.PRODUCT_LINE.eq(PRODUCT.PRODUCT_LINE))
+            .fetchInto(FlatProductLine::class.java)
     }
 
     override fun getId(instance: Product?): Long? {
