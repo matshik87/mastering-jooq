@@ -6,6 +6,8 @@ import org.jooq.impl.DSL
 import org.jooq.impl.SQLDataType
 import org.packt.jooq.api.responses.ProductWithPrice
 import org.packt.jooq.model.product.ProductPrice
+import org.packt.jooq.model.product.SimpleProduct
+import org.packt.jooq.model.product.SimpleProductLine
 import org.packt.jooq.model.schema.tables.pojos.Product
 import org.packt.jooq.model.schema.tables.pojos.Productline
 import org.packt.jooq.model.schema.tables.records.ProductRecord
@@ -18,52 +20,74 @@ import org.springframework.transaction.annotation.Transactional
 @Transactional(readOnly = true)
 @Repository
 class ProductRepositoryImpl(private val context: DSLContext) :
-        DAOImpl<ProductRecord, org.packt.jooq.model.schema.tables.pojos.Product, Long>
-        (PRODUCT, org.packt.jooq.model.schema.tables.pojos.Product::class.java, context.configuration()),
-        ProductRepository {
+    DAOImpl<ProductRecord, Product, Long>
+        (PRODUCT, Product::class.java, context.configuration()),
+    ProductRepository {
+
     override fun getShortDescriptionById(id: Long): List<ProductWithPrice> {
         return context.select(
-                PRODUCT.BUY_PRICE.cast(SQLDataType.DECIMAL(10, 5)).`as`("buy_price"),
-                PRODUCT.PRODUCT_DESCRIPTION.cast(SQLDataType.VARCHAR(10)).`as`("produc_desc")
+            PRODUCT.BUY_PRICE.cast(SQLDataType.DECIMAL(10, 5)).`as`("buy_price"),
+            PRODUCT.PRODUCT_DESCRIPTION.cast(SQLDataType.VARCHAR(10)).`as`("produc_desc")
         ).from(PRODUCT)
-                .where(PRODUCT.PRODUCT_ID.eq(id))
-                .fetch { ProductWithPrice(it.value1(), it.value2()) }
+            .where(PRODUCT.PRODUCT_ID.eq(id))
+            .fetch { ProductWithPrice(it.value1(), it.value2()) }
     }
 
     override fun productsInOrder(collation: String): List<String?> {
         return context.select(PRODUCT.PRODUCT_NAME)
-                .from(PRODUCT)
-                .orderBy(PRODUCT.PRODUCT_NAME.collate(collation))
-                .map { it.value1() }
-                .filter { it!!.isNotBlank() }
-                .toList()
+            .from(PRODUCT)
+            .orderBy(PRODUCT.PRODUCT_NAME.collate(collation))
+            .map { it.value1() }
+            .filter { it!!.isNotBlank() }
+            .toList()
     }
 
     override fun getPrices(): List<ProductPrice> {
         return context.select(PRODUCT.BUY_PRICE)
-                .from(PRODUCT)
-                .intersect(DSL.select(ORDERDETAIL.PRICE_EACH).from(ORDERDETAIL))
-                .fetch { ProductPrice(it.value1()) }
+            .from(PRODUCT)
+            .intersect(DSL.select(ORDERDETAIL.PRICE_EACH).from(ORDERDETAIL))
+            .fetch { ProductPrice(it.value1()) }
     }
 
     override fun getDistinctByVendorAndScale(): List<Product> {
         return context.selectDistinct(PRODUCT.asterisk())
-                .on(PRODUCT.PRODUCT_VENDOR, PRODUCT.PRODUCT_SCALE)
-                .from(PRODUCT)
-                .orderBy(PRODUCT.PRODUCT_VENDOR, PRODUCT.PRODUCT_SCALE)
-                .fetchInto(Product::class.java)
+            .on(PRODUCT.PRODUCT_VENDOR, PRODUCT.PRODUCT_SCALE)
+            .from(PRODUCT)
+            .orderBy(PRODUCT.PRODUCT_VENDOR, PRODUCT.PRODUCT_SCALE)
+            .fetchInto(Product::class.java)
     }
 
     override fun getAllProductsForProductLine(): Map<Productline?, List<Product>> {
         return context.select()
-                .from(PRODUCTLINE)
-                .leftJoin(PRODUCT)
-                .on(PRODUCTLINE.PRODUCT_LINE.eq(PRODUCT.PRODUCT_LINE))
-                .orderBy(PRODUCT.PRODUCT_VENDOR, PRODUCT.PRODUCT_SCALE)
-                .fetchGroups(Productline::class.java, Product::class.java)
+            .from(PRODUCTLINE)
+            .leftJoin(PRODUCT)
+            .on(PRODUCTLINE.PRODUCT_LINE.eq(PRODUCT.PRODUCT_LINE))
+            .orderBy(PRODUCT.PRODUCT_VENDOR, PRODUCT.PRODUCT_SCALE)
+            .fetchGroups(Productline::class.java, Product::class.java)
     }
 
-    override fun getId(instance: org.packt.jooq.model.schema.tables.pojos.Product?): Long? {
+    override fun getMappedProductLines(): List<SimpleProductLine> {
+        return context.select(
+            PRODUCTLINE.PRODUCT_LINE,
+            PRODUCTLINE.CODE,
+            PRODUCTLINE.TEXT_DESCRIPTION,
+            PRODUCT.asterisk()
+        )
+            .from(PRODUCTLINE)
+            .leftJoin(PRODUCT)
+            .on(PRODUCTLINE.PRODUCT_LINE.eq(PRODUCT.PRODUCT_LINE))
+            .fetchGroups(PRODUCTLINE.PRODUCT_LINE)
+            .map {
+                val productLine = it.value.first()
+                    .into(SimpleProductLine::class.java)
+                productLine.products = it.value.into(SimpleProduct::class.java)
+                productLine
+            }
+            .filterNotNull()
+            .toList()
+    }
+
+    override fun getId(instance: Product?): Long? {
         return instance?.productId
     }
 }
