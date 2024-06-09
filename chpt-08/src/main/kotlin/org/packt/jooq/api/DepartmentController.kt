@@ -1,5 +1,6 @@
 package org.packt.jooq.api
 
+import org.packt.jooq.model.department.department.SimpleDepartment
 import org.packt.jooq.model.schema.tables.pojos.Department
 import org.packt.jooq.repository.department.DepartmentRepository
 import org.springframework.http.ResponseEntity
@@ -14,5 +15,10 @@ class DepartmentController(private val repository: DepartmentRepository) {
     @GetMapping("/map1")
     fun getAllOrders(): ResponseEntity<Map<Long?, Department>> {
         return ResponseEntity.ok(repository.getDepartmentsMap())
+    }
+
+    @GetMapping("/simple")
+    fun getSimpleDepartmentData(): ResponseEntity<List<SimpleDepartment>> {
+        return ResponseEntity.ok(repository.getSimpleDepartmentData())
     }
 }
