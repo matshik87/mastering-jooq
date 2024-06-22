@@ -4,6 +4,7 @@ import org.jooq.DSLContext
 import org.jooq.impl.DAOImpl
 import org.jooq.impl.DSL
 import org.jooq.impl.SQLDataType
+import org.packt.jooq.model.managers.IndividualDetails
 import org.packt.jooq.model.managers.ManagerDetails
 import org.packt.jooq.model.schema.tables.pojos.Manager
 import org.packt.jooq.model.schema.tables.records.ManagerRecord
@@ -40,6 +41,20 @@ class ManagerRepositoryImpl(private val context: DSLContext) :
                     .column("details", SQLDataType.VARCHAR).`as`("tmp")
             )
             .fetchInto(ManagerDetails::class.java)
+    }
+
+    override fun getIndividuals(): List<IndividualDetails> {
+        return context.select(DSL.table("tmp").asterisk())
+            .from(
+                MANAGER, DSL.jsonTable(MANAGER.MANAGER_DETAIL, DSL.`val`("$"))
+                    .column("id").forOrdinality()
+                    .column("firstName", SQLDataType.VARCHAR)
+                    .column("lastName", SQLDataType.VARCHAR)
+                    .column("gender", SQLDataType.VARCHAR)
+                    .column("dob", SQLDataType.DATE)
+                    .column("email", SQLDataType.VARCHAR)
+                    .column("age", SQLDataType.INTEGER).`as`("tmp")
+            ).fetchInto(IndividualDetails::class.java)
     }
 
     override fun getId(instance: Manager?): Long? = instance?.managerId
