@@ -2,6 +2,7 @@ package org.packt.jooq.api
 
 import org.packt.jooq.model.customer.CustomerFirst
 import org.packt.jooq.model.customer.CustomerShort
+import org.packt.jooq.model.customer.JpaCustomer
 import org.packt.jooq.model.customer.PhoneToCreditLimit
 import org.packt.jooq.model.schema.tables.pojos.Customer
 import org.packt.jooq.model.schema.tables.pojos.Customerdetail
@@ -55,5 +56,10 @@ class CustomerDetailsController(val repository: CustomerDetailsRepository) {
     @GetMapping("/map3")
     fun getCustomerMap3(): ResponseEntity<Map<Long?, Customerdetail>> {
         return ResponseEntity.ok(repository.getCustomerToCustomerDetailsMap2())
+    }
+
+    @GetMapping("/all")
+    fun getAll(): ResponseEntity<List<JpaCustomer>> {
+        return ResponseEntity.ok(repository.getAll())
     }
 }
