@@ -1,20 +1,13 @@
 package org.packt.jooq.api
 
+import org.packt.jooq.model.office.OfficeData
 import org.packt.jooq.model.office.OfficeEntity
 import org.packt.jooq.model.office.UpdateOffice
 import org.packt.jooq.model.schema.tables.pojos.Office
 import org.packt.jooq.repository.office.OfficeRepository
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.DeleteMapping
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.PutMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.ResponseStatus
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 
 @RestController
 @RequestMapping("/offices")
@@ -59,5 +52,10 @@ class OfficeController(val repository: OfficeRepository) {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun removeOffice(@PathVariable officeCode: String): Unit {
         repository.removeOffice(officeCode)
+    }
+
+    @GetMapping(value = ["/data"])
+    fun getAllOfficeData(): ResponseEntity<List<OfficeData>> {
+        return ResponseEntity.ok(repository.getAllOfficeDetails());
     }
 }
