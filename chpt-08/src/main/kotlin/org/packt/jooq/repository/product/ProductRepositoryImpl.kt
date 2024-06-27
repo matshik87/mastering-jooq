@@ -5,6 +5,7 @@ import org.jooq.impl.DAOImpl
 import org.jooq.impl.DSL
 import org.jooq.impl.SQLDataType
 import org.packt.jooq.api.responses.ProductWithPrice
+import org.packt.jooq.model.orders.ext.OrderDetails
 import org.packt.jooq.model.product.FlatProductLine
 import org.packt.jooq.model.product.ProductPrice
 import org.packt.jooq.model.product.SimpleProduct
@@ -101,7 +102,7 @@ class ProductRepositoryImpl(private val context: DSLContext) :
     }
 
     override fun getExtendedProductLineList(): List<ProductLine> {
-        return context.select(PRODUCTLINE.asterisk(), PRODUCT.asterisk())
+        return context.select(PRODUCTLINE.asterisk(), PRODUCT.asterisk(), ORDERDETAIL.asterisk())
             .from(PRODUCTLINE)
             .leftJoin(PRODUCT)
             .on(PRODUCTLINE.PRODUCT_LINE.eq(PRODUCT.PRODUCT_LINE).and(PRODUCTLINE.CODE.eq(PRODUCT.CODE)))
@@ -109,10 +110,14 @@ class ProductRepositoryImpl(private val context: DSLContext) :
             .on(PRODUCT.PRODUCT_ID.eq(ORDERDETAIL.PRODUCT_ID))
             .fetchGroups(arrayOf(PRODUCTLINE.PRODUCT_LINE, PRODUCTLINE.CODE))
             .map {
-                val results = it.value.distinct()
-                val productLine = results.first().into(ProductLine::class.java)
-                val productItems = results.map { it.into(ProductItem::class.java) }
-                productLine.copy(productLines = productItems.toMutableList())
+                val productLine = it.value.first().into(ProductLine::class.java)
+                val productResults = it.value.intoGroups(PRODUCT.PRODUCT_ID)
+                    .map { records ->
+                        val productItem = records.value.first().into(ProductItem::class.java)
+                        val orderDetails = records.value.into(OrderDetails::class.java)
+                        productItem.copy(orderDetails = orderDetails)
+                    }
+                productLine.copy(productLines = productResults.toMutableList())
             }
     }
 
