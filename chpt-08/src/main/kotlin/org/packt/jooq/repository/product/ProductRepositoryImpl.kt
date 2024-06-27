@@ -9,6 +9,8 @@ import org.packt.jooq.model.product.FlatProductLine
 import org.packt.jooq.model.product.ProductPrice
 import org.packt.jooq.model.product.SimpleProduct
 import org.packt.jooq.model.product.SimpleProductLine
+import org.packt.jooq.model.product.ext.ProductItem
+import org.packt.jooq.model.product.ext.ProductLine
 import org.packt.jooq.model.schema.tables.pojos.Product
 import org.packt.jooq.model.schema.tables.pojos.Productline
 import org.packt.jooq.model.schema.tables.records.ProductRecord
@@ -96,6 +98,22 @@ class ProductRepositoryImpl(private val context: DSLContext) :
             .leftJoin(PRODUCT)
             .on(PRODUCTLINE.PRODUCT_LINE.eq(PRODUCT.PRODUCT_LINE))
             .fetchInto(FlatProductLine::class.java)
+    }
+
+    override fun getExtendedProductLineList(): List<ProductLine> {
+        return context.select(PRODUCTLINE.asterisk(), PRODUCT.asterisk())
+            .from(PRODUCTLINE)
+            .leftJoin(PRODUCT)
+            .on(PRODUCTLINE.PRODUCT_LINE.eq(PRODUCT.PRODUCT_LINE).and(PRODUCTLINE.CODE.eq(PRODUCT.CODE)))
+            .leftJoin(ORDERDETAIL)
+            .on(PRODUCT.PRODUCT_ID.eq(ORDERDETAIL.PRODUCT_ID))
+            .fetchGroups(arrayOf(PRODUCTLINE.PRODUCT_LINE, PRODUCTLINE.CODE))
+            .map {
+                val results = it.value.distinct()
+                val productLine = results.first().into(ProductLine::class.java)
+                val productItems = results.map { it.into(ProductItem::class.java) }
+                productLine.copy(productLines = productItems.toMutableList())
+            }
     }
 
     override fun getId(instance: Product?): Long? {

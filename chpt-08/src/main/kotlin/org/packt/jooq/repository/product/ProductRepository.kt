@@ -4,6 +4,7 @@ import org.packt.jooq.api.responses.ProductWithPrice
 import org.packt.jooq.model.product.FlatProductLine
 import org.packt.jooq.model.product.ProductPrice
 import org.packt.jooq.model.product.SimpleProductLine
+import org.packt.jooq.model.product.ext.ProductLine
 import org.packt.jooq.model.schema.tables.pojos.Product
 import org.packt.jooq.model.schema.tables.pojos.Productline
 
@@ -15,4 +16,5 @@ interface ProductRepository {
     fun getAllProductsForProductLine(): Map<Productline?, List<Product>>
     fun getMappedProductLines(): List<SimpleProductLine>
     fun getFlattenProductLine(): List<FlatProductLine>
+    fun getExtendedProductLineList(): List<ProductLine>
 }
