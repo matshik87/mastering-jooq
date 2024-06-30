@@ -6,6 +6,7 @@ import org.packt.jooq.model.customer.JpaCustomer
 import org.packt.jooq.model.customer.PhoneToCreditLimit
 import org.packt.jooq.model.schema.tables.pojos.Customer
 import org.packt.jooq.model.schema.tables.pojos.Customerdetail
+import org.packt.jooq.model.various.CustomerData
 import org.packt.jooq.repository.customer.CustomerDetailsRepository
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -62,4 +63,10 @@ class CustomerDetailsController(val repository: CustomerDetailsRepository) {
     fun getAll(): ResponseEntity<List<JpaCustomer>> {
         return ResponseEntity.ok(repository.getAll())
     }
+
+    @GetMapping("/multiset")
+    fun getMultiset(): ResponseEntity<List<CustomerData>> {
+        return ResponseEntity.ok(repository.getDetailedCustomer())
+    }
+
 }

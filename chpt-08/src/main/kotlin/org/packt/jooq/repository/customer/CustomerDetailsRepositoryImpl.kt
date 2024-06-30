@@ -5,6 +5,8 @@ import org.jooq.Functions.nullOnAnyNull
 import org.jooq.Records.mapping
 import org.jooq.impl.DAOImpl
 import org.jooq.impl.DSL
+import org.jooq.impl.DSL.multiset
+import org.jooq.impl.DSL.select
 import org.packt.jooq.model.converters.YearMonthConverter
 import org.packt.jooq.model.customer.CustomerFirst
 import org.packt.jooq.model.customer.CustomerShort
@@ -16,6 +18,12 @@ import org.packt.jooq.model.schema.tables.records.CustomerdetailRecord
 import org.packt.jooq.model.schema.tables.references.CUSTOMER
 import org.packt.jooq.model.schema.tables.references.CUSTOMERDETAIL
 import org.packt.jooq.model.schema.tables.references.OFFICE
+import org.packt.jooq.model.schema.tables.references.BANK_TRANSACTION
+import org.packt.jooq.model.schema.tables.references.PAYMENT
+import org.packt.jooq.model.various.BankData
+import org.packt.jooq.model.various.CustomerData
+import org.packt.jooq.model.various.CustomerDetailData
+import org.packt.jooq.model.various.PaymentData
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
 import java.time.YearMonth
@@ -34,7 +42,7 @@ class CustomerDetailsRepositoryImpl(private val context: DSLContext, private val
         return context.selectFrom(CUSTOMERDETAIL)
             .where(
                 DSL.row(CUSTOMERDETAIL.CITY, CUSTOMERDETAIL.COUNTRY)
-                    .`in`(DSL.select(OFFICE.CITY, OFFICE.COUNTRY).from(OFFICE))
+                    .`in`(select(OFFICE.CITY, OFFICE.COUNTRY).from(OFFICE))
             )
             .fetchInto(Customerdetail::class.java)
     }
@@ -104,6 +112,45 @@ class CustomerDetailsRepositoryImpl(private val context: DSLContext, private val
         )
             .from(CUSTOMER)
             .fetchInto(JpaCustomer::class.java)
+    }
+
+    @Transactional(readOnly = true)
+    override fun getDetailedCustomer(): List<CustomerData> {
+        return context.select(CUSTOMER.CUSTOMER_NAME, CUSTOMER.CREDIT_LIMIT,
+            multiset(
+                select(
+                    PAYMENT.CUSTOMER_NUMBER, PAYMENT.INVOICE_AMOUNT, PAYMENT.CACHING_DATE,
+                    multiset(
+                        select(
+                            BANK_TRANSACTION.BANK_NAME, BANK_TRANSACTION.TRANSFER_AMOUNT
+                        ).from(BANK_TRANSACTION)
+                            .where(
+                                BANK_TRANSACTION.CUSTOMER_NUMBER.eq(CUSTOMER.CUSTOMER_NUMBER)
+                                    .and(BANK_TRANSACTION.CHECK_NUMBER.eq(PAYMENT.CHECK_NUMBER))
+                            ).orderBy(BANK_TRANSACTION.TRANSFER_AMOUNT)
+                    ).`as`("transactions")
+                        .convertFrom {
+                            it.map { value -> value.into(BankData::class.java) }
+                        }
+                )
+                    .from(PAYMENT)
+                    .where(PAYMENT.CUSTOMER_NUMBER.eq(CUSTOMER.CUSTOMER_NUMBER))
+            ).`as`("payments")
+                .convertFrom {
+                    it.map { value -> value.into(PaymentData::class.java) }
+                },
+            multiset(
+                select(CUSTOMERDETAIL.CITY, CUSTOMERDETAIL.ADDRESS_LINE_FIRST, CUSTOMERDETAIL.STATE)
+                    .from(CUSTOMERDETAIL)
+                    .where(CUSTOMERDETAIL.CUSTOMER_NUMBER.eq(CUSTOMER.CUSTOMER_NUMBER))
+            ).`as`("customer_details")
+                .convertFrom {
+                    it.map { value -> value.into(CustomerDetailData::class.java) }
+                }
+        )
+            .from(CUSTOMER)
+            .orderBy(CUSTOMER.CREDIT_LIMIT.desc())
+            .fetchInto(CustomerData::class.java)
     }
 
     override fun getId(instance: Customerdetail?): Long? = instance?.customerNumber
