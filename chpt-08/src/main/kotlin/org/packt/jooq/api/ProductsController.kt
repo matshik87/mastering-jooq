@@ -4,6 +4,7 @@ import org.packt.jooq.api.responses.ProductWithPrice
 import org.packt.jooq.model.product.FlatProductLine
 import org.packt.jooq.model.product.ProductPrice
 import org.packt.jooq.model.product.SimpleProductLine
+import org.packt.jooq.model.product.ext.AggregatedProductLines
 import org.packt.jooq.model.product.ext.ProductLine
 import org.packt.jooq.model.schema.tables.pojos.Product
 import org.packt.jooq.model.schema.tables.pojos.Productline
@@ -55,5 +56,10 @@ class ProductsController(val repository: ProductRepository) {
     @GetMapping("/ext")
     fun getProductsExt(): ResponseEntity<List<ProductLine>> {
         return ResponseEntity.ok(repository.getExtendedProductLineList())
+    }
+
+    @GetMapping("/agg")
+    fun getProductsAggt(): ResponseEntity<List<AggregatedProductLines>> {
+        return ResponseEntity.ok(repository.getAggregatedProductLines())
     }
 }

@@ -10,6 +10,8 @@ import org.packt.jooq.model.product.FlatProductLine
 import org.packt.jooq.model.product.ProductPrice
 import org.packt.jooq.model.product.SimpleProduct
 import org.packt.jooq.model.product.SimpleProductLine
+import org.packt.jooq.model.product.ext.AggregatedProductLines
+import org.packt.jooq.model.product.ext.AggregatedProducts
 import org.packt.jooq.model.product.ext.ProductItem
 import org.packt.jooq.model.product.ext.ProductLine
 import org.packt.jooq.model.schema.tables.pojos.Product
@@ -119,6 +121,24 @@ class ProductRepositoryImpl(private val context: DSLContext) :
                     }
                 productLine.copy(productLines = productResults.toMutableList())
             }
+    }
+
+    override fun getAggregatedProductLines(): List<AggregatedProductLines> {
+        return context.select(
+            PRODUCTLINE.PRODUCT_LINE, PRODUCTLINE.TEXT_DESCRIPTION,
+            DSL.multisetAgg(
+                PRODUCT.PRODUCT_NAME, PRODUCT.PRODUCT_VENDOR, PRODUCT.QUANTITY_IN_STOCK
+            )
+                .`as`("products")
+                .convertFrom{
+                    it.map { value -> value.into(AggregatedProducts::class.java) }
+                }
+        ).from(PRODUCTLINE)
+            .leftJoin(PRODUCT)
+            .on(PRODUCTLINE.PRODUCT_LINE.eq(PRODUCT.PRODUCT_LINE).and(PRODUCTLINE.CODE.eq(PRODUCT.CODE)))
+            .groupBy(PRODUCTLINE.PRODUCT_LINE, PRODUCTLINE.TEXT_DESCRIPTION)
+            .orderBy(PRODUCTLINE.PRODUCT_LINE)
+            .fetchInto(AggregatedProductLines::class.java)
     }
 
     override fun getId(instance: Product?): Long? {
