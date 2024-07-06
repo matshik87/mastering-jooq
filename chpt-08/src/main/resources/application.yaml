@@ -3,9 +3,6 @@ server:
 spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/office
-    username: ***
-    password: ***
     url: jdbc:mysql://localhost:3306/office?allowMultiQueries=true
   jooq:
     sql-dialect: MYSQL

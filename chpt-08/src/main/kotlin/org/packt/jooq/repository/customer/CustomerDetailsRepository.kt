@@ -19,4 +19,5 @@ interface CustomerDetailsRepository : DAO<CustomerdetailRecord, Customerdetail, 
     fun getCustomerToCustomerDetailsMap2(): MutableMap<Long?, Customerdetail>
     fun getAll(): List<JpaCustomer>
     fun getDetailedCustomer(): List<CustomerData>
+    fun iterateWithCursor(): Unit
 }

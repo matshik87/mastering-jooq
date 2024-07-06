@@ -15,15 +15,12 @@ import org.packt.jooq.model.customer.PhoneToCreditLimit
 import org.packt.jooq.model.schema.tables.pojos.Customer
 import org.packt.jooq.model.schema.tables.pojos.Customerdetail
 import org.packt.jooq.model.schema.tables.records.CustomerdetailRecord
-import org.packt.jooq.model.schema.tables.references.CUSTOMER
-import org.packt.jooq.model.schema.tables.references.CUSTOMERDETAIL
-import org.packt.jooq.model.schema.tables.references.OFFICE
-import org.packt.jooq.model.schema.tables.references.BANK_TRANSACTION
-import org.packt.jooq.model.schema.tables.references.PAYMENT
+import org.packt.jooq.model.schema.tables.references.*
 import org.packt.jooq.model.various.BankData
 import org.packt.jooq.model.various.CustomerData
 import org.packt.jooq.model.various.CustomerDetailData
 import org.packt.jooq.model.various.PaymentData
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
 import java.time.YearMonth
@@ -36,6 +33,7 @@ class CustomerDetailsRepositoryImpl(private val context: DSLContext, private val
         context.configuration()
     ),
     CustomerDetailsRepository {
+    private final val logger = LoggerFactory.getLogger(this::class.java)
 
     @Transactional(readOnly = true)
     override fun getCustomerDetailsFromCities(): List<Customerdetail> {
@@ -151,6 +149,14 @@ class CustomerDetailsRepositoryImpl(private val context: DSLContext, private val
             .from(CUSTOMER)
             .orderBy(CUSTOMER.CREDIT_LIMIT.desc())
             .fetchInto(CustomerData::class.java)
+    }
+
+    override fun iterateWithCursor() {
+        context.selectFrom(CUSTOMER).fetchLazy().use {
+            while (it.hasNext()) {
+                logger.info("Record: ${it.fetchNext()}")
+            }
+        }
     }
 
     override fun getId(instance: Customerdetail?): Long? = instance?.customerNumber
