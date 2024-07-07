@@ -119,5 +119,36 @@ class OfficeRepositoryImpl(private val context: DSLContext) :
             .execute()
     }
 
+    @Transactional
+    override fun createNewOffice(newOffice: OfficeEntity): Office {
+        val record = context.newRecord(OFFICE)
+        updateRecordWithPayload(record, newOffice)
+        record.officeCode = newOffice.officeCode
+        record.insert()
+        logger.info("New records was inserted: ${record.getValue(OFFICE.OFFICE_CODE)}")
+        return record.into(Office::class.java)
+    }
+
+    @Transactional
+    override fun updateExistingOffice(newOffice: OfficeEntity): Office {
+        val record = context.fetchSingle(OFFICE, OFFICE.OFFICE_CODE.eq(newOffice.officeCode))
+        updateRecordWithPayload(record, newOffice)
+        record.update()
+        logger.info("New records was updated: ${record.getValue(OFFICE.OFFICE_CODE)}")
+        return record.into(Office::class.java)
+    }
+
+    private fun updateRecordWithPayload(record: OfficeRecord, office: OfficeEntity) {
+        office.city?.let { record.city = it }
+        office.phone?.let { record.phone = it }
+        office.addressLineFirst?.let { record.addressLineFirst = it }
+        office.addressLineSecond?.let { record.addressLineSecond = it }
+        office.state?.let { record.state = it }
+        office.country?.let { record.country = it }
+        office.postalCode?.let { record.postalCode = it }
+        office.territory?.let { record.territory = it }
+        office.internalBudget?.let { record.internalBudget = it }
+    }
+
     override fun getId(instance: Office?): String? = instance?.officeCode
 }

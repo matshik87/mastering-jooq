@@ -58,4 +58,16 @@ class OfficeController(val repository: OfficeRepository) {
     fun getAllOfficeData(): ResponseEntity<List<OfficeData>> {
         return ResponseEntity.ok(repository.getAllOfficeDetails());
     }
+
+    @PostMapping("/new")
+    @ResponseStatus(HttpStatus.OK)
+    fun createOffice(@RequestBody newOffice: OfficeEntity): Office {
+        return repository.createNewOffice(newOffice)
+    }
+
+    @PutMapping("/change")
+    @ResponseStatus(HttpStatus.OK)
+    fun updateOffice(@RequestBody newOffice: OfficeEntity): Office {
+        return repository.updateExistingOffice(newOffice)
+    }
 }

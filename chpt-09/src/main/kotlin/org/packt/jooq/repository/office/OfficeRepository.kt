@@ -17,4 +17,6 @@ interface OfficeRepository : DAO<OfficeRecord, Office, String> {
     fun updateCityAndCountry(updateOffice: UpdateOffice): Unit
     fun removeOffice(officeCode: String): Unit
     fun getAllOfficeDetails(): List<OfficeData>
+    fun createNewOffice(newOffice: OfficeEntity): Office
+    fun updateExistingOffice(newOffice: OfficeEntity): Office
 }
