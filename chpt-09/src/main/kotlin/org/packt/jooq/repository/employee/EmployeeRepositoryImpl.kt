@@ -10,11 +10,15 @@ import org.packt.jooq.model.employee.EmployeeToSale
 import org.packt.jooq.model.employee.EmployeeWithSales
 import org.packt.jooq.model.error.ResourceNotFoundException
 import org.packt.jooq.model.office.PersonBaseDetails
+import org.packt.jooq.model.schema.keys.EMPLOYEE_OFFICE_FK
 import org.packt.jooq.model.schema.tables.pojos.Employee
 import org.packt.jooq.model.schema.tables.records.EmployeeRecord
 import org.packt.jooq.model.schema.tables.references.CUSTOMER
 import org.packt.jooq.model.schema.tables.references.EMPLOYEE
+import org.packt.jooq.model.schema.tables.references.OFFICE
 import org.packt.jooq.model.schema.tables.references.SALE
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
 import java.math.BigDecimal
@@ -22,95 +26,136 @@ import java.math.BigDecimal
 @Transactional(readOnly = true)
 @Repository
 class EmployeeRepositoryImpl(private val context: DSLContext) :
-        DAOImpl<EmployeeRecord, Employee, Long>(EMPLOYEE, Employee::class.java, context.configuration()),
-        EmployeeRepository {
+    DAOImpl<EmployeeRecord, Employee, Long>(EMPLOYEE, Employee::class.java, context.configuration()),
+    EmployeeRepository {
+    private val logger: Logger = LoggerFactory.getLogger(this::class.java)
+
     override fun getTitleByEmployeeId(officeCode: String): List<org.packt.jooq.model.office.Employee> {
         return context.select(EMPLOYEE.JOB_TITLE)
-                .from(EMPLOYEE)
-                .where(EMPLOYEE.OFFICE_CODE.eq(officeCode))
-                .fetchInto(org.packt.jooq.model.office.Employee::class.java)
+            .from(EMPLOYEE)
+            .where(EMPLOYEE.OFFICE_CODE.eq(officeCode))
+            .fetchInto(org.packt.jooq.model.office.Employee::class.java)
     }
 
     override fun getById(employeeNumber: Long): Employee {
         return context.select(EMPLOYEE.asterisk())
-                .from(EMPLOYEE)
-                .where(EMPLOYEE.EMPLOYEE_NUMBER.eq(employeeNumber))
-                .fetchOptionalInto(Employee::class.java)
-                .orElseThrow { ResourceNotFoundException("Employee could not be found by id $employeeNumber") }
+            .from(EMPLOYEE)
+            .where(EMPLOYEE.EMPLOYEE_NUMBER.eq(employeeNumber))
+            .fetchOptionalInto(Employee::class.java)
+            .orElseThrow { ResourceNotFoundException("Employee could not be found by id $employeeNumber") }
     }
 
     override fun getByIdWithException(employeeNumber: Long): Employee {
         return context.select(EMPLOYEE.asterisk())
-                .from(EMPLOYEE)
-                .where(EMPLOYEE.EMPLOYEE_NUMBER.eq(employeeNumber))
-                .fetchSingleInto(Employee::class.java)
+            .from(EMPLOYEE)
+            .where(EMPLOYEE.EMPLOYEE_NUMBER.eq(employeeNumber))
+            .fetchSingleInto(Employee::class.java)
     }
 
     override fun getEmployeesUpToSalary(salary: Int): List<EmployeeDetailsSalary> {
         val salaryParam = DSL.`val`(salary)
         return context.select(EMPLOYEE.FIRST_NAME, EMPLOYEE.LAST_NAME, salaryParam.`as`("expected"), EMPLOYEE.SALARY)
-                .from(EMPLOYEE)
-                .where(EMPLOYEE.SALARY.le(salaryParam))
-                .map { EmployeeDetailsSalary(it.value1(), it.value2(), it.value3(), it.value4()) }
-                .toList()
+            .from(EMPLOYEE)
+            .where(EMPLOYEE.SALARY.le(salaryParam))
+            .map { EmployeeDetailsSalary(it.value1(), it.value2(), it.value3(), it.value4()) }
+            .toList()
     }
 
     override fun getEmployees(perPage: Int): List<Employee> {
         val limit = 5
         val offset = limit * perPage
         return context.selectFrom(EMPLOYEE)
-                .limit(offset, limit)
-                .fetchInto(Employee::class.java)
+            .limit(offset, limit)
+            .fetchInto(Employee::class.java)
     }
 
     override fun getEmployeesWithSalaryGreaterThanAverage(): List<Employee> {
         return context.select(EMPLOYEE)
-                .from(EMPLOYEE)
-                .where(EMPLOYEE.SALARY.coerce(BigDecimal::class.java).ge(DSL.select(DSL.avg(EMPLOYEE.SALARY).plus(25000)).from(EMPLOYEE)))
-                .fetchInto(Employee::class.java)
+            .from(EMPLOYEE)
+            .where(
+                EMPLOYEE.SALARY.coerce(BigDecimal::class.java)
+                    .ge(DSL.select(DSL.avg(EMPLOYEE.SALARY).plus(25000)).from(EMPLOYEE))
+            )
+            .fetchInto(Employee::class.java)
     }
 
     override fun getBasicDetailsUnion(): List<PersonBaseDetails> {
-        return context.select(DSL.concat(EMPLOYEE.FIRST_NAME, DSL.inline(" "),
-                EMPLOYEE.LAST_NAME).`as`("fullname"),
-                DSL.`inline`("Employee").`as`("contactType")
+        return context.select(
+            DSL.concat(
+                EMPLOYEE.FIRST_NAME, DSL.inline(" "),
+                EMPLOYEE.LAST_NAME
+            ).`as`("fullname"),
+            DSL.`inline`("Employee").`as`("contactType")
         )
-                .from(EMPLOYEE)
-                .union(DSL.select(
-                        DSL.concat(CUSTOMER.CONTACT_FIRST_NAME,
-                                DSL.inline(" "),
-                                CUSTOMER.CONTACT_LAST_NAME).`as`("fullen"),
-                        DSL.`inline`("Customer").`as`("customeren")
-                ).from(CUSTOMER))
-                .fetch { PersonBaseDetails(it.value1(), it.value2()) }
+            .from(EMPLOYEE)
+            .union(
+                DSL.select(
+                    DSL.concat(
+                        CUSTOMER.CONTACT_FIRST_NAME,
+                        DSL.inline(" "),
+                        CUSTOMER.CONTACT_LAST_NAME
+                    ).`as`("fullen"),
+                    DSL.`inline`("Customer").`as`("customeren")
+                ).from(CUSTOMER)
+            )
+            .fetch { PersonBaseDetails(it.value1(), it.value2()) }
     }
 
     override fun getEmployeeWithSales(): List<EmployeeWithSales> {
         return context.select(EMPLOYEE.FIRST_NAME, EMPLOYEE.LAST_NAME, SALE.SALE_)
-                .from(EMPLOYEE)
-                .leftOuterJoin(SALE)
-                .on(EMPLOYEE.EMPLOYEE_NUMBER.eq(SALE.EMPLOYEE_NUMBER))
-                .map {
-                    EmployeeWithSales(it.value1(), it.value2(), it.value3()?.let { value ->
-                        BigDecimal.valueOf(value)
-                    })
-                }
+            .from(EMPLOYEE)
+            .leftOuterJoin(SALE)
+            .on(EMPLOYEE.EMPLOYEE_NUMBER.eq(SALE.EMPLOYEE_NUMBER))
+            .map {
+                EmployeeWithSales(it.value1(), it.value2(), it.value3()?.let { value ->
+                    BigDecimal.valueOf(value)
+                })
+            }
     }
 
     override fun getEmployeeSalaryToSales(): List<EmployeeToSale> {
         return context.select(EMPLOYEE.SALARY, SALE.SALE_)
-                .from(EMPLOYEE)
-                .leftJoin(SALE)
-                .on(EMPLOYEE.EMPLOYEE_NUMBER.eq(SALE.EMPLOYEE_NUMBER))
-                .fetch(mapping(nullOnAnyNull(::EmployeeToSale)))
+            .from(EMPLOYEE)
+            .leftJoin(SALE)
+            .on(EMPLOYEE.EMPLOYEE_NUMBER.eq(SALE.EMPLOYEE_NUMBER))
+            .fetch(mapping(nullOnAnyNull(::EmployeeToSale)))
     }
 
     override fun getEmployeeAsJson(): String? {
-        return context.select(EMPLOYEE.FIRST_NAME, EMPLOYEE.LAST_NAME, EMPLOYEE.EMPLOYEE_NUMBER, EMPLOYEE.EMAIL,
-                EMPLOYEE.JOB_TITLE, EMPLOYEE.OFFICE_CODE)
-                .from(EMPLOYEE)
-                .fetch()
-                .formatJSON();
+        return context.select(
+            EMPLOYEE.FIRST_NAME, EMPLOYEE.LAST_NAME, EMPLOYEE.EMPLOYEE_NUMBER, EMPLOYEE.EMAIL,
+            EMPLOYEE.JOB_TITLE, EMPLOYEE.OFFICE_CODE
+        )
+            .from(EMPLOYEE)
+            .fetch()
+            .formatJSON();
+    }
+
+    override fun getOfficeByEmployee(employeeNumber: Long): Unit {
+        val employees = context.fetch(EMPLOYEE, EMPLOYEE.EMPLOYEE_NUMBER.eq(employeeNumber))
+        EMPLOYEE_OFFICE_FK.fetchParents(employees).forEach { office ->
+            logger.info(
+                "{} works at {} in {}", employeeNumber, office.getValue(OFFICE.OFFICE_CODE),
+                office.getValue(OFFICE.CITY)
+            )
+        }
+
+        context.selectFrom(EMPLOYEE)
+            .where(EMPLOYEE.EMPLOYEE_NUMBER.eq(employeeNumber))
+            .fetchStream().use { record ->
+                record.forEach { employee ->
+                    logger.info(
+                        "Employee: {} {}",
+                        employee.getValue(EMPLOYEE.FIRST_NAME),
+                        employee.getValue(EMPLOYEE.LAST_NAME)
+                    )
+                    val officeRecord = employee.fetchParent(EMPLOYEE_OFFICE_FK)
+                    logger.info(
+                        "works at {} in {}", officeRecord!!.getValue(OFFICE.OFFICE_CODE),
+                        officeRecord.getValue(OFFICE.CITY)
+                    )
+                }
+            }
     }
 
     override fun getId(instance: Employee?): Long? = instance?.employeeNumber

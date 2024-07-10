@@ -6,10 +6,12 @@ import org.packt.jooq.model.employee.EmployeeWithSales
 import org.packt.jooq.model.office.Employee
 import org.packt.jooq.model.office.PersonBaseDetails
 import org.packt.jooq.repository.employee.EmployeeRepository
+import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
@@ -63,5 +65,11 @@ class EmployeesController(private val repository: EmployeeRepository) {
     @GetMapping("/json")
     fun getEmployeeAsJson(): ResponseEntity<String> {
         return ResponseEntity.ok(repository.getEmployeeAsJson())
+    }
+
+    @GetMapping("/list/{employeeNumber}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun listOfficeByEmployee(@PathVariable employeeNumber: Long): Unit {
+        repository.getOfficeByEmployee(employeeNumber)
     }
 }
