@@ -22,6 +22,7 @@ import org.packt.jooq.model.schema.tables.Payment
 import org.packt.jooq.model.schema.tables.Product
 import org.packt.jooq.model.schema.tables.Productline
 import org.packt.jooq.model.schema.tables.Sale
+import org.packt.jooq.model.schema.tables.Token
 import org.packt.jooq.model.schema.tables.records.BankTransactionRecord
 import org.packt.jooq.model.schema.tables.records.CustomerRecord
 import org.packt.jooq.model.schema.tables.records.CustomerdetailRecord
@@ -36,6 +37,7 @@ import org.packt.jooq.model.schema.tables.records.PaymentRecord
 import org.packt.jooq.model.schema.tables.records.ProductRecord
 import org.packt.jooq.model.schema.tables.records.ProductlineRecord
 import org.packt.jooq.model.schema.tables.records.SaleRecord
+import org.packt.jooq.model.schema.tables.records.TokenRecord
 
 
 
@@ -64,6 +66,7 @@ val KEY_PRODUCT_PRIMARY: UniqueKey<ProductRecord> = Internal.createUniqueKey(Pro
 val KEY_PRODUCTLINE_PRIMARY: UniqueKey<ProductlineRecord> = Internal.createUniqueKey(Productline.PRODUCTLINE, DSL.name("KEY_productline_PRIMARY"), arrayOf(Productline.PRODUCTLINE.PRODUCT_LINE, Productline.PRODUCTLINE.CODE), true)
 val KEY_PRODUCTLINE_PRODUCTLINE_UK: UniqueKey<ProductlineRecord> = Internal.createUniqueKey(Productline.PRODUCTLINE, DSL.name("KEY_productline_productline_uk"), arrayOf(Productline.PRODUCTLINE.PRODUCT_LINE), true)
 val KEY_SALE_PRIMARY: UniqueKey<SaleRecord> = Internal.createUniqueKey(Sale.SALE, DSL.name("KEY_sale_PRIMARY"), arrayOf(Sale.SALE.SALE_ID), true)
+val KEY_TOKEN_PRIMARY: UniqueKey<TokenRecord> = Internal.createUniqueKey(Token.TOKEN, DSL.name("KEY_token_PRIMARY"), arrayOf(Token.TOKEN.TOKEN_ID), true)
 
 // -------------------------------------------------------------------------
 // FOREIGN KEY definitions
@@ -83,3 +86,4 @@ val ORDERDETAIL_PRODUCT_FK: ForeignKey<OrderdetailRecord, ProductRecord> = Inter
 val PAYMENT_CUSTOMER_FK: ForeignKey<PaymentRecord, CustomerRecord> = Internal.createForeignKey(Payment.PAYMENT, DSL.name("payment_customer_fk"), arrayOf(Payment.PAYMENT.CUSTOMER_NUMBER), org.packt.jooq.model.schema.keys.KEY_CUSTOMER_PRIMARY, arrayOf(Customer.CUSTOMER.CUSTOMER_NUMBER), true)
 val PRODUCT_PRODUCTLINE_FK: ForeignKey<ProductRecord, ProductlineRecord> = Internal.createForeignKey(Product.PRODUCT, DSL.name("product_productline_fk"), arrayOf(Product.PRODUCT.PRODUCT_LINE, Product.PRODUCT.CODE), org.packt.jooq.model.schema.keys.KEY_PRODUCTLINE_PRIMARY, arrayOf(Productline.PRODUCTLINE.PRODUCT_LINE, Productline.PRODUCTLINE.CODE), true)
 val SALE_EMPLOYEE_FK: ForeignKey<SaleRecord, EmployeeRecord> = Internal.createForeignKey(Sale.SALE, DSL.name("sale_employee_fk"), arrayOf(Sale.SALE.EMPLOYEE_NUMBER), org.packt.jooq.model.schema.keys.KEY_EMPLOYEE_PRIMARY, arrayOf(Employee.EMPLOYEE.EMPLOYEE_NUMBER), true)
+val TOKEN_SALE_FK: ForeignKey<TokenRecord, SaleRecord> = Internal.createForeignKey(Token.TOKEN, DSL.name("token_sale_fk"), arrayOf(Token.TOKEN.SALE_ID), org.packt.jooq.model.schema.keys.KEY_SALE_PRIMARY, arrayOf(Sale.SALE.SALE_ID), true)
