@@ -6,4 +6,5 @@ import org.packt.jooq.model.schema.tables.records.TokenRecord
 
 interface TokenRepository : DAO<TokenRecord, Token, Long> {
     fun getAllTokens(): List<Token>
+    fun shouldFail()
 }
