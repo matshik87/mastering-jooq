@@ -20,7 +20,7 @@ class CustomErrorHandler {
 
     @ExceptionHandler(OptimisticLockException::class)
     fun handleResourceNotFoundException(exception: OptimisticLockException): ResponseEntity<CustomErrorResponse> {
-        val statusCode = HttpStatus.BAD_REQUEST
+        val statusCode = HttpStatus.PRECONDITION_FAILED
         return ResponseEntity.status(statusCode)
             .body(CustomErrorResponse(statusCode.value(), exception.let { it.message }
                 ?: "Unknown reason"))
