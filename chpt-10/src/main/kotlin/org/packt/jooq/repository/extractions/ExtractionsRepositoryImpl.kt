@@ -15,14 +15,7 @@ class ExtractionsRepositoryImpl(private val context: DSLContext) : ExtractionsRe
     override fun extractProductsAsString(): String {
         logger.info("Returning result in text format")
         return context.transactionResult { transactional ->
-            DSL.using(transactional).select(
-                PRODUCTLINE.PRODUCT_LINE,
-                PRODUCT.PRODUCT_NAME, PRODUCT.PRODUCT_VENDOR, PRODUCT.PRODUCT_DESCRIPTION
-            )
-                .from(PRODUCTLINE)
-                .join(PRODUCT).onKey()
-                .fetch()
-                .format()
+            fetchProductLines(transactional).format()
         }
     }
 
@@ -30,13 +23,7 @@ class ExtractionsRepositoryImpl(private val context: DSLContext) : ExtractionsRe
         logger.info("Returning result in text format with buffered writter")
         return StringWriter().use { writer ->
             context.transactionResult { transactional ->
-                DSL.using(transactional).select(
-                    PRODUCTLINE.PRODUCT_LINE,
-                    PRODUCT.PRODUCT_NAME, PRODUCT.PRODUCT_VENDOR, PRODUCT.PRODUCT_DESCRIPTION
-                )
-                    .from(PRODUCTLINE)
-                    .join(PRODUCT).onKey()
-                    .fetch()
+                fetchProductLines(transactional)
                     .format(writer, TXTFormat().maxRows(25).minColWidth(20))
             }
             writer.toString()
