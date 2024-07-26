@@ -18,6 +18,7 @@ import org.packt.jooq.model.schema.tables.Payment
 import org.packt.jooq.model.schema.tables.Product
 import org.packt.jooq.model.schema.tables.Productline
 import org.packt.jooq.model.schema.tables.Sale
+import org.packt.jooq.model.schema.tables.Token
 
 
 
@@ -90,3 +91,8 @@ val PRODUCTLINE: Productline = Productline.PRODUCTLINE
  * The table <code>sale</code>.
  */
 val SALE: Sale = Sale.SALE
+
+/**
+ * The table <code>token</code>.
+ */
+val TOKEN: Token = Token.TOKEN

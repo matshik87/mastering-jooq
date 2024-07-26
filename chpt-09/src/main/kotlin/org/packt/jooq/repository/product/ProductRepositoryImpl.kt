@@ -23,7 +23,6 @@ import org.packt.jooq.model.schema.tables.references.PRODUCTLINE
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
 
-@Transactional(readOnly = true)
 @Repository
 class ProductRepositoryImpl(private val context: DSLContext) :
     DAOImpl<ProductRecord, Product, Long>
@@ -31,14 +30,17 @@ class ProductRepositoryImpl(private val context: DSLContext) :
     ProductRepository {
 
     override fun getShortDescriptionById(id: Long): List<ProductWithPrice> {
-        return context.select(
-            PRODUCT.BUY_PRICE.cast(SQLDataType.DECIMAL(10, 5)).`as`("buy_price"),
-            PRODUCT.PRODUCT_DESCRIPTION.cast(SQLDataType.VARCHAR(10)).`as`("produc_desc")
-        ).from(PRODUCT)
-            .where(PRODUCT.PRODUCT_ID.eq(id))
-            .fetch { ProductWithPrice(it.value1(), it.value2()) }
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                PRODUCT.BUY_PRICE.cast(SQLDataType.DECIMAL(10, 5)).`as`("buy_price"),
+                PRODUCT.PRODUCT_DESCRIPTION.cast(SQLDataType.VARCHAR(10)).`as`("produc_desc")
+            ).from(PRODUCT)
+                .where(PRODUCT.PRODUCT_ID.eq(id))
+                .forUpdate()
+        }.fetch { ProductWithPrice(it.value1(), it.value2()) }
     }
 
+    @Transactional(readOnly = true)
     override fun productsInOrder(collation: String): List<String?> {
         return context.select(PRODUCT.PRODUCT_NAME)
             .from(PRODUCT)
@@ -48,6 +50,7 @@ class ProductRepositoryImpl(private val context: DSLContext) :
             .toList()
     }
 
+    @Transactional(readOnly = true)
     override fun getPrices(): List<ProductPrice> {
         return context.select(PRODUCT.BUY_PRICE)
             .from(PRODUCT)
@@ -55,6 +58,7 @@ class ProductRepositoryImpl(private val context: DSLContext) :
             .fetch { ProductPrice(it.value1()) }
     }
 
+    @Transactional(readOnly = true)
     override fun getDistinctByVendorAndScale(): List<Product> {
         return context.selectDistinct(PRODUCT.asterisk())
             .on(PRODUCT.PRODUCT_VENDOR, PRODUCT.PRODUCT_SCALE)
@@ -63,6 +67,7 @@ class ProductRepositoryImpl(private val context: DSLContext) :
             .fetchInto(Product::class.java)
     }
 
+    @Transactional(readOnly = true)
     override fun getAllProductsForProductLine(): Map<Productline?, List<Product>> {
         return context.select()
             .from(PRODUCTLINE)
@@ -72,6 +77,7 @@ class ProductRepositoryImpl(private val context: DSLContext) :
             .fetchGroups(Productline::class.java, Product::class.java)
     }
 
+    @Transactional(readOnly = true)
     override fun getMappedProductLines(): List<SimpleProductLine> {
         return context.select(
             PRODUCTLINE.PRODUCT_LINE,
@@ -93,6 +99,7 @@ class ProductRepositoryImpl(private val context: DSLContext) :
             .toList()
     }
 
+    @Transactional(readOnly = true)
     override fun getFlattenProductLine(): List<FlatProductLine> {
         return context.select(
             PRODUCTLINE.PRODUCT_LINE, PRODUCTLINE.CODE, PRODUCT.PRODUCT_NAME.`as`("productName"),
@@ -103,6 +110,7 @@ class ProductRepositoryImpl(private val context: DSLContext) :
             .fetchInto(FlatProductLine::class.java)
     }
 
+    @Transactional(readOnly = true)
     override fun getExtendedProductLineList(): List<ProductLine> {
         return context.select(PRODUCTLINE.asterisk(), PRODUCT.asterisk(), ORDERDETAIL.asterisk())
             .from(PRODUCTLINE)
@@ -123,6 +131,7 @@ class ProductRepositoryImpl(private val context: DSLContext) :
             }
     }
 
+    @Transactional(readOnly = true)
     override fun getAggregatedProductLines(): List<AggregatedProductLines> {
         return context.select(
             PRODUCTLINE.PRODUCT_LINE, PRODUCTLINE.TEXT_DESCRIPTION,
@@ -130,7 +139,7 @@ class ProductRepositoryImpl(private val context: DSLContext) :
                 PRODUCT.PRODUCT_NAME, PRODUCT.PRODUCT_VENDOR, PRODUCT.QUANTITY_IN_STOCK
             )
                 .`as`("products")
-                .convertFrom{
+                .convertFrom {
                     it.map { value -> value.into(AggregatedProducts::class.java) }
                 }
         ).from(PRODUCTLINE)
@@ -141,6 +150,7 @@ class ProductRepositoryImpl(private val context: DSLContext) :
             .fetchInto(AggregatedProductLines::class.java)
     }
 
+    @Transactional(readOnly = true)
     override fun getId(instance: Product?): Long? {
         return instance?.productId
     }

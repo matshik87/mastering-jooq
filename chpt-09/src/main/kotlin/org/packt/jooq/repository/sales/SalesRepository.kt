@@ -10,4 +10,5 @@ interface SalesRepository {
     fun findLargestSalesPerEmployees(): List<Sale>
     fun addSale(newSale: NewSale): Sale?
     fun getSalesBiggerThan(saleAmount: Double): List<Sale>
+    fun retrieveById(id: Long): Unit
 }

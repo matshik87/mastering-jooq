@@ -41,4 +41,9 @@ class SalesController(val repository: SalesRepository) {
         return repository.getSalesBiggerThan(value)
     }
 
+    @GetMapping("/id/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun getById(@PathVariable id: Long): Unit {
+        repository.retrieveById(id)
+    }
 }

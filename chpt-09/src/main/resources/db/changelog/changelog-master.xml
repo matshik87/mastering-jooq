@@ -19,4 +19,5 @@ http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
     <include file="db/changeSets/sale_changing_enums_to_varchar.sql"/>
     <include file="db/changeSets/department_schema.sql"/>
     <include file="db/changeSets/bank_transaction_schema.sql"/>
+    <include file="db/changeSets/token_schema.sql"/>
 </databaseChangeLog>

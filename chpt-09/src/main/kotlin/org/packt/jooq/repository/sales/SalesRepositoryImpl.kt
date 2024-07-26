@@ -80,5 +80,21 @@ class SalesRepositoryImpl(private val context: DSLContext) :
         }
     }
 
+    override fun retrieveById(id: Long): Unit {
+        val record: SaleRecord = context.fetchSingle(SALE, SALE.SALE_ID.eq(id))
+        val newFiscalYear = 2002
+        record.fiscalYear = newFiscalYear
+        val original1 = record.original()
+        val originalYear = record.original(SALE.FISCAL_YEAR)
+        logger.info("changed: ${record.fiscalYear} vs original: ${originalYear}")
+        logger.info("record was changed: ${record.changed()}")
+        logger.info("record wasnt changed: ${original1.changed()}")
+        record.reset()
+        logger.info("Previously changed record is now changed: ${record.changed()}")
+        record.fiscalYear = newFiscalYear
+        logger.info("Refreshing record")
+        record.refresh()
+    }
+
     override fun getId(instance: Sale): Long? = instance.saleId
 }
