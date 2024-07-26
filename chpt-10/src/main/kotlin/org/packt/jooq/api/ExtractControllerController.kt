@@ -22,4 +22,9 @@ class ExtractControllerController(val repository: ExtractionsRepository) {
     fun extractAsJson(): String {
         return repository.extractProductsAsJson()
     }
+
+    @GetMapping("/csv")
+    fun extractCsv(): String {
+        return repository.extractCsv()
+    }
 }

@@ -1,10 +1,9 @@
 package org.packt.jooq.repository.extractions
 
-import org.jooq.Configuration
-import org.jooq.DSLContext
-import org.jooq.JSONFormat
-import org.jooq.TXTFormat
+import org.jooq.*
 import org.jooq.impl.DSL
+import org.packt.jooq.model.schema.tables.references.DEPARTMENT
+import org.packt.jooq.model.schema.tables.references.OFFICE
 import org.packt.jooq.model.schema.tables.references.PRODUCT
 import org.packt.jooq.model.schema.tables.references.PRODUCTLINE
 import org.slf4j.Logger
@@ -52,6 +51,25 @@ class ExtractionsRepositoryImpl(private val context: DSLContext) : ExtractionsRe
         return context.transactionResult { transactional ->
             fetchProductLines(transactional)
                 .formatJSON(JSONFormat().header(false).indent(4).newline("\n"))
+        }
+    }
+
+    override fun extractCsv(): String {
+        logger.info("Extracting departments as csv")
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                OFFICE.CITY, OFFICE.COUNTRY, DEPARTMENT.DEPARTMENT_ID.`as`("dept_id"),
+                DEPARTMENT.NAME.`as`("dept_name")
+            )
+                .from(DEPARTMENT)
+                .join(OFFICE).on(DEPARTMENT.OFFICE_CODE.eq(OFFICE.OFFICE_CODE))
+                .fetchLazy()
+                .formatCSV(
+                    CSVFormat().header(true)
+                        .delimiter("|")
+                        .quoteString("'")
+                        .nullString("{null}")
+                )
         }
     }
 
