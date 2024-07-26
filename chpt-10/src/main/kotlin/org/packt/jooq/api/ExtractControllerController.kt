@@ -9,12 +9,17 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/extract")
 class ExtractControllerController(val repository: ExtractionsRepository) {
     @GetMapping("/string")
-    fun groupByCustomerNumber(): String {
+    fun extractAsString(): String {
         return repository.extractProductsAsString()
     }
 
     @GetMapping("/string2")
-    fun groupByCustomerNumber2(): String {
+    fun extractAsString2(): String {
         return repository.extractProductsAsString2()
+    }
+
+    @GetMapping("/json")
+    fun extractAsJson(): String {
+        return repository.extractProductsAsJson()
     }
 }

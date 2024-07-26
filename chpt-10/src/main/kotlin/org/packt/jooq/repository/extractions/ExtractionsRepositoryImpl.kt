@@ -1,6 +1,8 @@
 package org.packt.jooq.repository.extractions
 
+import org.jooq.Configuration
 import org.jooq.DSLContext
+import org.jooq.JSONFormat
 import org.jooq.TXTFormat
 import org.jooq.impl.DSL
 import org.packt.jooq.model.schema.tables.references.PRODUCT
@@ -44,4 +46,21 @@ class ExtractionsRepositoryImpl(private val context: DSLContext) : ExtractionsRe
             writer.toString()
         }
     }
+
+    override fun extractProductsAsJson(): String {
+        logger.info("Retrieving products as json")
+        return context.transactionResult { transactional ->
+            fetchProductLines(transactional)
+                .formatJSON(JSONFormat().header(false).indent(4).newline("\n"))
+        }
+    }
+
+    private fun fetchProductLines(transactional: Configuration?) = DSL.using(transactional).select(
+        PRODUCTLINE.PRODUCT_LINE,
+        PRODUCT.PRODUCT_NAME, PRODUCT.PRODUCT_VENDOR, PRODUCT.PRODUCT_DESCRIPTION
+    )
+        .from(PRODUCTLINE)
+        .join(PRODUCT).onKey()
+        .forShare()
+        .fetch()
 }
