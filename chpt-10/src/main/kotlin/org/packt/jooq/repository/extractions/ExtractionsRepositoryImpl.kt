@@ -2,10 +2,7 @@ package org.packt.jooq.repository.extractions
 
 import org.jooq.*
 import org.jooq.impl.DSL
-import org.packt.jooq.model.schema.tables.references.DEPARTMENT
-import org.packt.jooq.model.schema.tables.references.OFFICE
-import org.packt.jooq.model.schema.tables.references.PRODUCT
-import org.packt.jooq.model.schema.tables.references.PRODUCTLINE
+import org.packt.jooq.model.schema.tables.references.*
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
@@ -69,6 +66,29 @@ class ExtractionsRepositoryImpl(private val context: DSLContext) : ExtractionsRe
                         .delimiter("|")
                         .quoteString("'")
                         .nullString("{null}")
+                )
+        }
+    }
+
+    override fun extractInserts(): String {
+        logger.info("Extracting inserts to products_stats table")
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                PRODUCT.PRODUCT_ID, PRODUCT.BUY_PRICE, DSL.field("avg_price"),
+                PRODUCT.MSRP
+            ).from(
+                PRODUCT,
+                DSL.lateral(
+                    DSL.select(DSL.avg(ORDERDETAIL.PRICE_EACH).`as`("avg_price")).from(ORDERDETAIL).where(
+                        ORDERDETAIL.PRODUCT_ID.eq(PRODUCT.PRODUCT_ID)
+                    )
+                )
+            )
+                .limit(15)
+                .fetch()
+                .formatInsert(
+                    DSL.table("products_stats"),
+                    DSL.field("id"), DSL.field("buy_pricen"), DSL.field("avg_pricen"), DSL.field("msrp")
                 )
         }
     }

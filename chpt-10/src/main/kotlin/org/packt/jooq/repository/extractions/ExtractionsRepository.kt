@@ -5,4 +5,5 @@ interface ExtractionsRepository {
     fun extractProductsAsString2(): String
     fun extractProductsAsJson(): String
     fun extractCsv(): String
+    fun extractInserts(): String
 }

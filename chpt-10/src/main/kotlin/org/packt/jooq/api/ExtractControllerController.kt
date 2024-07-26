@@ -27,4 +27,9 @@ class ExtractControllerController(val repository: ExtractionsRepository) {
     fun extractCsv(): String {
         return repository.extractCsv()
     }
+
+    @GetMapping("/inserts")
+    fun extractInserts(): String {
+        return repository.extractInserts()
+    }
 }
