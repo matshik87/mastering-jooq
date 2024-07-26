@@ -1,6 +1,7 @@
 package org.packt.jooq.repository.payment
 
 import org.jooq.DSLContext
+import org.jooq.Field
 import org.jooq.impl.DAOImpl
 import org.jooq.impl.DSL
 import org.packt.jooq.api.responses.InvoiceToDate
@@ -97,6 +98,7 @@ class PaymentRepositoryImpl(private val context: DSLContext) :
         return context.transactionResult { transactional ->
             val updatePaymentStatement = DSL.using(transactional).update(PAYMENT)
                 .set(PAYMENT.VERSION, PAYMENT.VERSION.plus(1))
+                .set(PAYMENT.MODIFIED, LocalDateTime.now())
             payment.invoiceAmount?.let {
                 updatePaymentStatement.set(PAYMENT.INVOICE_AMOUNT, it)
             }
@@ -107,11 +109,7 @@ class PaymentRepositoryImpl(private val context: DSLContext) :
                 updatePaymentStatement.set(PAYMENT.CACHING_DATE, it)
             }
             val recordsAffected = updatePaymentStatement.where(
-                PAYMENT.CUSTOMER_NUMBER.eq(payment.customerNumber)
-                    .and(
-                        PAYMENT.CHECK_NUMBER.eq(payment.checkNumber)
-                            .and(PAYMENT.VERSION.eq(payment.version))
-                    )
+                identityConditionWithVersionForPayment(payment.customerNumber, payment.checkNumber, payment.version)
             ).execute()
             if (recordsAffected < 1) {
                 throw OptimisticLockException("Incorrect version was used: ${payment.version}")
@@ -121,8 +119,41 @@ class PaymentRepositoryImpl(private val context: DSLContext) :
         }.fetchOneInto(PaymentDetails::class.java)
     }
 
+    override fun removePayment(payment: PaymentDetails): Unit {
+        context.transaction { transactional ->
+            val affectedRecords = DSL.using(transactional).deleteFrom(PAYMENT)
+                .where(
+                    identityConditionWithVersionForPayment(payment.customerNumber, payment.checkNumber, payment.version)
+                ).execute()
+            logger.info(
+                "Payment identified by customer {} and check number {} was removed {}",
+                payment.customerNumber, payment.checkNumber, affectedRecords == 1
+            )
+        }
+    }
+
+    override fun retrieveAll(): List<PaymentDetails> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .selectFrom(PAYMENT)
+                .fetch()
+        }.stream()
+            .map { it.into(PaymentDetails::class.java) }
+            .toList()
+    }
+
     override fun getId(instance: Payment?): PaymentKey {
         return PaymentKey(instance?.customerNumber, instance?.checkNumber)
+    }
+
+    private fun identityConditionWithVersionForPayment(
+        payment: Long?,
+        checkNumber: String?,
+        version: Int?
+    ): Field<Boolean> {
+        return PAYMENT.CUSTOMER_NUMBER.eq(payment)
+            .and(PAYMENT.CHECK_NUMBER.eq(checkNumber))
+            .and(PAYMENT.VERSION.eq(version))
     }
 
     private fun getPaymentRecordByCustomerNumberAndCheckNumber(

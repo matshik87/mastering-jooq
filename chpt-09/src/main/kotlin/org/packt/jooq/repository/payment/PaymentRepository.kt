@@ -23,4 +23,7 @@ interface PaymentRepository {
     fun updatePayment(payment: PaymentUpdate): PaymentDetails?
 
     fun getSinglePaymentDetails(customerNumber: Long, checkNumber: String): PaymentDetails
+    fun removePayment(payment: PaymentDetails): Unit
+
+    fun retrieveAll(): List<PaymentDetails>
 }

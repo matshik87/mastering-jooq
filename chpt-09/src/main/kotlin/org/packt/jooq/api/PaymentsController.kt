@@ -6,6 +6,7 @@ import org.packt.jooq.model.payment.NewPayment
 import org.packt.jooq.model.payment.PaymentDetails
 import org.packt.jooq.model.payment.PaymentUpdate
 import org.packt.jooq.repository.payment.PaymentRepository
+import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import java.math.BigDecimal
@@ -46,5 +47,16 @@ class PaymentsController(val repository: PaymentRepository) {
     @PutMapping
     fun updatePayment(@RequestBody payment: PaymentUpdate): ResponseEntity<PaymentDetails> {
         return ResponseEntity.ok(repository.updatePayment(payment))
+    }
+
+    @DeleteMapping
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun removePayment(@RequestBody payment: PaymentDetails): Unit {
+        repository.removePayment(payment)
+    }
+
+    @GetMapping
+    fun retrieveAll(): ResponseEntity<List<PaymentDetails>> {
+        return ResponseEntity.ok(repository.retrieveAll())
     }
 }
