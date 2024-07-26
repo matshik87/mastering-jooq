@@ -12,4 +12,9 @@ class ExtractControllerController(val repository: ExtractionsRepository) {
     fun groupByCustomerNumber(): String {
         return repository.extractProductsAsString()
     }
+
+    @GetMapping("/string2")
+    fun groupByCustomerNumber2(): String {
+        return repository.extractProductsAsString2()
+    }
 }
