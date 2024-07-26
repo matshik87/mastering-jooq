@@ -1,0 +1,65 @@
+package org.packt.jooq.api
+
+import org.packt.jooq.api.responses.ProductWithPrice
+import org.packt.jooq.model.product.FlatProductLine
+import org.packt.jooq.model.product.ProductPrice
+import org.packt.jooq.model.product.SimpleProductLine
+import org.packt.jooq.model.product.ext.AggregatedProductLines
+import org.packt.jooq.model.product.ext.ProductLine
+import org.packt.jooq.model.schema.tables.pojos.Product
+import org.packt.jooq.model.schema.tables.pojos.Productline
+import org.packt.jooq.repository.product.ProductRepository
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
+
+@RestController
+@RequestMapping("/products")
+class ProductsController(val repository: ProductRepository) {
+    @GetMapping("/{idik}")
+    fun getAllCustomersByOrderDate(@PathVariable idik: Long): ResponseEntity<List<ProductWithPrice>> {
+        return ResponseEntity.ok(repository.getShortDescriptionById(idik))
+    }
+
+    @GetMapping("/byCollation/{collation}")
+    fun getProductNamesByCollation(@PathVariable collation: String): ResponseEntity<List<String?>> {
+        return ResponseEntity.ok(repository.productsInOrder(collation))
+    }
+
+    @GetMapping("/prices")
+    fun getPricesIntersect(): ResponseEntity<List<ProductPrice>> {
+        return ResponseEntity.ok(repository.getPrices())
+    }
+
+    @GetMapping("/distinct")
+    fun getDistinctByVendorAndScale(): ResponseEntity<List<Product>> {
+        return ResponseEntity.ok(repository.getDistinctByVendorAndScale())
+    }
+
+    @GetMapping("/byLines")
+    fun getByProductLines(): ResponseEntity<Map<Productline?, List<Product>>> {
+        return ResponseEntity.ok(repository.getAllProductsForProductLine())
+    }
+
+    @GetMapping("/mapped")
+    fun getMappedSimpleProductLines(): ResponseEntity<List<SimpleProductLine>> {
+        return ResponseEntity.ok(repository.getMappedProductLines())
+    }
+
+    @GetMapping("/flatten")
+    fun getFlattenedStructure(): ResponseEntity<List<FlatProductLine>> {
+        return ResponseEntity.ok(repository.getFlattenProductLine())
+    }
+
+    @GetMapping("/ext")
+    fun getProductsExt(): ResponseEntity<List<ProductLine>> {
+        return ResponseEntity.ok(repository.getExtendedProductLineList())
+    }
+
+    @GetMapping("/agg")
+    fun getProductsAggt(): ResponseEntity<List<AggregatedProductLines>> {
+        return ResponseEntity.ok(repository.getAggregatedProductLines())
+    }
+}
