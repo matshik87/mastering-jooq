@@ -79,19 +79,20 @@ class PaymentRepositoryImpl(private val context: DSLContext) :
 
     override fun createNewPayment(newPayment: NewPayment): PaymentDetails? {
         return context.transactionResult { transactional ->
-            val insertInto = DSL.using(transactional).insertInto(PAYMENT)
-                .set(PAYMENT.CUSTOMER_NUMBER, newPayment.customerNumber)
-                .set(PAYMENT.CHECK_NUMBER, newPayment.checkNumber)
-                .set(PAYMENT.INVOICE_AMOUNT, newPayment.invoiceAmount)
-                .set(PAYMENT.VERSION, 1)
+            val newRecord = DSL.using(transactional).newRecord(PAYMENT)
+            newRecord.set(PAYMENT.CUSTOMER_NUMBER, newPayment.customerNumber)
+            newRecord.set(PAYMENT.CHECK_NUMBER, newPayment.checkNumber)
+            newRecord.set(PAYMENT.INVOICE_AMOUNT, newPayment.invoiceAmount)
+            newRecord.set(PAYMENT.VERSION, 1)
             newPayment.paymentDate?.let {
-                insertInto.set(PAYMENT.PAYMENT_DATE, it)
+                newRecord.set(PAYMENT.PAYMENT_DATE, it)
             }
             newPayment.cachingDate?.let {
-                insertInto.set(PAYMENT.CACHING_DATE, it)
+                newRecord.set(PAYMENT.CACHING_DATE, it)
             }
-            insertInto.returningResult()
-        }.fetchOneInto(PaymentDetails::class.java)
+            newRecord.insert()
+            newRecord
+        }.into(PaymentDetails::class.java)
     }
 
     override fun updatePayment(payment: PaymentUpdate): PaymentDetails? {
