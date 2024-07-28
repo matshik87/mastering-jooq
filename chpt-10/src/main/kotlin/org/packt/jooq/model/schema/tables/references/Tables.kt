@@ -5,6 +5,7 @@ package org.packt.jooq.model.schema.tables.references
 
 
 import org.packt.jooq.model.schema.tables.BankTransaction
+import org.packt.jooq.model.schema.tables.BatchWars
 import org.packt.jooq.model.schema.tables.Customer
 import org.packt.jooq.model.schema.tables.Customerdetail
 import org.packt.jooq.model.schema.tables.Department
@@ -26,6 +27,11 @@ import org.packt.jooq.model.schema.tables.Token
  * The table <code>bank_transaction</code>.
  */
 val BANK_TRANSACTION: BankTransaction = BankTransaction.BANK_TRANSACTION
+
+/**
+ * The table <code>batch_wars</code>.
+ */
+val BATCH_WARS: BatchWars = BatchWars.BATCH_WARS
 
 /**
  * The table <code>customer</code>.

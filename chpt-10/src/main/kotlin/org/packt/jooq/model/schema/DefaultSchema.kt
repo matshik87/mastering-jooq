@@ -10,6 +10,7 @@ import org.jooq.Catalog
 import org.jooq.Table
 import org.jooq.impl.SchemaImpl
 import org.packt.jooq.model.schema.tables.BankTransaction
+import org.packt.jooq.model.schema.tables.BatchWars
 import org.packt.jooq.model.schema.tables.Customer
 import org.packt.jooq.model.schema.tables.Customerdetail
 import org.packt.jooq.model.schema.tables.Department
@@ -43,6 +44,11 @@ open class DefaultSchema : SchemaImpl("", DefaultCatalog.DEFAULT_CATALOG) {
      * The table <code>bank_transaction</code>.
      */
     val BANK_TRANSACTION: BankTransaction get() = BankTransaction.BANK_TRANSACTION
+
+    /**
+     * The table <code>batch_wars</code>.
+     */
+    val BATCH_WARS: BatchWars get() = BatchWars.BATCH_WARS
 
     /**
      * The table <code>customer</code>.
@@ -118,6 +124,7 @@ open class DefaultSchema : SchemaImpl("", DefaultCatalog.DEFAULT_CATALOG) {
 
     override fun getTables(): List<Table<*>> = listOf(
         BankTransaction.BANK_TRANSACTION,
+        BatchWars.BATCH_WARS,
         Customer.CUSTOMER,
         Customerdetail.CUSTOMERDETAIL,
         Department.DEPARTMENT,
