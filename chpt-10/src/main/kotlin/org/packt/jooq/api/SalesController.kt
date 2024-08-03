@@ -1,0 +1,65 @@
+package org.packt.jooq.api
+
+import org.packt.jooq.api.responses.NewSale
+import org.packt.jooq.model.sale.RateTypes
+import org.packt.jooq.model.schema.tables.pojos.Sale
+import org.packt.jooq.repository.sales.SalesRepository
+import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.*
+
+@RestController
+@RequestMapping("/sales")
+class SalesController(val repository: SalesRepository) {
+    @GetMapping("/year/{year}")
+    fun getAllCustomersByOrderDate(@PathVariable year: Int): ResponseEntity<List<Sale>> {
+        return ResponseEntity.ok(repository.findSaleByFiscalYear(year))
+    }
+
+    @GetMapping("/limit/{limit}")
+    fun getProductNamesByCollation(@PathVariable limit: Double): ResponseEntity<List<Sale>> {
+        return ResponseEntity.ok(repository.findSaleAscGtLimit(limit))
+    }
+
+    @GetMapping("/avg")
+    fun getAvgSale(): ResponseEntity<List<Sale>> {
+        return ResponseEntity.ok(repository.findSalesForAverage())
+    }
+
+    @GetMapping("/annual")
+    fun getMaxPerYear(): ResponseEntity<List<Sale>> {
+        return ResponseEntity.ok(repository.findLargestSalesPerEmployees())
+    }
+
+    @PostMapping
+    fun addSale(@RequestBody newSale: NewSale): ResponseEntity<Sale?> {
+        return ResponseEntity.ok(repository.addSale(newSale))
+    }
+
+    @GetMapping("/bigger/{value}")
+    @ResponseStatus(HttpStatus.OK)
+    fun getSalesBiggerThan(@PathVariable value: Double): List<Sale> {
+        return repository.getSalesBiggerThan(value)
+    }
+
+    @GetMapping("/id/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun getById(@PathVariable id: Long): Unit {
+        repository.retrieveById(id)
+    }
+
+    @PostMapping("/{employeeNumber}/year/{fiscalYear}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun updateSalesByEmployeeNumber(@PathVariable employeeNumber: Long, @PathVariable fiscalYear: Int): Unit {
+        repository.updateSaleAmountForEmployee(employeeNumber, fiscalYear);
+    }
+
+    @PostMapping("/{employeeNumber}/year/{fiscalYear}/rate/{rate}")
+    fun updateRateByEmployeeNumberAndYear(
+        @PathVariable employeeNumber: Long,
+        @PathVariable fiscalYear: Int,
+        @PathVariable(required = false) rate: RateTypes
+    ): Sale {
+        return repository.updateRateForYear(employeeNumber, fiscalYear, rate);
+    }
+}
