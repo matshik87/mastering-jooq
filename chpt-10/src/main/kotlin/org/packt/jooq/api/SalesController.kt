@@ -1,6 +1,7 @@
 package org.packt.jooq.api
 
 import org.packt.jooq.api.responses.NewSale
+import org.packt.jooq.model.sale.RateTypes
 import org.packt.jooq.model.schema.tables.pojos.Sale
 import org.packt.jooq.repository.sales.SalesRepository
 import org.springframework.http.HttpStatus
@@ -45,5 +46,20 @@ class SalesController(val repository: SalesRepository) {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun getById(@PathVariable id: Long): Unit {
         repository.retrieveById(id)
+    }
+
+    @PostMapping("/{employeeNumber}/year/{fiscalYear}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun updateSalesByEmployeeNumber(@PathVariable employeeNumber: Long, @PathVariable fiscalYear: Int): Unit {
+        repository.updateSaleAmountForEmployee(employeeNumber, fiscalYear);
+    }
+
+    @PostMapping("/{employeeNumber}/year/{fiscalYear}/rate/{rate}")
+    fun updateRateByEmployeeNumberAndYear(
+        @PathVariable employeeNumber: Long,
+        @PathVariable fiscalYear: Int,
+        @PathVariable(required = false) rate: RateTypes
+    ): Sale {
+        return repository.updateRateForYear(employeeNumber, fiscalYear, rate);
     }
 }

@@ -4,6 +4,8 @@ import org.jooq.DSLContext
 import org.jooq.impl.DAOImpl
 import org.jooq.impl.DSL
 import org.packt.jooq.api.responses.NewSale
+import org.packt.jooq.model.error.ResourceNotFoundException
+import org.packt.jooq.model.sale.RateTypes
 import org.packt.jooq.model.schema.tables.pojos.Sale
 import org.packt.jooq.model.schema.tables.records.SaleRecord
 import org.packt.jooq.model.schema.tables.references.SALE
@@ -94,6 +96,40 @@ class SalesRepositoryImpl(private val context: DSLContext) :
         record.fiscalYear = newFiscalYear
         logger.info("Refreshing record")
         record.refresh()
+    }
+
+    override fun updateSaleAmountForEmployee(employeeNumber: Long, fiscalYear: Int): Unit {
+        context.transaction { transactional ->
+            val recordsAffected = DSL.using(transactional).update(SALE)
+                .set(
+                    SALE.SALE_,
+                    DSL.case_().`when`(SALE.RATE.eq(RateTypes.SILVER), SALE.SALE_.plus(100))
+                        .`when`(SALE.RATE.eq(RateTypes.GOLD), SALE.SALE_.plus(500))
+                        .`when`(SALE.RATE.eq(RateTypes.PLATINUM), SALE.SALE_.plus(1000))
+                        .else_(SALE.SALE_.plus(0.01))
+                ).where(SALE.EMPLOYEE_NUMBER.eq(employeeNumber).and(SALE.FISCAL_YEAR.equal(fiscalYear)))
+                .execute()
+            logger.info("Employee $employeeNumber has sales updated: ${recordsAffected >= 1}")
+        }
+    }
+
+    override fun updateRateForYear(employeeNumber: Long, year: Int, rateType: RateTypes): Sale {
+        return context.transactionResult { transactional ->
+            val affectedRecords = DSL.using(transactional).update(SALE)
+                .set(SALE.RATE, rateType)
+                .where(
+                    SALE.EMPLOYEE_NUMBER.eq(employeeNumber)
+                        .and(SALE.FISCAL_YEAR.eq(year))
+                        .and(SALE.RATE.isNull.or(SALE.RATE.notEqual(rateType)))
+                )
+                .execute()
+
+            logger.info("Employee $employeeNumber for fiscal year $year was updated with rate type of ${rateType}: ${affectedRecords >= 1}")
+            DSL.using(transactional).selectFrom(SALE)
+                .where(SALE.EMPLOYEE_NUMBER.eq(employeeNumber).and(SALE.FISCAL_YEAR.eq(year)))
+                .fetch()
+        }.into(Sale::class.java).firstOrNull()
+            ?: throw ResourceNotFoundException("Employee ${employeeNumber} was not found")
     }
 
     override fun getId(instance: Sale): Long? = instance.saleId
