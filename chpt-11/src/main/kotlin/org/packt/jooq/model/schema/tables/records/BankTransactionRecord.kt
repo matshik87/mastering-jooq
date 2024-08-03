@@ -75,4 +75,22 @@ open class BankTransactionRecord() : UpdatableRecordImpl<BankTransactionRecord>(
         this.status = status
         resetChangedOnNotNull()
     }
+
+    /**
+     * Create a detached, initialised BankTransactionRecord
+     */
+    constructor(value: org.packt.jooq.model.schema.tables.pojos.BankTransaction?): this() {
+        if (value != null) {
+            this.transactionId = value.transactionId
+            this.bankName = value.bankName
+            this.bankIban = value.bankIban
+            this.transferAmount = value.transferAmount
+            this.cachingDate = value.cachingDate
+            this.customerNumber = value.customerNumber
+            this.checkNumber = value.checkNumber
+            this.cardType = value.cardType
+            this.status = value.status
+            resetChangedOnNotNull()
+        }
+    }
 }

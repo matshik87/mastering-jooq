@@ -83,7 +83,6 @@ class PaymentRepositoryImpl(private val context: DSLContext) :
             newRecord.set(PAYMENT.CUSTOMER_NUMBER, newPayment.customerNumber)
             newRecord.set(PAYMENT.CHECK_NUMBER, newPayment.checkNumber)
             newRecord.set(PAYMENT.INVOICE_AMOUNT, newPayment.invoiceAmount)
-            newRecord.set(PAYMENT.VERSION, 1)
             newPayment.paymentDate?.let {
                 newRecord.set(PAYMENT.PAYMENT_DATE, it)
             }
@@ -98,7 +97,6 @@ class PaymentRepositoryImpl(private val context: DSLContext) :
     override fun updatePayment(payment: PaymentUpdate): PaymentDetails? {
         return context.transactionResult { transactional ->
             val updatePaymentStatement = DSL.using(transactional).update(PAYMENT)
-                .set(PAYMENT.VERSION, PAYMENT.VERSION.plus(1))
                 .set(PAYMENT.MODIFIED, LocalDateTime.now())
             payment.invoiceAmount?.let {
                 updatePaymentStatement.set(PAYMENT.INVOICE_AMOUNT, it)
