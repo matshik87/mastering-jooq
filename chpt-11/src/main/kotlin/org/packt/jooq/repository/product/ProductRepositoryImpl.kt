@@ -5,8 +5,10 @@ import org.jooq.impl.DAOImpl
 import org.jooq.impl.DSL
 import org.jooq.impl.SQLDataType
 import org.packt.jooq.api.responses.ProductWithPrice
+import org.packt.jooq.model.error.ResourceNotFoundException
 import org.packt.jooq.model.orders.ext.OrderDetails
 import org.packt.jooq.model.product.FlatProductLine
+import org.packt.jooq.model.product.ProductLineRecord
 import org.packt.jooq.model.product.ProductPrice
 import org.packt.jooq.model.product.SimpleProduct
 import org.packt.jooq.model.product.SimpleProductLine
@@ -148,6 +150,34 @@ class ProductRepositoryImpl(private val context: DSLContext) :
             .groupBy(PRODUCTLINE.PRODUCT_LINE, PRODUCTLINE.TEXT_DESCRIPTION)
             .orderBy(PRODUCTLINE.PRODUCT_LINE)
             .fetchInto(AggregatedProductLines::class.java)
+    }
+
+    override fun retrieveByCompositeKey(productLine: String, productCode: Long): ProductLineRecord {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                PRODUCTLINE.PRODUCT_LINE, PRODUCTLINE.CODE, PRODUCTLINE.TEXT_DESCRIPTION,
+                PRODUCTLINE.HTML_DESCRIPTION, PRODUCTLINE.CREATED_ON
+            )
+                .from(PRODUCTLINE)
+                .where(PRODUCTLINE.PRODUCT_LINE.eq(productLine).and(PRODUCTLINE.CODE.eq(productCode)))
+                .fetchOptional()
+        }.map { it.into(ProductLineRecord::class.java) }
+            .orElseThrow { ResourceNotFoundException("Could not find product line $productLine with code $productCode") }
+    }
+
+    override fun retrieveByCompositeKey2(productLine: String, productCode: Long): ProductLineRecord {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                PRODUCTLINE.PRODUCT_LINE, PRODUCTLINE.CODE, PRODUCTLINE.TEXT_DESCRIPTION,
+                PRODUCTLINE.HTML_DESCRIPTION, PRODUCTLINE.CREATED_ON
+            )
+                .from(PRODUCTLINE)
+                .where(
+                    DSL.row(PRODUCTLINE.PRODUCT_LINE, PRODUCTLINE.CODE).eq(DSL.row(productLine, productCode))
+                )
+                .fetchOptional()
+        }.map { it.into(ProductLineRecord::class.java) }
+            .orElseThrow { ResourceNotFoundException("Could not find product line $productLine with code $productCode") }
     }
 
     @Transactional(readOnly = true)
