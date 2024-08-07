@@ -7,16 +7,19 @@ package org.packt.jooq.model.schema.tables.references
 import org.packt.jooq.model.schema.tables.BankTransaction
 import org.packt.jooq.model.schema.tables.BatchWars
 import org.packt.jooq.model.schema.tables.Customer
+import org.packt.jooq.model.schema.tables.CustomerMaster
 import org.packt.jooq.model.schema.tables.Customerdetail
 import org.packt.jooq.model.schema.tables.Department
 import org.packt.jooq.model.schema.tables.Employee
 import org.packt.jooq.model.schema.tables.Manager
 import org.packt.jooq.model.schema.tables.Office
 import org.packt.jooq.model.schema.tables.OfficeHasManager
+import org.packt.jooq.model.schema.tables.OfficeMaster
 import org.packt.jooq.model.schema.tables.Order
 import org.packt.jooq.model.schema.tables.Orderdetail
 import org.packt.jooq.model.schema.tables.Payment
 import org.packt.jooq.model.schema.tables.Product
+import org.packt.jooq.model.schema.tables.ProductMaster
 import org.packt.jooq.model.schema.tables.Productline
 import org.packt.jooq.model.schema.tables.Sale
 import org.packt.jooq.model.schema.tables.Token
@@ -37,6 +40,11 @@ val BATCH_WARS: BatchWars = BatchWars.BATCH_WARS
  * The table <code>customer</code>.
  */
 val CUSTOMER: Customer = Customer.CUSTOMER
+
+/**
+ * VIEW
+ */
+val CUSTOMER_MASTER: CustomerMaster = CustomerMaster.CUSTOMER_MASTER
 
 /**
  * The table <code>customerdetail</code>.
@@ -69,6 +77,11 @@ val OFFICE: Office = Office.OFFICE
 val OFFICE_HAS_MANAGER: OfficeHasManager = OfficeHasManager.OFFICE_HAS_MANAGER
 
 /**
+ * VIEW
+ */
+val OFFICE_MASTER: OfficeMaster = OfficeMaster.OFFICE_MASTER
+
+/**
  * The table <code>order</code>.
  */
 val ORDER: Order = Order.ORDER
@@ -87,6 +100,11 @@ val PAYMENT: Payment = Payment.PAYMENT
  * The table <code>product</code>.
  */
 val PRODUCT: Product = Product.PRODUCT
+
+/**
+ * VIEW
+ */
+val PRODUCT_MASTER: ProductMaster = ProductMaster.PRODUCT_MASTER
 
 /**
  * The table <code>productline</code>.
