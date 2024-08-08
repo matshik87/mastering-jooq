@@ -29,4 +29,21 @@ class ViewsRepositoryImpl(private val context: DSLContext) : ViewsRepository {
                 .fetch()
         }.map { it.into(CustomerWithOffice::class.java) }
     }
+
+    //it doesnt work, cause why not on free version
+    //assuming that country, city & state are enough for identity
+    override fun getAllCustomersWithOfficesUsingSynthKey(): List<CustomerWithOffice> {
+        logger.info("Obtaining customers with offices using synthetic keys")
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                CUSTOMER_MASTER.CUSTOMER_NAME, CUSTOMER_MASTER.CREDIT_LIMIT,
+                CUSTOMER_MASTER.CITY.`as`("customer_city"), OFFICE_MASTER.CITY.`as`("office_city"),
+                OFFICE_MASTER.PHONE
+            ).from(CUSTOMER_MASTER)
+                .leftOuterJoin(OFFICE_MASTER)
+                .onKey()
+                .orderBy(CUSTOMER_MASTER.CUSTOMER_NAME)
+                .fetch()
+        }.map { it.into(CustomerWithOffice::class.java) }
+    }
 }

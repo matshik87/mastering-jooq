@@ -12,11 +12,13 @@ import org.jooq.Schema
 import org.jooq.Table
 import org.jooq.TableField
 import org.jooq.TableOptions
+import org.jooq.UniqueKey
 import org.jooq.impl.DSL
 import org.jooq.impl.Internal
 import org.jooq.impl.SQLDataType
 import org.jooq.impl.TableImpl
 import org.packt.jooq.model.schema.DefaultSchema
+import org.packt.jooq.model.schema.keys.OFFICE_MASTER_PK
 import org.packt.jooq.model.schema.tables.records.OfficeMasterRecord
 
 
@@ -103,6 +105,7 @@ open class OfficeMaster(
 
     constructor(child: Table<out Record>, key: ForeignKey<out Record, OfficeMasterRecord>): this(Internal.createPathAlias(child, key), child, key, OFFICE_MASTER, null)
     override fun getSchema(): Schema? = if (aliased()) null else DefaultSchema.DEFAULT_SCHEMA
+    override fun getPrimaryKey(): UniqueKey<OfficeMasterRecord> = OFFICE_MASTER_PK
     override fun `as`(alias: String): OfficeMaster = OfficeMaster(DSL.name(alias), this)
     override fun `as`(alias: Name): OfficeMaster = OfficeMaster(alias, this)
     override fun `as`(alias: Table<*>): OfficeMaster = OfficeMaster(alias.getQualifiedName(), this)

@@ -72,6 +72,25 @@ jooq {
                                 includeExpression = "rate"
                             }
                         }*/
+                        syntheticObjects {
+                            primaryKeys {
+                                primaryKey {
+                                    name = "office_master_pk"
+                                    tables = "office_master"
+                                    fields = ["country", "state", "city"]
+                                }
+                            }
+                            foreignKeys {
+                                foreignKey {
+                                    name = "office_master_fk"
+                                    tables = "customer_master"
+                                    fields = ["country", "state", "city"]
+
+                                    referencedTable = "office_master"
+                                    referencedFields = ["country", "state", "city"]
+                                }
+                            }
+                        }
                     }
                     strategy {
                         name = 'org.jooq.codegen.DefaultGeneratorStrategy'

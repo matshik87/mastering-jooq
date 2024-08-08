@@ -4,7 +4,8 @@
 package org.packt.jooq.model.schema.tables.records
 
 
-import org.jooq.impl.TableRecordImpl
+import org.jooq.Record3
+import org.jooq.impl.UpdatableRecordImpl
 import org.packt.jooq.model.schema.tables.OfficeMaster
 
 
@@ -12,7 +13,7 @@ import org.packt.jooq.model.schema.tables.OfficeMaster
  * VIEW
  */
 @Suppress("UNCHECKED_CAST")
-open class OfficeMasterRecord() : TableRecordImpl<OfficeMasterRecord>(OfficeMaster.OFFICE_MASTER) {
+open class OfficeMasterRecord() : UpdatableRecordImpl<OfficeMasterRecord>(OfficeMaster.OFFICE_MASTER) {
 
     open var officeCode: String?
         set(value): Unit = set(0, value)
@@ -37,6 +38,12 @@ open class OfficeMasterRecord() : TableRecordImpl<OfficeMasterRecord>(OfficeMast
     open var postalCode: String?
         set(value): Unit = set(5, value)
         get(): String? = get(5) as String?
+
+    // -------------------------------------------------------------------------
+    // Primary key information
+    // -------------------------------------------------------------------------
+
+    override fun key(): Record3<String?, String?, String?> = super.key() as Record3<String?, String?, String?>
 
     /**
      * Create a detached, initialised OfficeMasterRecord
