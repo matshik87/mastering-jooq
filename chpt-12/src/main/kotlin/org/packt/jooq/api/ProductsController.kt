@@ -1,6 +1,7 @@
 package org.packt.jooq.api
 
 import org.packt.jooq.api.responses.ProductWithPrice
+import org.packt.jooq.model.PageIt
 import org.packt.jooq.model.product.FlatProductLine
 import org.packt.jooq.model.product.ProductLineRecord
 import org.packt.jooq.model.product.ProductPrice
@@ -75,4 +76,9 @@ class ProductsController(val repository: ProductRepository) {
         @PathVariable productLine: String,
         @PathVariable productCode: Long
     ): ProductLineRecord = repository.retrieveByCompositeKey2(productLine, productCode)
+
+    @GetMapping("page/1/{page}/{offset}")
+    fun getBasicPage(@PathVariable page: Int, @PathVariable offset: Int): List<Product> {
+        return repository.basicPageIt(PageIt(page, offset))
+    }
 }

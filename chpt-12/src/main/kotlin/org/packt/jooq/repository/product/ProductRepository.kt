@@ -1,6 +1,7 @@
 package org.packt.jooq.repository.product
 
 import org.packt.jooq.api.responses.ProductWithPrice
+import org.packt.jooq.model.PageIt
 import org.packt.jooq.model.product.FlatProductLine
 import org.packt.jooq.model.product.ProductLineRecord
 import org.packt.jooq.model.product.ProductPrice
@@ -22,4 +23,5 @@ interface ProductRepository {
     fun getAggregatedProductLines(): List<AggregatedProductLines>
     fun retrieveByCompositeKey(productLine: String, productCode: Long): ProductLineRecord
     fun retrieveByCompositeKey2(productLine: String, productCode: Long): ProductLineRecord
+    fun basicPageIt(pageable: PageIt): List<Product>
 }

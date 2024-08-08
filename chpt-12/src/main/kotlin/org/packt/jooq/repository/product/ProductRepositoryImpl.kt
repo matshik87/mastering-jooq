@@ -5,13 +5,10 @@ import org.jooq.impl.DAOImpl
 import org.jooq.impl.DSL
 import org.jooq.impl.SQLDataType
 import org.packt.jooq.api.responses.ProductWithPrice
+import org.packt.jooq.model.PageIt
 import org.packt.jooq.model.error.ResourceNotFoundException
 import org.packt.jooq.model.orders.ext.OrderDetails
-import org.packt.jooq.model.product.FlatProductLine
-import org.packt.jooq.model.product.ProductLineRecord
-import org.packt.jooq.model.product.ProductPrice
-import org.packt.jooq.model.product.SimpleProduct
-import org.packt.jooq.model.product.SimpleProductLine
+import org.packt.jooq.model.product.*
 import org.packt.jooq.model.product.ext.AggregatedProductLines
 import org.packt.jooq.model.product.ext.AggregatedProducts
 import org.packt.jooq.model.product.ext.ProductItem
@@ -178,6 +175,16 @@ class ProductRepositoryImpl(private val context: DSLContext) :
                 .fetchOptional()
         }.map { it.into(ProductLineRecord::class.java) }
             .orElseThrow { ResourceNotFoundException("Could not find product line $productLine with code $productCode") }
+    }
+
+    override fun basicPageIt(pageable: PageIt): List<Product> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).selectFrom(PRODUCT)
+                .orderBy(PRODUCT.PRODUCT_ID)
+                .limit(pageable.size)
+                .offset(pageable.getOffset())
+                .fetch()
+        }.into(Product::class.java)
     }
 
     @Transactional(readOnly = true)
