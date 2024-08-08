@@ -2,6 +2,7 @@ package org.packt.jooq.api
 
 import org.packt.jooq.api.responses.ProductWithPrice
 import org.packt.jooq.model.product.FlatProductLine
+import org.packt.jooq.model.product.ProductLineRecord
 import org.packt.jooq.model.product.ProductPrice
 import org.packt.jooq.model.product.SimpleProductLine
 import org.packt.jooq.model.product.ext.AggregatedProductLines
@@ -62,4 +63,16 @@ class ProductsController(val repository: ProductRepository) {
     fun getProductsAggt(): ResponseEntity<List<AggregatedProductLines>> {
         return ResponseEntity.ok(repository.getAggregatedProductLines())
     }
+
+    @GetMapping("/line1/{productLine}/code/{productCode}")
+    fun getProductLineByCompositeKey1(
+        @PathVariable productLine: String,
+        @PathVariable productCode: Long
+    ): ProductLineRecord = repository.retrieveByCompositeKey(productLine, productCode)
+
+    @GetMapping("/line2/{productLine}/code/{productCode}")
+    fun getProductLineByCompositeKey2(
+        @PathVariable productLine: String,
+        @PathVariable productCode: Long
+    ): ProductLineRecord = repository.retrieveByCompositeKey2(productLine, productCode)
 }

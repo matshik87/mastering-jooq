@@ -44,8 +44,8 @@ jooq {
                 jdbc {
                     driver = 'com.mysql.cj.jdbc.Driver'
                     url = 'jdbc:mysql://localhost:3306/office'
-                    user = '*****'
-                    password = '******'
+                    user = '****'
+                    password = '*****'
                 }
                 generator {
                     name = 'org.jooq.codegen.KotlinGenerator'
@@ -55,6 +55,42 @@ jooq {
                         excludes = 'DATABASECHANGELOG|DATABASECHANGELOGLOCK'
                         inputSchema = 'office'
                         outputSchemaToDefault = true
+                        //it's not supported on free version
+                        embeddablePrimaryKeys = ".*_pk"
+                        embeddableUniqueKeys = ".*"
+                        //not for free -_-'
+                        includeEmbeddables = true
+                        includePrimaryKeys = true
+                        //strange thing: a new record is automatically set with version = 2, why??
+//                        recordVersionFields = "version"
+                        //enforcing converters on codegen
+                        /*forcedTypes {
+                            forcedType {
+                                userType = "org.packt.jooq.model.sale.RateTypes"
+                                converter = "org.packt.jooq.model.converters.RateTypesConverter"
+                                genericConverter = false
+                                includeExpression = "rate"
+                            }
+                        }*/
+                        syntheticObjects {
+                            primaryKeys {
+                                primaryKey {
+                                    name = "office_master_pk"
+                                    tables = "office_master"
+                                    fields = ["country", "state", "city"]
+                                }
+                            }
+                            foreignKeys {
+                                foreignKey {
+                                    name = "office_master_fk"
+                                    tables = "customer_master"
+                                    fields = ["country", "state", "city"]
+
+                                    referencedTable = "office_master"
+                                    referencedFields = ["country", "state", "city"]
+                                }
+                            }
+                        }
                     }
                     strategy {
                         name = 'org.jooq.codegen.DefaultGeneratorStrategy'

@@ -17,6 +17,7 @@ import org.packt.jooq.model.schema.tables.Employee
 import org.packt.jooq.model.schema.tables.Manager
 import org.packt.jooq.model.schema.tables.Office
 import org.packt.jooq.model.schema.tables.OfficeHasManager
+import org.packt.jooq.model.schema.tables.OfficeMaster
 import org.packt.jooq.model.schema.tables.Order
 import org.packt.jooq.model.schema.tables.Orderdetail
 import org.packt.jooq.model.schema.tables.Payment
@@ -32,6 +33,7 @@ import org.packt.jooq.model.schema.tables.records.DepartmentRecord
 import org.packt.jooq.model.schema.tables.records.EmployeeRecord
 import org.packt.jooq.model.schema.tables.records.ManagerRecord
 import org.packt.jooq.model.schema.tables.records.OfficeHasManagerRecord
+import org.packt.jooq.model.schema.tables.records.OfficeMasterRecord
 import org.packt.jooq.model.schema.tables.records.OfficeRecord
 import org.packt.jooq.model.schema.tables.records.OrderRecord
 import org.packt.jooq.model.schema.tables.records.OrderdetailRecord
@@ -60,6 +62,7 @@ val KEY_MANAGER_PRIMARY: UniqueKey<ManagerRecord> = Internal.createUniqueKey(Man
 val KEY_OFFICE_OFFICE_POSTAL_CODE_UK: UniqueKey<OfficeRecord> = Internal.createUniqueKey(Office.OFFICE, DSL.name("KEY_office_office_postal_code_uk"), arrayOf(Office.OFFICE.POSTAL_CODE), true)
 val KEY_OFFICE_PRIMARY: UniqueKey<OfficeRecord> = Internal.createUniqueKey(Office.OFFICE, DSL.name("KEY_office_PRIMARY"), arrayOf(Office.OFFICE.OFFICE_CODE), true)
 val KEY_OFFICE_HAS_MANAGER_OFFICE_MANAGER_UK: UniqueKey<OfficeHasManagerRecord> = Internal.createUniqueKey(OfficeHasManager.OFFICE_HAS_MANAGER, DSL.name("KEY_office_has_manager_office_manager_uk"), arrayOf(OfficeHasManager.OFFICE_HAS_MANAGER.OFFICES_OFFICE_CODE, OfficeHasManager.OFFICE_HAS_MANAGER.MANAGERS_MANAGER_ID), true)
+val OFFICE_MASTER_PK: UniqueKey<OfficeMasterRecord> = Internal.createUniqueKey(OfficeMaster.OFFICE_MASTER, DSL.name("office_master_pk"), arrayOf(OfficeMaster.OFFICE_MASTER.COUNTRY, OfficeMaster.OFFICE_MASTER.STATE, OfficeMaster.OFFICE_MASTER.CITY), true)
 val KEY_ORDER_PRIMARY: UniqueKey<OrderRecord> = Internal.createUniqueKey(Order.ORDER, DSL.name("KEY_order_PRIMARY"), arrayOf(Order.ORDER.ORDER_ID), true)
 val KEY_ORDERDETAIL_ORDERDETAIL_UK: UniqueKey<OrderdetailRecord> = Internal.createUniqueKey(Orderdetail.ORDERDETAIL, DSL.name("KEY_orderdetail_orderdetail_uk"), arrayOf(Orderdetail.ORDERDETAIL.ORDER_ID, Orderdetail.ORDERDETAIL.PRODUCT_ID), true)
 val KEY_ORDERDETAIL_PRIMARY: UniqueKey<OrderdetailRecord> = Internal.createUniqueKey(Orderdetail.ORDERDETAIL, DSL.name("KEY_orderdetail_PRIMARY"), arrayOf(Orderdetail.ORDERDETAIL.ORDERDETAIL_ID), true)
