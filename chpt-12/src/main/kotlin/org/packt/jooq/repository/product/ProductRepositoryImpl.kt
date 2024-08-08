@@ -19,6 +19,7 @@ import org.packt.jooq.model.schema.tables.records.ProductRecord
 import org.packt.jooq.model.schema.tables.references.ORDERDETAIL
 import org.packt.jooq.model.schema.tables.references.PRODUCT
 import org.packt.jooq.model.schema.tables.references.PRODUCTLINE
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
 
@@ -27,6 +28,7 @@ class ProductRepositoryImpl(private val context: DSLContext) :
     DAOImpl<ProductRecord, Product, Long>
         (PRODUCT, Product::class.java, context.configuration()),
     ProductRepository {
+    private val logger = LoggerFactory.getLogger(this::class.java)
 
     override fun getShortDescriptionById(id: Long): List<ProductWithPrice> {
         return context.transactionResult { transactional ->
@@ -187,7 +189,20 @@ class ProductRepositoryImpl(private val context: DSLContext) :
         }.into(Product::class.java)
     }
 
-    @Transactional(readOnly = true)
+    override fun springPageIt(pageable: PageIt): List<Product> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(PRODUCT.asterisk(), DSL.count().over().`as`("total"))
+                .from(PRODUCT)
+                .orderBy(PRODUCT.PRODUCT_ID)
+                .limit(pageable.size)
+                .offset(pageable.getOffset())
+                .fetchGroups(DSL.field("total", Int::class.java), Product::class.java)
+        }.map {
+            logger.info("total: ${it.key}")
+            return it.value
+        }
+    }
+
     override fun getId(instance: Product?): Long? {
         return instance?.productId
     }
