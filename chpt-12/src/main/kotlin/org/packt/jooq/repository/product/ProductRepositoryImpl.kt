@@ -1,0 +1,187 @@
+package org.packt.jooq.repository.product
+
+import org.jooq.DSLContext
+import org.jooq.impl.DAOImpl
+import org.jooq.impl.DSL
+import org.jooq.impl.SQLDataType
+import org.packt.jooq.api.responses.ProductWithPrice
+import org.packt.jooq.model.error.ResourceNotFoundException
+import org.packt.jooq.model.orders.ext.OrderDetails
+import org.packt.jooq.model.product.FlatProductLine
+import org.packt.jooq.model.product.ProductLineRecord
+import org.packt.jooq.model.product.ProductPrice
+import org.packt.jooq.model.product.SimpleProduct
+import org.packt.jooq.model.product.SimpleProductLine
+import org.packt.jooq.model.product.ext.AggregatedProductLines
+import org.packt.jooq.model.product.ext.AggregatedProducts
+import org.packt.jooq.model.product.ext.ProductItem
+import org.packt.jooq.model.product.ext.ProductLine
+import org.packt.jooq.model.schema.tables.pojos.Product
+import org.packt.jooq.model.schema.tables.pojos.Productline
+import org.packt.jooq.model.schema.tables.records.ProductRecord
+import org.packt.jooq.model.schema.tables.references.ORDERDETAIL
+import org.packt.jooq.model.schema.tables.references.PRODUCT
+import org.packt.jooq.model.schema.tables.references.PRODUCTLINE
+import org.springframework.stereotype.Repository
+import org.springframework.transaction.annotation.Transactional
+
+@Repository
+class ProductRepositoryImpl(private val context: DSLContext) :
+    DAOImpl<ProductRecord, Product, Long>
+        (PRODUCT, Product::class.java, context.configuration()),
+    ProductRepository {
+
+    override fun getShortDescriptionById(id: Long): List<ProductWithPrice> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                PRODUCT.BUY_PRICE.cast(SQLDataType.DECIMAL(10, 5)).`as`("buy_price"),
+                PRODUCT.PRODUCT_DESCRIPTION.cast(SQLDataType.VARCHAR(10)).`as`("produc_desc")
+            ).from(PRODUCT)
+                .where(PRODUCT.PRODUCT_ID.eq(id))
+                .forUpdate()
+        }.fetch { ProductWithPrice(it.value1(), it.value2()) }
+    }
+
+    @Transactional(readOnly = true)
+    override fun productsInOrder(collation: String): List<String?> {
+        return context.select(PRODUCT.PRODUCT_NAME)
+            .from(PRODUCT)
+            .orderBy(PRODUCT.PRODUCT_NAME.collate(collation))
+            .map { it.value1() }
+            .filter { it!!.isNotBlank() }
+            .toList()
+    }
+
+    @Transactional(readOnly = true)
+    override fun getPrices(): List<ProductPrice> {
+        return context.select(PRODUCT.BUY_PRICE)
+            .from(PRODUCT)
+            .intersect(DSL.select(ORDERDETAIL.PRICE_EACH).from(ORDERDETAIL))
+            .fetch { ProductPrice(it.value1()) }
+    }
+
+    @Transactional(readOnly = true)
+    override fun getDistinctByVendorAndScale(): List<Product> {
+        return context.selectDistinct(PRODUCT.asterisk())
+            .on(PRODUCT.PRODUCT_VENDOR, PRODUCT.PRODUCT_SCALE)
+            .from(PRODUCT)
+            .orderBy(PRODUCT.PRODUCT_VENDOR, PRODUCT.PRODUCT_SCALE)
+            .fetchInto(Product::class.java)
+    }
+
+    @Transactional(readOnly = true)
+    override fun getAllProductsForProductLine(): Map<Productline?, List<Product>> {
+        return context.select()
+            .from(PRODUCTLINE)
+            .leftJoin(PRODUCT)
+            .on(PRODUCTLINE.PRODUCT_LINE.eq(PRODUCT.PRODUCT_LINE))
+            .orderBy(PRODUCT.PRODUCT_VENDOR, PRODUCT.PRODUCT_SCALE)
+            .fetchGroups(Productline::class.java, Product::class.java)
+    }
+
+    @Transactional(readOnly = true)
+    override fun getMappedProductLines(): List<SimpleProductLine> {
+        return context.select(
+            PRODUCTLINE.PRODUCT_LINE,
+            PRODUCTLINE.CODE,
+            PRODUCTLINE.TEXT_DESCRIPTION,
+            PRODUCT.asterisk()
+        )
+            .from(PRODUCTLINE)
+            .leftJoin(PRODUCT)
+            .on(PRODUCTLINE.PRODUCT_LINE.eq(PRODUCT.PRODUCT_LINE))
+            .fetchGroups(PRODUCTLINE.PRODUCT_LINE)
+            .map {
+                val productLine = it.value.first()
+                    .into(SimpleProductLine::class.java)
+                productLine.products = it.value.into(SimpleProduct::class.java)
+                productLine
+            }
+            .filterNotNull()
+            .toList()
+    }
+
+    @Transactional(readOnly = true)
+    override fun getFlattenProductLine(): List<FlatProductLine> {
+        return context.select(
+            PRODUCTLINE.PRODUCT_LINE, PRODUCTLINE.CODE, PRODUCT.PRODUCT_NAME.`as`("productName"),
+            PRODUCT.PRODUCT_VENDOR, PRODUCT.QUANTITY_IN_STOCK
+        ).from(PRODUCTLINE)
+            .leftJoin(PRODUCT)
+            .on(PRODUCTLINE.PRODUCT_LINE.eq(PRODUCT.PRODUCT_LINE))
+            .fetchInto(FlatProductLine::class.java)
+    }
+
+    @Transactional(readOnly = true)
+    override fun getExtendedProductLineList(): List<ProductLine> {
+        return context.select(PRODUCTLINE.asterisk(), PRODUCT.asterisk(), ORDERDETAIL.asterisk())
+            .from(PRODUCTLINE)
+            .leftJoin(PRODUCT)
+            .on(PRODUCTLINE.PRODUCT_LINE.eq(PRODUCT.PRODUCT_LINE).and(PRODUCTLINE.CODE.eq(PRODUCT.CODE)))
+            .leftJoin(ORDERDETAIL)
+            .on(PRODUCT.PRODUCT_ID.eq(ORDERDETAIL.PRODUCT_ID))
+            .fetchGroups(arrayOf(PRODUCTLINE.PRODUCT_LINE, PRODUCTLINE.CODE))
+            .map {
+                val productLine = it.value.first().into(ProductLine::class.java)
+                val productResults = it.value.intoGroups(PRODUCT.PRODUCT_ID)
+                    .map { records ->
+                        val productItem = records.value.first().into(ProductItem::class.java)
+                        val orderDetails = records.value.into(OrderDetails::class.java)
+                        productItem.copy(orderDetails = orderDetails)
+                    }
+                productLine.copy(productLines = productResults.toMutableList())
+            }
+    }
+
+    @Transactional(readOnly = true)
+    override fun getAggregatedProductLines(): List<AggregatedProductLines> {
+        return context.select(
+            PRODUCTLINE.PRODUCT_LINE, PRODUCTLINE.TEXT_DESCRIPTION,
+            DSL.multisetAgg(
+                PRODUCT.PRODUCT_NAME, PRODUCT.PRODUCT_VENDOR, PRODUCT.QUANTITY_IN_STOCK
+            )
+                .`as`("products")
+                .convertFrom {
+                    it.map { value -> value.into(AggregatedProducts::class.java) }
+                }
+        ).from(PRODUCTLINE)
+            .leftJoin(PRODUCT)
+            .on(PRODUCTLINE.PRODUCT_LINE.eq(PRODUCT.PRODUCT_LINE).and(PRODUCTLINE.CODE.eq(PRODUCT.CODE)))
+            .groupBy(PRODUCTLINE.PRODUCT_LINE, PRODUCTLINE.TEXT_DESCRIPTION)
+            .orderBy(PRODUCTLINE.PRODUCT_LINE)
+            .fetchInto(AggregatedProductLines::class.java)
+    }
+
+    override fun retrieveByCompositeKey(productLine: String, productCode: Long): ProductLineRecord {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                PRODUCTLINE.PRODUCT_LINE, PRODUCTLINE.CODE, PRODUCTLINE.TEXT_DESCRIPTION,
+                PRODUCTLINE.HTML_DESCRIPTION, PRODUCTLINE.CREATED_ON
+            )
+                .from(PRODUCTLINE)
+                .where(PRODUCTLINE.PRODUCT_LINE.eq(productLine).and(PRODUCTLINE.CODE.eq(productCode)))
+                .fetchOptional()
+        }.map { it.into(ProductLineRecord::class.java) }
+            .orElseThrow { ResourceNotFoundException("Could not find product line $productLine with code $productCode") }
+    }
+
+    override fun retrieveByCompositeKey2(productLine: String, productCode: Long): ProductLineRecord {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                PRODUCTLINE.PRODUCT_LINE, PRODUCTLINE.CODE, PRODUCTLINE.TEXT_DESCRIPTION,
+                PRODUCTLINE.HTML_DESCRIPTION, PRODUCTLINE.CREATED_ON
+            )
+                .from(PRODUCTLINE)
+                .where(
+                    DSL.row(PRODUCTLINE.PRODUCT_LINE, PRODUCTLINE.CODE).eq(DSL.row(productLine, productCode))
+                )
+                .fetchOptional()
+        }.map { it.into(ProductLineRecord::class.java) }
+            .orElseThrow { ResourceNotFoundException("Could not find product line $productLine with code $productCode") }
+    }
+
+    @Transactional(readOnly = true)
+    override fun getId(instance: Product?): Long? {
+        return instance?.productId
+    }
+}

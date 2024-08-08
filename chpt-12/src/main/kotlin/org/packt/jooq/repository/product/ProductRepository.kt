@@ -1,0 +1,25 @@
+package org.packt.jooq.repository.product
+
+import org.packt.jooq.api.responses.ProductWithPrice
+import org.packt.jooq.model.product.FlatProductLine
+import org.packt.jooq.model.product.ProductLineRecord
+import org.packt.jooq.model.product.ProductPrice
+import org.packt.jooq.model.product.SimpleProductLine
+import org.packt.jooq.model.product.ext.AggregatedProductLines
+import org.packt.jooq.model.product.ext.ProductLine
+import org.packt.jooq.model.schema.tables.pojos.Product
+import org.packt.jooq.model.schema.tables.pojos.Productline
+
+interface ProductRepository {
+    fun getShortDescriptionById(id: Long): List<ProductWithPrice>
+    fun getPrices(): List<ProductPrice>
+    fun productsInOrder(collation: String): List<String?>
+    fun getDistinctByVendorAndScale(): List<Product>
+    fun getAllProductsForProductLine(): Map<Productline?, List<Product>>
+    fun getMappedProductLines(): List<SimpleProductLine>
+    fun getFlattenProductLine(): List<FlatProductLine>
+    fun getExtendedProductLineList(): List<ProductLine>
+    fun getAggregatedProductLines(): List<AggregatedProductLines>
+    fun retrieveByCompositeKey(productLine: String, productCode: Long): ProductLineRecord
+    fun retrieveByCompositeKey2(productLine: String, productCode: Long): ProductLineRecord
+}
