@@ -203,6 +203,16 @@ class ProductRepositoryImpl(private val context: DSLContext) :
         }
     }
 
+    override fun pageByKeySet(productId: Long, size: Int): List<Product> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).selectFrom(PRODUCT)
+                .orderBy(PRODUCT.PRODUCT_ID)
+                .seek(productId)
+                .limit(size)
+                .fetch()
+        }.into(Product::class.java)
+    }
+
     override fun getId(instance: Product?): Long? {
         return instance?.productId
     }

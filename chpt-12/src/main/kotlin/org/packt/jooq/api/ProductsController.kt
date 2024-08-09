@@ -86,4 +86,9 @@ class ProductsController(val repository: ProductRepository) {
     fun getSpringPage(@PathVariable page: Int, @PathVariable offset: Int): List<Product> {
         return repository.springPageIt(PageIt(page, offset))
     }
+
+    @GetMapping("page/3/{productId}/{size}")
+    fun getSpringPage(@PathVariable productId: Long, @PathVariable size: Int): List<Product> {
+        return repository.pageByKeySet(productId, size)
+    }
 }

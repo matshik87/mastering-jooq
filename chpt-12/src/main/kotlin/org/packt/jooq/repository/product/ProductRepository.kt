@@ -25,4 +25,5 @@ interface ProductRepository {
     fun retrieveByCompositeKey2(productLine: String, productCode: Long): ProductLineRecord
     fun basicPageIt(pageable: PageIt): List<Product>
     fun springPageIt(pageable: PageIt): List<Product>
+    fun pageByKeySet(productId: Long, size: Int): List<Product>
 }
