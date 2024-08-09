@@ -1,11 +1,12 @@
 package org.packt.jooq.repository.order
 
 import org.packt.jooq.api.responses.OrderSummary
+import org.packt.jooq.model.orders.ext.PageOrder
 import org.packt.jooq.model.schema.tables.pojos.Orderdetail
 
 interface OrderDetailsRepository {
     fun getAllOrderLinesSummary(): List<OrderSummary>
-
     fun getOrdersSummaryUpTo(amount: Int): List<OrderSummary>
     fun getOrderDetailsForMinimalOrders(): List<Orderdetail>
+    fun pageByOrderIdProductIdAndQuantity(page: PageOrder): List<Orderdetail>
 }
