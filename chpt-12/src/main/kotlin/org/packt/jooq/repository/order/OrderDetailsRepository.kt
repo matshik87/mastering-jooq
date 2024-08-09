@@ -9,4 +9,5 @@ interface OrderDetailsRepository {
     fun getOrdersSummaryUpTo(amount: Int): List<OrderSummary>
     fun getOrderDetailsForMinimalOrders(): List<Orderdetail>
     fun pageByOrderIdProductIdAndQuantity(page: PageOrder): List<Orderdetail>
+    fun infiniteScrollOver(orderDetailId: Long, size: Int): List<Orderdetail>
 }

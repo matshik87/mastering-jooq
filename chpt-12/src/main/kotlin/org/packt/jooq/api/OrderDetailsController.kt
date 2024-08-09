@@ -31,4 +31,10 @@ class OrderDetailsController(val repository: OrderDetailsRepository) {
     fun getOrderDetailsForSmallestQuantity(@RequestBody page: PageOrder): List<Orderdetail> {
         return repository.pageByOrderIdProductIdAndQuantity(page)
     }
+
+    @ResponseStatus(HttpStatus.OK)
+    @GetMapping("/page2/{orderDetailId}/{size}")
+    fun pageOrderDetails(@PathVariable orderDetailId: Long, @PathVariable size: Int): List<Orderdetail> {
+        return repository.infiniteScrollOver(orderDetailId, size)
+    }
 }

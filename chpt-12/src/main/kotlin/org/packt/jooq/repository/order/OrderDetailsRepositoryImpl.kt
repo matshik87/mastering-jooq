@@ -7,7 +7,6 @@ import org.jooq.impl.DSL
 import org.jooq.impl.DSL.sum
 import org.jooq.impl.DSL.`val`
 import org.packt.jooq.api.responses.OrderSummary
-import org.packt.jooq.model.orders.ext.OrderDetails
 import org.packt.jooq.model.orders.ext.PageOrder
 import org.packt.jooq.model.schema.tables.pojos.Orderdetail
 import org.packt.jooq.model.schema.tables.records.OrderdetailRecord
@@ -63,6 +62,16 @@ class OrderDetailsRepositoryImpl(private val context: DSLContext) :
                 .orderBy(ORDERDETAIL.ORDER_ID, ORDERDETAIL.PRODUCT_ID.desc(), ORDERDETAIL.QUANTITY_ORDERED.desc())
                 .seek(page.orderId, page.productId, page.quantity)
                 .limit(page.size)
+                .fetch()
+        }.into(Orderdetail::class.java)
+    }
+
+    override fun infiniteScrollOver(orderDetailId: Long, size: Int): List<Orderdetail> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).selectFrom(ORDERDETAIL)
+                .orderBy(ORDERDETAIL.ORDERDETAIL_ID)
+                .seek(orderDetailId)
+                .limit(size)
                 .fetch()
         }.into(Orderdetail::class.java)
     }
