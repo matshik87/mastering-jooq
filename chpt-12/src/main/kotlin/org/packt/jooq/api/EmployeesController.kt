@@ -8,11 +8,7 @@ import org.packt.jooq.model.office.PersonBaseDetails
 import org.packt.jooq.repository.employee.EmployeeRepository
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.ResponseStatus
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 
 @RestController
 @RequestMapping("/employees")
@@ -71,5 +67,14 @@ class EmployeesController(private val repository: EmployeeRepository) {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun listOfficeByEmployee(@PathVariable employeeNumber: Long): Unit {
         repository.getOfficeByEmployee(employeeNumber)
+    }
+
+    @GetMapping("/page/{officeCode}/{salary}")
+    @ResponseStatus(HttpStatus.OK)
+    fun pageByOfficeCodeAndSalary(
+        @PathVariable officeCode: String,
+        @PathVariable salary: Int
+    ): List<org.packt.jooq.model.schema.tables.pojos.Employee> {
+        return repository.pageByOfficeCodeAndSalary(officeCode, salary)
     }
 }
