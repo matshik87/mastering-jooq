@@ -7,9 +7,11 @@ import org.packt.jooq.model.office.AddressDetails
 import org.packt.jooq.model.office.OfficeData
 import org.packt.jooq.model.office.OfficeEntity
 import org.packt.jooq.model.office.UpdateOffice
+import org.packt.jooq.model.schema.tables.pojos.Employee
 import org.packt.jooq.model.schema.tables.pojos.Office
 import org.packt.jooq.model.schema.tables.records.OfficeRecord
 import org.packt.jooq.model.schema.tables.references.CUSTOMERDETAIL
+import org.packt.jooq.model.schema.tables.references.EMPLOYEE
 import org.packt.jooq.model.schema.tables.references.OFFICE
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -148,6 +150,38 @@ class OfficeRepositoryImpl(private val context: DSLContext) :
         office.postalCode?.let { record.postalCode = it }
         office.territory?.let { record.territory = it }
         office.internalBudget?.let { record.internalBudget = it }
+    }
+
+    override fun getOfficesByEmployeeDensity(min: Int, max: Int): Map<Office, List<Employee>> {
+        val denseRankField = "rank"
+        val temporaryTable = "tmp"
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select()
+                .from(
+                    DSL.select(
+                        OFFICE.OFFICE_CODE,
+                        OFFICE.CITY,
+                        OFFICE.COUNTRY,
+                        OFFICE.PHONE,
+                        OFFICE.STATE,
+                        OFFICE.POSTAL_CODE,
+                        OFFICE.ADDRESS_LINE_FIRST,
+                        OFFICE.ADDRESS_LINE_SECOND,
+                        EMPLOYEE.EMPLOYEE_NUMBER,
+                        EMPLOYEE.FIRST_NAME,
+                        EMPLOYEE.LAST_NAME,
+                        EMPLOYEE.JOB_TITLE,
+                        EMPLOYEE.EMAIL,
+                        EMPLOYEE.SALARY,
+                        EMPLOYEE.COMMISSION,
+                        DSL.denseRank().over().orderBy(OFFICE.OFFICE_CODE, OFFICE.CITY).`as`(denseRankField)
+                    )
+                        .from(OFFICE)
+                        .join(EMPLOYEE)
+                        .on(OFFICE.OFFICE_CODE.eq(EMPLOYEE.OFFICE_CODE)).asTable(temporaryTable)
+                ).where(DSL.field(DSL.name(temporaryTable, denseRankField)).between(min, max))
+                .fetchGroups(Office::class.java, Employee::class.java)
+        }
     }
 
     override fun getId(instance: Office?): String? = instance?.officeCode

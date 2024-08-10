@@ -3,6 +3,7 @@ package org.packt.jooq.api
 import org.packt.jooq.model.office.OfficeData
 import org.packt.jooq.model.office.OfficeEntity
 import org.packt.jooq.model.office.UpdateOffice
+import org.packt.jooq.model.schema.tables.pojos.Employee
 import org.packt.jooq.model.schema.tables.pojos.Office
 import org.packt.jooq.repository.office.OfficeRepository
 import org.springframework.http.HttpStatus
@@ -69,5 +70,11 @@ class OfficeController(val repository: OfficeRepository) {
     @ResponseStatus(HttpStatus.OK)
     fun updateOffice(@RequestBody newOffice: OfficeEntity): Office {
         return repository.updateExistingOffice(newOffice)
+    }
+
+    @GetMapping("/page-by-dense/{min}/{max}")
+    @ResponseStatus(HttpStatus.OK)
+    fun retrieveByDensity(@PathVariable min: Int, @PathVariable max: Int): Map<Office, List<Employee>> {
+        return repository.getOfficesByEmployeeDensity(min, max)
     }
 }
