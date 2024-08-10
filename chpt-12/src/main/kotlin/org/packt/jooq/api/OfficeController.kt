@@ -72,9 +72,16 @@ class OfficeController(val repository: OfficeRepository) {
         return repository.updateExistingOffice(newOffice)
     }
 
-    @GetMapping("/page-by-dense/{min}/{max}")
+    @GetMapping("/page-by-density/{min}/{max}")
     @ResponseStatus(HttpStatus.OK)
     fun retrieveByDensity(@PathVariable min: Int, @PathVariable max: Int): Map<Office, List<Employee>> {
         return repository.getOfficesByEmployeeDensity(min, max)
+    }
+
+    //TODO: a commercial feature;/
+    @GetMapping("/page-by-density2/{min}/{max}")
+    @ResponseStatus(HttpStatus.OK)
+    fun retrieveByDensity2(@PathVariable min: Int, @PathVariable max: Int): Map<Office, List<Employee>> {
+        return repository.getOfficesByEmployeeDensityUsingQualifier(min, max)
     }
 }

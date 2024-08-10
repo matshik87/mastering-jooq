@@ -184,5 +184,35 @@ class OfficeRepositoryImpl(private val context: DSLContext) :
         }
     }
 
+    //TODO: a commercial feature;/
+    override fun getOfficesByEmployeeDensityUsingQualifier(min: Int, max: Int): Map<Office, List<Employee>> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                OFFICE.OFFICE_CODE,
+                OFFICE.CITY,
+                OFFICE.COUNTRY,
+                OFFICE.PHONE,
+                OFFICE.STATE,
+                OFFICE.POSTAL_CODE,
+                OFFICE.ADDRESS_LINE_FIRST,
+                OFFICE.ADDRESS_LINE_SECOND,
+                EMPLOYEE.EMPLOYEE_NUMBER,
+                EMPLOYEE.FIRST_NAME,
+                EMPLOYEE.LAST_NAME,
+                EMPLOYEE.JOB_TITLE,
+                EMPLOYEE.EMAIL,
+                EMPLOYEE.SALARY,
+                EMPLOYEE.COMMISSION
+            )
+                .from(OFFICE)
+                .join(EMPLOYEE)
+                .on(OFFICE.OFFICE_CODE.eq(EMPLOYEE.OFFICE_CODE))
+                .qualify(
+                    DSL.denseRank().over(DSL.orderBy(OFFICE.OFFICE_CODE, OFFICE.CITY))
+                        .between(min, max)
+                ).fetchGroups(Office::class.java, Employee::class.java)
+        }
+    }
+
     override fun getId(instance: Office?): String? = instance?.officeCode
 }

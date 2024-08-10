@@ -21,4 +21,5 @@ interface OfficeRepository : DAO<OfficeRecord, Office, String> {
     fun createNewOffice(newOffice: OfficeEntity): Office
     fun updateExistingOffice(newOffice: OfficeEntity): Office
     fun getOfficesByEmployeeDensity(min: Int, max: Int): Map<Office, List<Employee>>
+    fun getOfficesByEmployeeDensityUsingQualifier(min: Int, max: Int): Map<Office, List<Employee>>
 }
