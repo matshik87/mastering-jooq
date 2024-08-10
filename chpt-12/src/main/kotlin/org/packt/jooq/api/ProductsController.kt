@@ -91,4 +91,9 @@ class ProductsController(val repository: ProductRepository) {
     fun getSpringPage(@PathVariable productId: Long, @PathVariable size: Int): List<Product> {
         return repository.pageByKeySet(productId, size)
     }
+
+    @GetMapping("pageRow/{page}/{size}")
+    fun pageByRowNumber(@PathVariable page: Int, @PathVariable size: Int): List<Product> {
+        return repository.pageOverRowNumber(page, size)
+    }
 }

@@ -19,6 +19,7 @@ import org.packt.jooq.model.schema.tables.records.ProductRecord
 import org.packt.jooq.model.schema.tables.references.ORDERDETAIL
 import org.packt.jooq.model.schema.tables.references.PRODUCT
 import org.packt.jooq.model.schema.tables.references.PRODUCTLINE
+import org.packt.jooq.model.schema.tables.references.PRODUCT_MASTER
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
@@ -209,6 +210,27 @@ class ProductRepositoryImpl(private val context: DSLContext) :
                 .orderBy(PRODUCT.PRODUCT_ID)
                 .seek(productId)
                 .limit(size)
+                .fetch()
+        }.into(Product::class.java)
+    }
+
+    override fun pageOverRowNumber(page: Int, size: Int): List<Product> {
+        val rowNumberLabel = "row_num"
+        val tmpTable = "tmp"
+        val initialOffset = page * size
+        val start = initialOffset + 1
+        val end = initialOffset + size
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select()
+                .from(
+                    DSL.select(
+                        PRODUCT_MASTER.PRODUCT_LINE,
+                        PRODUCT_MASTER.PRODUCT_NAME,
+                        PRODUCT_MASTER.PRODUCT_SCALE,
+                        DSL.rowNumber().over().orderBy(PRODUCT_MASTER.PRODUCT_LINE).`as`(rowNumberLabel)
+                    ).from(PRODUCT_MASTER).asTable(tmpTable)
+                ).where(DSL.field(DSL.name(tmpTable, rowNumberLabel)).between(start, end))
                 .fetch()
         }.into(Product::class.java)
     }
