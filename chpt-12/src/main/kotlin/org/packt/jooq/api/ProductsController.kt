@@ -109,4 +109,16 @@ class ProductsController(val repository: ProductRepository) {
     fun query2(@RequestBody properties: ProductQuery): List<Product> {
         return repository.findProductByDynamicQuery2(properties)
     }
+
+    @PostMapping("/create")
+    @ResponseStatus(HttpStatus.OK)
+    fun create(@RequestBody properties: SimpleProduct): Product {
+        return repository.createNewProduct(properties)
+    }
+
+    @DeleteMapping
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun deleteProduct(@RequestBody properties: SimpleProduct): Unit {
+        repository.conditionalDelete(properties)
+    }
 }

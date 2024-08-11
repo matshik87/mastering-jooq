@@ -1,8 +1,6 @@
 package org.packt.jooq.repository.product
 
-import org.jooq.Comparator
-import org.jooq.Condition
-import org.jooq.DSLContext
+import org.jooq.*
 import org.jooq.impl.DAOImpl
 import org.jooq.impl.DSL
 import org.jooq.impl.SQLDataType
@@ -279,6 +277,71 @@ class ProductRepositoryImpl(private val context: DSLContext) :
                 .where(prepareQueryCondition(queryProperties))
                 .fetch()
         }.into(Product::class.java)
+    }
+
+    override fun createNewProduct(product: SimpleProduct): Product {
+        return context.transactionResult { transactional ->
+            val insertQuery = DSL.using(transactional).insertQuery(PRODUCT)
+
+            populateInsertQuery(product, insertQuery)
+
+            insertQuery.setReturning()
+            if (insertQuery.execute() > 0) {
+                logger.info("New product was added")
+            }
+            insertQuery.returnedRecord
+        }?.into(Product::class.java) ?: throw RuntimeException("Could not create a new product")
+    }
+
+    override fun conditionalDelete(product: SimpleProduct): Unit {
+        context.transactionResult { transactional ->
+            val query = DSL.using(transactional).deleteQuery(PRODUCT)
+
+            prepareDeleteConditions(product, query)
+            if (query.execute() > 0) {
+                logger.info("Product was deleted")
+            } else {
+                logger.error("Product was not deleted")
+            }
+        }
+    }
+
+    private fun prepareDeleteConditions(
+        product: SimpleProduct,
+        query: DeleteQuery<ProductRecord>
+    ) {
+        product.productId?.let { query.addConditions(PRODUCT.PRODUCT_ID.eq(it)) }
+        product.code?.let { query.addConditions(PRODUCT.CODE.eq(it)) }
+        product.productVendor?.let { query.addConditions(PRODUCT.PRODUCT_VENDOR.eq(it)) }
+        product.productDescription?.let { query.addConditions(PRODUCT.PRODUCT_DESCRIPTION.eq(it)) }
+    }
+
+    private fun populateInsertQuery(
+        product: SimpleProduct,
+        insertQuery: InsertQuery<ProductRecord>
+    ) {
+        product.code?.let { insertQuery.addValue(PRODUCT.CODE, it) }
+        product.productScale?.let { insertQuery.addValue(PRODUCT.PRODUCT_SCALE, it) }
+        product.productVendor?.let { insertQuery.addValue(PRODUCT.PRODUCT_VENDOR, it) }
+        product.productDescription?.let { insertQuery.addValue(PRODUCT.PRODUCT_DESCRIPTION, it) }
+        product.quantityInStock?.let { insertQuery.addValue(PRODUCT.QUANTITY_IN_STOCK, it) }
+            ?: insertQuery.addValue(
+                PRODUCT.QUANTITY_IN_STOCK,
+                DSL.defaultValue(PRODUCT.QUANTITY_IN_STOCK)
+            )
+        product.buyPrice?.let { insertQuery.addValue(PRODUCT.BUY_PRICE, it) }
+            ?: insertQuery.addValue(
+                PRODUCT.BUY_PRICE,
+                DSL.defaultValue(PRODUCT.BUY_PRICE)
+            )
+        product.msrp?.let { insertQuery.addValue(PRODUCT.MSRP, it) }
+            ?: insertQuery.addValue(
+                PRODUCT.MSRP,
+                DSL.defaultValue(PRODUCT.MSRP)
+            )
+        product.specs?.let { insertQuery.addValue(PRODUCT.PRODUCT_DESCRIPTION, it) }
+        product.productId?.let { insertQuery.addValue(PRODUCT.PRODUCT_ID, it) }
+            ?: insertQuery.addValue(PRODUCT.PRODUCT_ID, DSL.defaultValue(PRODUCT.PRODUCT_ID))
     }
 
     private fun prepareQueryCondition(queryProperties: ProductQuery): Condition {

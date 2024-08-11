@@ -27,4 +27,6 @@ interface ProductRepository {
     fun productCond(buyPrice: Float, msrp: Float): List<Product>
     fun findProductByDynamicQuery(queryProperties: ProductQuery): List<Product>
     fun findProductByDynamicQuery2(queryProperties: ProductQuery): List<Product>
+    fun createNewProduct(product: SimpleProduct): Product
+    fun conditionalDelete(product: SimpleProduct): Unit
 }
