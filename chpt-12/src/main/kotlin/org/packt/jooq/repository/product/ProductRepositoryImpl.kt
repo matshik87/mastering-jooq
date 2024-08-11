@@ -1,6 +1,7 @@
 package org.packt.jooq.repository.product
 
 import org.jooq.Comparator
+import org.jooq.Condition
 import org.jooq.DSLContext
 import org.jooq.impl.DAOImpl
 import org.jooq.impl.DSL
@@ -24,6 +25,7 @@ import org.packt.jooq.model.schema.tables.references.PRODUCT_MASTER
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
+import java.math.BigDecimal
 
 @Repository
 class ProductRepositoryImpl(private val context: DSLContext) :
@@ -250,6 +252,60 @@ class ProductRepositoryImpl(private val context: DSLContext) :
                     )
                 ).fetch()
         }.into(Product::class.java)
+    }
+
+    override fun findProductByDynamicQuery(queryProperties: ProductQuery): List<Product> {
+        return context.transactionResult { transactional ->
+            val query = DSL.using(transactional).selectFrom(PRODUCT)
+                .where(PRODUCT.BUY_PRICE.gt(BigDecimal.ZERO))
+                .query;
+            if (queryProperties.startPrice != null && queryProperties.endPrice != null) {
+                query.addConditions(
+                    PRODUCT.BUY_PRICE.betweenSymmetric(
+                        queryProperties.startPrice,
+                        queryProperties.endPrice
+                    )
+                )
+            }
+            queryProperties.productScale?.let { query.addConditions(PRODUCT.PRODUCT_SCALE.eq(it)) }
+            queryProperties.productVendor?.let { query.addConditions(PRODUCT.PRODUCT_VENDOR.eq(it)) }
+            query.fetch()
+        }.into(Product::class.java)
+    }
+
+    override fun findProductByDynamicQuery2(queryProperties: ProductQuery): List<Product> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).selectFrom(PRODUCT)
+                .where(prepareQueryCondition(queryProperties))
+                .fetch()
+        }.into(Product::class.java)
+    }
+
+    private fun prepareQueryCondition(queryProperties: ProductQuery): Condition {
+//        val baseQuery = DSL.trueCondition()
+        val baseQuery = PRODUCT.BUY_PRICE.gt(BigDecimal.ZERO)
+        return queryByPrice(queryProperties, baseQuery).let { cond ->
+            queryProperties.productScale?.let { value ->
+                cond.and(PRODUCT.BUY_PRICE.gt(BigDecimal.ZERO).and(PRODUCT.PRODUCT_SCALE.eq(value)))
+            } ?: cond
+        }.let { cond ->
+            queryProperties.productVendor?.let { value ->
+                cond.and(PRODUCT.BUY_PRICE.gt(BigDecimal.ZERO).and(PRODUCT.PRODUCT_VENDOR.eq(value)))
+            }
+                ?: cond
+        }
+    }
+
+    private fun queryByPrice(queryProperties: ProductQuery, queryCondition: Condition): Condition {
+        if (queryProperties.startPrice != null && queryProperties.endPrice != null) {
+            return queryCondition.and(
+                PRODUCT.BUY_PRICE.betweenSymmetric(
+                    queryProperties.startPrice,
+                    queryProperties.endPrice
+                )
+            )
+        }
+        return queryCondition
     }
 
     override fun getId(instance: Product?): Long? {

@@ -2,10 +2,7 @@ package org.packt.jooq.repository.product
 
 import org.packt.jooq.api.responses.ProductWithPrice
 import org.packt.jooq.model.PageIt
-import org.packt.jooq.model.product.FlatProductLine
-import org.packt.jooq.model.product.ProductLineRecord
-import org.packt.jooq.model.product.ProductPrice
-import org.packt.jooq.model.product.SimpleProductLine
+import org.packt.jooq.model.product.*
 import org.packt.jooq.model.product.ext.AggregatedProductLines
 import org.packt.jooq.model.product.ext.ProductLine
 import org.packt.jooq.model.schema.tables.pojos.Product
@@ -28,4 +25,6 @@ interface ProductRepository {
     fun pageByKeySet(productId: Long, size: Int): List<Product>
     fun pageOverRowNumber(page: Int, size: Int): List<Product>
     fun productCond(buyPrice: Float, msrp: Float): List<Product>
+    fun findProductByDynamicQuery(queryProperties: ProductQuery): List<Product>
+    fun findProductByDynamicQuery2(queryProperties: ProductQuery): List<Product>
 }

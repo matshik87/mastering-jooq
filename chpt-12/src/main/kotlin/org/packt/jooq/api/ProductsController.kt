@@ -2,10 +2,7 @@ package org.packt.jooq.api
 
 import org.packt.jooq.api.responses.ProductWithPrice
 import org.packt.jooq.model.PageIt
-import org.packt.jooq.model.product.FlatProductLine
-import org.packt.jooq.model.product.ProductLineRecord
-import org.packt.jooq.model.product.ProductPrice
-import org.packt.jooq.model.product.SimpleProductLine
+import org.packt.jooq.model.product.*
 import org.packt.jooq.model.product.ext.AggregatedProductLines
 import org.packt.jooq.model.product.ext.ProductLine
 import org.packt.jooq.model.schema.tables.pojos.Product
@@ -99,5 +96,17 @@ class ProductsController(val repository: ProductRepository) {
     @ResponseStatus(HttpStatus.OK)
     fun cond1(@PathVariable buyPrice: Float, @PathVariable msrp: Float): List<Product> {
         return repository.productCond(buyPrice, msrp)
+    }
+
+    @PostMapping("/query")
+    @ResponseStatus(HttpStatus.OK)
+    fun query(@RequestBody properties: ProductQuery): List<Product> {
+        return repository.findProductByDynamicQuery(properties)
+    }
+
+    @PostMapping("/query2")
+    @ResponseStatus(HttpStatus.OK)
+    fun query2(@RequestBody properties: ProductQuery): List<Product> {
+        return repository.findProductByDynamicQuery2(properties)
     }
 }
