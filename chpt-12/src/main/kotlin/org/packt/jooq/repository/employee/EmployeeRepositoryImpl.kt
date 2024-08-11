@@ -1,5 +1,6 @@
 package org.packt.jooq.repository.employee
 
+import org.jooq.Comparator
 import org.jooq.DSLContext
 import org.jooq.Functions.nullOnAnyNull
 import org.jooq.Records.mapping
@@ -174,6 +175,20 @@ class EmployeeRepositoryImpl(private val context: DSLContext) :
                 .orderBy(EMPLOYEE.OFFICE_CODE, EMPLOYEE.SALARY.desc())
                 .seek(officeCode, salary)
                 .limit(5)
+                .fetch()
+        }.into(Employee::class.java)
+    }
+
+    override fun findSalesResp(isSaleRepresentative: Boolean): List<Employee> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).selectFrom(EMPLOYEE)
+                .where(
+                    EMPLOYEE.SALARY.compare(
+                        if (isSaleRepresentative) Comparator.IN else Comparator.NOT_IN,
+                        DSL.select(EMPLOYEE.SALARY).from(EMPLOYEE).where(EMPLOYEE.SALARY.lt(65000))
+                    )
+                )
+                .orderBy(EMPLOYEE.SALARY)
                 .fetch()
         }.into(Employee::class.java)
     }

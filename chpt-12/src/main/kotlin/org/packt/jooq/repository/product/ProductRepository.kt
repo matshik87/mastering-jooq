@@ -27,4 +27,5 @@ interface ProductRepository {
     fun springPageIt(pageable: PageIt): List<Product>
     fun pageByKeySet(productId: Long, size: Int): List<Product>
     fun pageOverRowNumber(page: Int, size: Int): List<Product>
+    fun productCond(buyPrice: Float, msrp: Float): List<Product>
 }

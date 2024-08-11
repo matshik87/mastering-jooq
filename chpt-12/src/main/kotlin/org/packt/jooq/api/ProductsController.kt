@@ -11,11 +11,9 @@ import org.packt.jooq.model.product.ext.ProductLine
 import org.packt.jooq.model.schema.tables.pojos.Product
 import org.packt.jooq.model.schema.tables.pojos.Productline
 import org.packt.jooq.repository.product.ProductRepository
+import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 
 @RestController
 @RequestMapping("/products")
@@ -95,5 +93,11 @@ class ProductsController(val repository: ProductRepository) {
     @GetMapping("pageRow/{page}/{size}")
     fun pageByRowNumber(@PathVariable page: Int, @PathVariable size: Int): List<Product> {
         return repository.pageOverRowNumber(page, size)
+    }
+
+    @GetMapping("/cond1/{buyPrice}/{msrp}")
+    @ResponseStatus(HttpStatus.OK)
+    fun cond1(@PathVariable buyPrice: Float, @PathVariable msrp: Float): List<Product> {
+        return repository.productCond(buyPrice, msrp)
     }
 }

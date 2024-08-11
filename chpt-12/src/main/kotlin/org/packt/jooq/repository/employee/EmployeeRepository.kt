@@ -21,4 +21,5 @@ interface EmployeeRepository : DAO<EmployeeRecord, Employee, Long> {
     fun getEmployeeAsJson(): String?
     fun getOfficeByEmployee(employeeNumber: Long): Unit
     fun pageByOfficeCodeAndSalary(officeCode: String, salary: Int): List<Employee>
+    fun findSalesResp(isSaleRepresentative: Boolean): List<Employee>
 }

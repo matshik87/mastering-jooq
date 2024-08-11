@@ -1,5 +1,6 @@
 package org.packt.jooq.repository.product
 
+import org.jooq.Comparator
 import org.jooq.DSLContext
 import org.jooq.impl.DAOImpl
 import org.jooq.impl.DSL
@@ -232,6 +233,22 @@ class ProductRepositoryImpl(private val context: DSLContext) :
                     ).from(PRODUCT_MASTER).asTable(tmpTable)
                 ).where(DSL.field(DSL.name(tmpTable, rowNumberLabel)).between(start, end))
                 .fetch()
+        }.into(Product::class.java)
+    }
+
+    override fun productCond(buyPrice: Float, msrp: Float): List<Product> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).selectFrom(PRODUCT)
+                .where(
+                    PRODUCT.BUY_PRICE.compare(
+                        if (buyPrice < 55f) Comparator.LESS else Comparator.GREATER,
+                        DSL.select(DSL.avg(PRODUCT.MSRP.minus(PRODUCT.MSRP.mul(buyPrice / 100f)))).from(PRODUCT)
+                            .where(
+                                PRODUCT.MSRP.coerce(Float::class.java)
+                                    .compare(if (msrp > 100f) Comparator.LESS else Comparator.GREATER, msrp)
+                            )
+                    )
+                ).fetch()
         }.into(Product::class.java)
     }
 
