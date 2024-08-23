@@ -1,10 +1,6 @@
 package org.packt.jooq.repository.sales
 
-import org.jooq.DSLContext
-import org.jooq.Configuration
-import org.jooq.Condition
-import org.jooq.SelectQuery
-import org.jooq.Result
+import org.jooq.*
 import org.jooq.impl.DAOImpl
 import org.jooq.impl.DSL
 import org.packt.jooq.api.responses.NewSale
@@ -163,11 +159,14 @@ class SalesRepositoryImpl(private val context: DSLContext) :
 
     private fun conditionForSales(salesConditions: SaleConditions): List<Condition> {
         val conditions = mutableListOf<Condition>()
-        salesConditions.trend?.let { conditions.add(SALE.TREND.eq(it)) }
-        salesConditions.fiscalYear?.let { conditions.add(SALE.FISCAL_YEAR.eq(it)) }
-        salesConditions.employeeNumber?.let { conditions.add(SALE.EMPLOYEE_NUMBER.eq(it)) }
+        salesConditions.trend?.let { conditions.add(getCondition { s -> s.TREND.eq(it) }) }
+        salesConditions.fiscalYear?.let { conditions.add(getCondition { s -> s.FISCAL_YEAR.eq(it) }) }
+        salesConditions.employeeNumber?.let { conditions.add(getCondition { s -> s.EMPLOYEE_NUMBER.eq(it) }) }
         return conditions.toList()
     }
+
+    private fun getCondition(function: (org.packt.jooq.model.schema.tables.Sale) -> Condition): Condition =
+        function.invoke(SALE)
 
     private fun getSelectQueryFor(
         transactional: Configuration?,
