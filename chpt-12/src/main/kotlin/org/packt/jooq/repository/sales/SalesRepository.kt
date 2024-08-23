@@ -2,6 +2,8 @@ package org.packt.jooq.repository.sales
 
 import org.packt.jooq.api.responses.NewSale
 import org.packt.jooq.model.sale.RateTypes
+import org.packt.jooq.model.sale.SaleConditions
+import org.packt.jooq.model.sale.Trends
 import org.packt.jooq.model.schema.tables.pojos.Sale
 
 interface SalesRepository {
@@ -14,4 +16,7 @@ interface SalesRepository {
     fun retrieveById(id: Long): Unit
     fun updateSaleAmountForEmployee(employeeNumber: Long, fiscalYear: Int): Unit
     fun updateRateForYear(employeeNumber: Long, year: Int, rateType: RateTypes): Sale
+    fun filterByFiscalYear(fiscalYear: Int): List<Sale>
+    fun filterByTrend(trend: Trends): List<Sale>
+    fun filterByMultipleConditions(saleConditions: SaleConditions): List<Sale>
 }

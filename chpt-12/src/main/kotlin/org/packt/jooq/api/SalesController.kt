@@ -2,6 +2,8 @@ package org.packt.jooq.api
 
 import org.packt.jooq.api.responses.NewSale
 import org.packt.jooq.model.sale.RateTypes
+import org.packt.jooq.model.sale.SaleConditions
+import org.packt.jooq.model.sale.Trends
 import org.packt.jooq.model.schema.tables.pojos.Sale
 import org.packt.jooq.repository.sales.SalesRepository
 import org.springframework.http.HttpStatus
@@ -61,5 +63,20 @@ class SalesController(val repository: SalesRepository) {
         @PathVariable(required = false) rate: RateTypes
     ): Sale {
         return repository.updateRateForYear(employeeNumber, fiscalYear, rate);
+    }
+
+    @GetMapping("/filter/fiscalYear/{fiscalYear}")
+    fun filterByFiscalYear(@PathVariable fiscalYear: Int): List<Sale> {
+        return repository.filterByFiscalYear(fiscalYear)
+    }
+
+    @GetMapping("/filter/trend/{trend}")
+    fun filterByTrend(@PathVariable trend: Trends): List<Sale> {
+        return repository.filterByTrend(trend)
+    }
+
+    @PostMapping("/filter")
+    fun filterByMultipleConditions(@RequestBody saleConditions: SaleConditions): List<Sale> {
+        return repository.filterByMultipleConditions(saleConditions)
     }
 }

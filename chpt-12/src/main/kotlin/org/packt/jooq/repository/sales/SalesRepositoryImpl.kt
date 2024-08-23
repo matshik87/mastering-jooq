@@ -1,11 +1,17 @@
 package org.packt.jooq.repository.sales
 
 import org.jooq.DSLContext
+import org.jooq.Configuration
+import org.jooq.Condition
+import org.jooq.SelectQuery
+import org.jooq.Result
 import org.jooq.impl.DAOImpl
 import org.jooq.impl.DSL
 import org.packt.jooq.api.responses.NewSale
 import org.packt.jooq.model.error.ResourceNotFoundException
 import org.packt.jooq.model.sale.RateTypes
+import org.packt.jooq.model.sale.SaleConditions
+import org.packt.jooq.model.sale.Trends
 import org.packt.jooq.model.schema.tables.pojos.Sale
 import org.packt.jooq.model.schema.tables.records.SaleRecord
 import org.packt.jooq.model.schema.tables.references.SALE
@@ -130,6 +136,47 @@ class SalesRepositoryImpl(private val context: DSLContext) :
                 .fetch()
         }.into(Sale::class.java).firstOrNull()
             ?: throw ResourceNotFoundException("Employee ${employeeNumber} was not found")
+    }
+
+    override fun filterByFiscalYear(fiscalYear: Int): List<Sale> {
+        return context.transactionResult { transactional ->
+            filterSales(transactional, conditionForSales(SaleConditions(fiscalYear = fiscalYear)))
+        }.into(Sale::class.java)
+    }
+
+    override fun filterByTrend(trend: Trends): List<Sale> {
+        return context.transactionResult { transactional ->
+            filterSales(transactional, conditionForSales(SaleConditions(trend = trend)))
+        }.into(Sale::class.java)
+    }
+
+    override fun filterByMultipleConditions(saleConditions: SaleConditions): List<Sale> {
+        return context.transactionResult { transactional ->
+            filterSales(transactional, conditionForSales(saleConditions))
+        }.into(Sale::class.java)
+    }
+
+    private fun filterSales(transactional: Configuration, conditions: List<Condition>): Result<SaleRecord> {
+        val selectQuery = getSelectQueryFor(transactional, conditions)
+        return selectQuery.fetch()
+    }
+
+    private fun conditionForSales(salesConditions: SaleConditions): List<Condition> {
+        val conditions = mutableListOf<Condition>()
+        salesConditions.trend?.let { conditions.add(SALE.TREND.eq(it)) }
+        salesConditions.fiscalYear?.let { conditions.add(SALE.FISCAL_YEAR.eq(it)) }
+        salesConditions.employeeNumber?.let { conditions.add(SALE.EMPLOYEE_NUMBER.eq(it)) }
+        return conditions.toList()
+    }
+
+    private fun getSelectQueryFor(
+        transactional: Configuration?,
+        conditions: List<Condition>
+    ): SelectQuery<SaleRecord> {
+        val selectQuery = DSL.using(transactional)
+            .selectQuery(SALE)
+        selectQuery.addConditions(conditions)
+        return selectQuery
     }
 
     override fun getId(instance: Sale): Long? = instance.saleId
