@@ -2,33 +2,80 @@ package org.packt.jooq.repository.department
 
 import org.jooq.DSLContext
 import org.jooq.impl.DAOImpl
+import org.jooq.impl.DSL
+import org.packt.jooq.model.department.department.Department1
 import org.packt.jooq.model.department.department.SimpleDepartment
 import org.packt.jooq.model.schema.tables.pojos.Department
 import org.packt.jooq.model.schema.tables.records.DepartmentRecord
 import org.packt.jooq.model.schema.tables.references.DEPARTMENT
 import org.springframework.stereotype.Repository
-import org.springframework.transaction.annotation.Transactional
 
-@Transactional(readOnly = true)
 @Repository
 class DepartmentRepositoryImpl(private val context: DSLContext) :
     DAOImpl<DepartmentRecord, Department, Long>(DEPARTMENT, Department::class.java, context.configuration()),
     DepartmentRepository {
 
     override fun getDepartmentsMap(): Map<Long?, Department> {
-        return context.selectFrom(DEPARTMENT)
-            .fetchMap(DEPARTMENT.DEPARTMENT_ID, Department::class.java)
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).selectFrom(DEPARTMENT)
+                .fetch()
+        }.intoMap(DEPARTMENT.DEPARTMENT_ID, Department::class.java)
     }
 
     override fun getSimpleDepartmentData(): List<SimpleDepartment> {
-        return context.select(
-            DEPARTMENT.NAME.`as`("departmentName"), DEPARTMENT.CODE.`as`("departmentcode"),
-            DEPARTMENT.TOPIC.`as`("departmentTopics")
-        )
-            .from(DEPARTMENT)
-            .map{
-                SimpleDepartment(it.value1(), it.value2(), it.value3())
-            }.toList()
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                DEPARTMENT.NAME.`as`("departmentName"), DEPARTMENT.CODE.`as`("departmentcode"),
+                DEPARTMENT.TOPIC.`as`("departmentTopics")
+            )
+                .from(DEPARTMENT)
+                .fetch()
+        }.map {
+            SimpleDepartment(it.value1(), it.value2(), it.value3())
+        }.toList()
+    }
+
+    override fun useCoalesce(): List<Department1> {
+        val tmpTable = "t"
+        val deductionRate = 0.25f
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                DEPARTMENT.DEPARTMENT_ID, DEPARTMENT.NAME, DEPARTMENT.PHONE, DEPARTMENT.OFFICE_CODE,
+                DSL.round(
+                    DSL.coalesce(
+                        DEPARTMENT.CASH,
+                        DEPARTMENT.ACCOUNTS_RECEIVABLE,
+                        DEPARTMENT.INVENTORIES,
+                        DSL.inline(0f)
+                    )
+                        .mul(deductionRate), 2
+                ).`as`("income_deduction"),
+                DSL.round(
+                    DSL.coalesce(
+                        DEPARTMENT.ACCRUED_LIABILITIES,
+                        DEPARTMENT.ACCOUNTS_PAYABLE,
+                        DEPARTMENT.ST_BORROWING,
+                        DSL.inline(0f)
+                    ).mul(deductionRate), 2
+                ).`as`("expenses_deduction"),
+                DSL.coalesce(
+                    DEPARTMENT.FORECAST_PROFIT,
+                    DSL.select(
+                        DSL.avg(DSL.field(DSL.name(tmpTable, DEPARTMENT.FORECAST_PROFIT.name), Double::class.java))
+                    ).from(DEPARTMENT.`as`(tmpTable))
+                        .where(
+                            DSL.field(DSL.name(tmpTable, DEPARTMENT.FORECAST_PROFIT.name)).isNotNull
+                                .and(
+                                    DSL.coalesce(DSL.field(DSL.name(tmpTable, DEPARTMENT.PROFIT.name)), 0)
+                                        .gt(DSL.coalesce(DEPARTMENT.PROFIT, 0))
+                                )
+                        )
+                ).`as`("fill_forecast_profit")
+            )
+                .from(DEPARTMENT)
+                .orderBy(DEPARTMENT.DEPARTMENT_ID)
+                .fetch()
+        }.into(Department1::class.java)
     }
 
     override fun getId(instance: Department?): Long? = instance?.departmentId
