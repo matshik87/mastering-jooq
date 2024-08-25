@@ -1,6 +1,7 @@
 package org.packt.jooq.api
 
 import org.packt.jooq.api.responses.OrderSummary
+import org.packt.jooq.model.orders.ext.OrderDetailsInfo
 import org.packt.jooq.model.orders.ext.PageOrder
 import org.packt.jooq.model.schema.tables.pojos.Orderdetail
 import org.packt.jooq.repository.order.OrderDetailsRepository
@@ -36,5 +37,10 @@ class OrderDetailsController(val repository: OrderDetailsRepository) {
     @GetMapping("/page2/{orderDetailId}/{size}")
     fun pageOrderDetails(@PathVariable orderDetailId: Long, @PathVariable size: Int): List<Orderdetail> {
         return repository.infiniteScrollOver(orderDetailId, size)
+    }
+
+    @PostMapping("/filter")
+    fun pageWithFiltering(@RequestBody orderDetailsInfo: OrderDetailsInfo): List<Orderdetail> {
+        return repository.pageResultsByInfo(orderDetailsInfo)
     }
 }

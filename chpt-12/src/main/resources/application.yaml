@@ -4,6 +4,8 @@ spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://localhost:3306/office?allowMultiQueries=true
+    username: maciek
+    password: Zaq12wsxcde3#
   jooq:
     sql-dialect: MYSQL
   liquibase:

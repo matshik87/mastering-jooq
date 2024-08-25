@@ -7,6 +7,7 @@ import org.jooq.impl.DSL
 import org.jooq.impl.DSL.sum
 import org.jooq.impl.DSL.`val`
 import org.packt.jooq.api.responses.OrderSummary
+import org.packt.jooq.model.orders.ext.OrderDetailsInfo
 import org.packt.jooq.model.orders.ext.PageOrder
 import org.packt.jooq.model.schema.tables.pojos.Orderdetail
 import org.packt.jooq.model.schema.tables.records.OrderdetailRecord
@@ -19,6 +20,11 @@ import java.math.BigDecimal
 class OrderDetailsRepositoryImpl(private val context: DSLContext) :
     DAOImpl<OrderdetailRecord, Orderdetail, Long>(ORDERDETAIL, Orderdetail::class.java, context.configuration()),
     OrderDetailsRepository {
+    companion object {
+        val PriceRange = BigDecimal.valueOf(50)
+        const val QuantityRange = 25
+    }
+
     @Transactional(readOnly = true)
     override fun getAllOrderLinesSummary(): List<OrderSummary> {
         return context.select(
@@ -73,6 +79,35 @@ class OrderDetailsRepositoryImpl(private val context: DSLContext) :
                 .seek(orderDetailId)
                 .limit(size)
                 .fetch()
+        }.into(Orderdetail::class.java)
+    }
+
+    override fun pageResultsByInfo(orderDetailsInfo: OrderDetailsInfo): List<Orderdetail> {
+        return context.transactionResult { transactiona ->
+            val selectQuery = DSL.using(transactiona).selectFrom(ORDERDETAIL)
+                .orderBy(ORDERDETAIL.ORDERDETAIL_ID)
+                .seek(orderDetailsInfo.detailOrderId)
+                .limit(orderDetailsInfo.size)
+                .query
+
+            orderDetailsInfo.quantity?.let {
+                selectQuery.addConditions(
+                    ORDERDETAIL.QUANTITY_ORDERED.between(
+                        it - QuantityRange,
+                        it
+                    )
+                )
+            }
+            orderDetailsInfo.unitPrice?.let {
+                selectQuery.addConditions(
+                    ORDERDETAIL.PRICE_EACH.between(
+                        it.minus(PriceRange),
+                        it
+                    )
+                )
+            }
+
+            selectQuery.fetch()
         }.into(Orderdetail::class.java)
     }
 
