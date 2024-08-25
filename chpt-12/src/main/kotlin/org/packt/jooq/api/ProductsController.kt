@@ -1,20 +1,16 @@
 package org.packt.jooq.api
 
 import org.packt.jooq.api.responses.ProductWithPrice
-import org.packt.jooq.model.product.FlatProductLine
-import org.packt.jooq.model.product.ProductLineRecord
-import org.packt.jooq.model.product.ProductPrice
-import org.packt.jooq.model.product.SimpleProductLine
+import org.packt.jooq.model.PageIt
+import org.packt.jooq.model.product.*
 import org.packt.jooq.model.product.ext.AggregatedProductLines
 import org.packt.jooq.model.product.ext.ProductLine
 import org.packt.jooq.model.schema.tables.pojos.Product
 import org.packt.jooq.model.schema.tables.pojos.Productline
 import org.packt.jooq.repository.product.ProductRepository
+import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 
 @RestController
 @RequestMapping("/products")
@@ -75,4 +71,54 @@ class ProductsController(val repository: ProductRepository) {
         @PathVariable productLine: String,
         @PathVariable productCode: Long
     ): ProductLineRecord = repository.retrieveByCompositeKey2(productLine, productCode)
+
+    @GetMapping("page/1/{page}/{offset}")
+    fun getBasicPage(@PathVariable page: Int, @PathVariable offset: Int): List<Product> {
+        return repository.basicPageIt(PageIt(page, offset))
+    }
+
+    @GetMapping("page/2/{page}/{offset}")
+    fun getSpringPage(@PathVariable page: Int, @PathVariable offset: Int): List<Product> {
+        return repository.springPageIt(PageIt(page, offset))
+    }
+
+    @GetMapping("page/3/{productId}/{size}")
+    fun getSpringPage(@PathVariable productId: Long, @PathVariable size: Int): List<Product> {
+        return repository.pageByKeySet(productId, size)
+    }
+
+    @GetMapping("pageRow/{page}/{size}")
+    fun pageByRowNumber(@PathVariable page: Int, @PathVariable size: Int): List<Product> {
+        return repository.pageOverRowNumber(page, size)
+    }
+
+    @GetMapping("/cond1/{buyPrice}/{msrp}")
+    @ResponseStatus(HttpStatus.OK)
+    fun cond1(@PathVariable buyPrice: Float, @PathVariable msrp: Float): List<Product> {
+        return repository.productCond(buyPrice, msrp)
+    }
+
+    @PostMapping("/query")
+    @ResponseStatus(HttpStatus.OK)
+    fun query(@RequestBody properties: ProductQuery): List<Product> {
+        return repository.findProductByDynamicQuery(properties)
+    }
+
+    @PostMapping("/query2")
+    @ResponseStatus(HttpStatus.OK)
+    fun query2(@RequestBody properties: ProductQuery): List<Product> {
+        return repository.findProductByDynamicQuery2(properties)
+    }
+
+    @PostMapping("/create")
+    @ResponseStatus(HttpStatus.OK)
+    fun create(@RequestBody properties: SimpleProduct): Product {
+        return repository.createNewProduct(properties)
+    }
+
+    @DeleteMapping
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun deleteProduct(@RequestBody properties: SimpleProduct): Unit {
+        repository.conditionalDelete(properties)
+    }
 }

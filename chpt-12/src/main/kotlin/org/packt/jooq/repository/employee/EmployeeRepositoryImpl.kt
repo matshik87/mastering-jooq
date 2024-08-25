@@ -1,5 +1,6 @@
 package org.packt.jooq.repository.employee
 
+import org.jooq.Comparator
 import org.jooq.DSLContext
 import org.jooq.Functions.nullOnAnyNull
 import org.jooq.Records.mapping
@@ -23,13 +24,13 @@ import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
 import java.math.BigDecimal
 
-@Transactional(readOnly = true)
 @Repository
 class EmployeeRepositoryImpl(private val context: DSLContext) :
     DAOImpl<EmployeeRecord, Employee, Long>(EMPLOYEE, Employee::class.java, context.configuration()),
     EmployeeRepository {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
+    @Transactional(readOnly = true)
     override fun getTitleByEmployeeId(officeCode: String): List<org.packt.jooq.model.office.Employee> {
         return context.select(EMPLOYEE.JOB_TITLE)
             .from(EMPLOYEE)
@@ -37,6 +38,7 @@ class EmployeeRepositoryImpl(private val context: DSLContext) :
             .fetchInto(org.packt.jooq.model.office.Employee::class.java)
     }
 
+    @Transactional(readOnly = true)
     override fun getById(employeeNumber: Long): Employee {
         return context.select(EMPLOYEE.asterisk())
             .from(EMPLOYEE)
@@ -45,6 +47,7 @@ class EmployeeRepositoryImpl(private val context: DSLContext) :
             .orElseThrow { ResourceNotFoundException("Employee could not be found by id $employeeNumber") }
     }
 
+    @Transactional(readOnly = true)
     override fun getByIdWithException(employeeNumber: Long): Employee {
         return context.select(EMPLOYEE.asterisk())
             .from(EMPLOYEE)
@@ -52,6 +55,7 @@ class EmployeeRepositoryImpl(private val context: DSLContext) :
             .fetchSingleInto(Employee::class.java)
     }
 
+    @Transactional(readOnly = true)
     override fun getEmployeesUpToSalary(salary: Int): List<EmployeeDetailsSalary> {
         val salaryParam = DSL.`val`(salary)
         return context.select(EMPLOYEE.FIRST_NAME, EMPLOYEE.LAST_NAME, salaryParam.`as`("expected"), EMPLOYEE.SALARY)
@@ -61,6 +65,7 @@ class EmployeeRepositoryImpl(private val context: DSLContext) :
             .toList()
     }
 
+    @Transactional(readOnly = true)
     override fun getEmployees(perPage: Int): List<Employee> {
         val limit = 5
         val offset = limit * perPage
@@ -69,6 +74,7 @@ class EmployeeRepositoryImpl(private val context: DSLContext) :
             .fetchInto(Employee::class.java)
     }
 
+    @Transactional(readOnly = true)
     override fun getEmployeesWithSalaryGreaterThanAverage(): List<Employee> {
         return context.select(EMPLOYEE)
             .from(EMPLOYEE)
@@ -79,6 +85,7 @@ class EmployeeRepositoryImpl(private val context: DSLContext) :
             .fetchInto(Employee::class.java)
     }
 
+    @Transactional(readOnly = true)
     override fun getBasicDetailsUnion(): List<PersonBaseDetails> {
         return context.select(
             DSL.concat(
@@ -101,6 +108,7 @@ class EmployeeRepositoryImpl(private val context: DSLContext) :
             .fetch { PersonBaseDetails(it.value1(), it.value2()) }
     }
 
+    @Transactional(readOnly = true)
     override fun getEmployeeWithSales(): List<EmployeeWithSales> {
         return context.select(EMPLOYEE.FIRST_NAME, EMPLOYEE.LAST_NAME, SALE.SALE_)
             .from(EMPLOYEE)
@@ -113,6 +121,7 @@ class EmployeeRepositoryImpl(private val context: DSLContext) :
             }
     }
 
+    @Transactional(readOnly = true)
     override fun getEmployeeSalaryToSales(): List<EmployeeToSale> {
         return context.select(EMPLOYEE.SALARY, SALE.SALE_)
             .from(EMPLOYEE)
@@ -121,6 +130,7 @@ class EmployeeRepositoryImpl(private val context: DSLContext) :
             .fetch(mapping(nullOnAnyNull(::EmployeeToSale)))
     }
 
+    @Transactional(readOnly = true)
     override fun getEmployeeAsJson(): String? {
         return context.select(
             EMPLOYEE.FIRST_NAME, EMPLOYEE.LAST_NAME, EMPLOYEE.EMPLOYEE_NUMBER, EMPLOYEE.EMAIL,
@@ -131,6 +141,7 @@ class EmployeeRepositoryImpl(private val context: DSLContext) :
             .formatJSON();
     }
 
+    @Transactional(readOnly = true)
     override fun getOfficeByEmployee(employeeNumber: Long): Unit {
         val employees = context.fetch(EMPLOYEE, EMPLOYEE.EMPLOYEE_NUMBER.eq(employeeNumber))
         EMPLOYEE_OFFICE_FK.fetchParents(employees).forEach { office ->
@@ -156,6 +167,30 @@ class EmployeeRepositoryImpl(private val context: DSLContext) :
                     )
                 }
             }
+    }
+
+    override fun pageByOfficeCodeAndSalary(officeCode: String, salary: Int): List<Employee> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).selectFrom(EMPLOYEE)
+                .orderBy(EMPLOYEE.OFFICE_CODE, EMPLOYEE.SALARY.desc())
+                .seek(officeCode, salary)
+                .limit(5)
+                .fetch()
+        }.into(Employee::class.java)
+    }
+
+    override fun findSalesResp(isSaleRepresentative: Boolean): List<Employee> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).selectFrom(EMPLOYEE)
+                .where(
+                    EMPLOYEE.SALARY.compare(
+                        if (isSaleRepresentative) Comparator.IN else Comparator.NOT_IN,
+                        DSL.select(EMPLOYEE.SALARY).from(EMPLOYEE).where(EMPLOYEE.SALARY.lt(65000))
+                    )
+                )
+                .orderBy(EMPLOYEE.SALARY)
+                .fetch()
+        }.into(Employee::class.java)
     }
 
     override fun getId(instance: Employee?): Long? = instance?.employeeNumber
