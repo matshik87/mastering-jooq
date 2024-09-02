@@ -2,6 +2,7 @@ package org.packt.jooq.api
 
 import org.packt.jooq.model.office.OfficeData
 import org.packt.jooq.model.office.OfficeEntity
+import org.packt.jooq.model.office.OfficeTmp
 import org.packt.jooq.model.office.UpdateOffice
 import org.packt.jooq.model.schema.tables.pojos.Employee
 import org.packt.jooq.model.schema.tables.pojos.Office
@@ -84,4 +85,7 @@ class OfficeController(val repository: OfficeRepository) {
     fun retrieveByDensity2(@PathVariable min: Int, @PathVariable max: Int): Map<Office, List<Employee>> {
         return repository.getOfficesByEmployeeDensityUsingQualifier(min, max)
     }
+
+    @GetMapping("/tmp")
+    fun getTmpOffice(): List<OfficeTmp> = repository.funTriesWithOffice()
 }

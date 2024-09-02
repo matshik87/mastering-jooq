@@ -3,10 +3,7 @@ package org.packt.jooq.repository.office
 import org.jooq.DSLContext
 import org.jooq.impl.DAOImpl
 import org.jooq.impl.DSL
-import org.packt.jooq.model.office.AddressDetails
-import org.packt.jooq.model.office.OfficeData
-import org.packt.jooq.model.office.OfficeEntity
-import org.packt.jooq.model.office.UpdateOffice
+import org.packt.jooq.model.office.*
 import org.packt.jooq.model.schema.tables.pojos.Employee
 import org.packt.jooq.model.schema.tables.pojos.Office
 import org.packt.jooq.model.schema.tables.records.OfficeRecord
@@ -212,6 +209,15 @@ class OfficeRepositoryImpl(private val context: DSLContext) :
                         .between(min, max)
                 ).fetchGroups(Office::class.java, Employee::class.java)
         }
+    }
+
+    override fun funTriesWithOffice(): List<OfficeTmp> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                OFFICE.OFFICE_CODE, DSL.nullif(OFFICE.COUNTRY, "").`as`("country_sth")
+            ).from(OFFICE)
+                .fetch()
+        }.into(OfficeTmp::class.java)
     }
 
     override fun getId(instance: Office?): String? = instance?.officeCode
