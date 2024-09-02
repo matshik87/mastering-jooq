@@ -4,6 +4,7 @@ import org.jooq.DSLContext
 import org.jooq.impl.DAOImpl
 import org.jooq.impl.DSL
 import org.packt.jooq.model.department.department.Department1
+import org.packt.jooq.model.department.department.DepartmentWithIndex
 import org.packt.jooq.model.department.department.SimpleDepartment
 import org.packt.jooq.model.schema.tables.pojos.Department
 import org.packt.jooq.model.schema.tables.records.DepartmentRecord
@@ -76,6 +77,24 @@ class DepartmentRepositoryImpl(private val context: DSLContext) :
                 .orderBy(DEPARTMENT.DEPARTMENT_ID)
                 .fetch()
         }.into(Department1::class.java)
+    }
+
+    override fun departmentsWithFinIndex(): List<DepartmentWithIndex> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                DEPARTMENT.NAME, DEPARTMENT.OFFICE_CODE, DEPARTMENT.LOCAL_BUDGET,
+                DSL.if_(DEPARTMENT.LOCAL_BUDGET.isNull, 0, DSL.round(DEPARTMENT.LOCAL_BUDGET.mul(0.25), 4)).mul(2)
+                    .divide(100).`as`("financial_index"),
+                DSL.case_(DEPARTMENT.NAME)
+                    .`when`("Advertising", "Publicity and promotion")
+                    .`when`("Accounting", "Monetary and business")
+                    .`when`("Logistics", "Facilities and supplies")
+                    .`when`("HR", "Nobody knows what exactly they are doing")
+                    .else_("Sth else").`as`("department_description"),
+                DSL.iif(DEPARTMENT.LOCAL_BUDGET.isNull, "No budget", "Has Budget").`as`("budget_status")
+            ).from(DEPARTMENT)
+                .fetch()
+        }.into(DepartmentWithIndex::class.java)
     }
 
     override fun getId(instance: Department?): Long? = instance?.departmentId

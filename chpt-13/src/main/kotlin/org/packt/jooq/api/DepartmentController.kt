@@ -1,6 +1,7 @@
 package org.packt.jooq.api
 
 import org.packt.jooq.model.department.department.Department1
+import org.packt.jooq.model.department.department.DepartmentWithIndex
 import org.packt.jooq.model.department.department.SimpleDepartment
 import org.packt.jooq.model.schema.tables.pojos.Department
 import org.packt.jooq.repository.department.DepartmentRepository
@@ -25,4 +26,7 @@ class DepartmentController(private val repository: DepartmentRepository) {
 
     @GetMapping("/deductions")
     fun getCoalescedResult(): List<Department1> = repository.useCoalesce()
+
+    @GetMapping("/financialIndex")
+    fun getDepartmentsWithFinancialIndex(): List<DepartmentWithIndex> = repository.departmentsWithFinIndex()
 }
