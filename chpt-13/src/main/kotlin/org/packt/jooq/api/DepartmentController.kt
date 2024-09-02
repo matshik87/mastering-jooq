@@ -1,6 +1,7 @@
 package org.packt.jooq.api
 
 import org.packt.jooq.model.department.department.Department1
+import org.packt.jooq.model.department.department.Department2
 import org.packt.jooq.model.department.department.DepartmentWithIndex
 import org.packt.jooq.model.department.department.SimpleDepartment
 import org.packt.jooq.model.schema.tables.pojos.Department
@@ -29,4 +30,7 @@ class DepartmentController(private val repository: DepartmentRepository) {
 
     @GetMapping("/financialIndex")
     fun getDepartmentsWithFinancialIndex(): List<DepartmentWithIndex> = repository.departmentsWithFinIndex()
+
+    @GetMapping("/is")
+    fun getOfficesWithCustom(): List<Department2> = repository.getCustomDepartment()
 }

@@ -4,12 +4,14 @@ import org.jooq.DSLContext
 import org.jooq.impl.DAOImpl
 import org.jooq.impl.DSL
 import org.packt.jooq.model.department.department.Department1
+import org.packt.jooq.model.department.department.Department2
 import org.packt.jooq.model.department.department.DepartmentWithIndex
 import org.packt.jooq.model.department.department.SimpleDepartment
 import org.packt.jooq.model.schema.tables.pojos.Department
 import org.packt.jooq.model.schema.tables.records.DepartmentRecord
 import org.packt.jooq.model.schema.tables.references.DEPARTMENT
 import org.springframework.stereotype.Repository
+import java.math.BigDecimal
 
 @Repository
 class DepartmentRepositoryImpl(private val context: DSLContext) :
@@ -95,6 +97,17 @@ class DepartmentRepositoryImpl(private val context: DSLContext) :
             ).from(DEPARTMENT)
                 .fetch()
         }.into(DepartmentWithIndex::class.java)
+    }
+
+    override fun getCustomDepartment(): List<Department2> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                DEPARTMENT.DEPARTMENT_ID, DEPARTMENT.NAME,
+                DSL.ifnull(DEPARTMENT.LOCAL_BUDGET, BigDecimal.ZERO).`as`("budget_if"),
+                DSL.isnull(DEPARTMENT.LOCAL_BUDGET, BigDecimal.ZERO).`as`("budget_is")
+            ).from(DEPARTMENT)
+                .fetch()
+        }.into(Department2::class.java)
     }
 
     override fun getId(instance: Department?): Long? = instance?.departmentId
