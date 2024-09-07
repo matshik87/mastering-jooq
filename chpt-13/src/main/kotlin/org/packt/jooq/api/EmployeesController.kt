@@ -83,4 +83,7 @@ class EmployeesController(private val repository: EmployeeRepository) {
     fun getEmployeesByCondition(@PathVariable isSalesRepresentative: Boolean): List<org.packt.jooq.model.schema.tables.pojos.Employee> {
         return repository.findSalesResp(isSalesRepresentative)
     }
+
+    @GetMapping("/titles")
+    fun getEmployeeTitles(): List<String> = repository.getEmployeeTitles()
 }

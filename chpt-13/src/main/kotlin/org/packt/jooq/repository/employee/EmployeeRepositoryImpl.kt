@@ -192,6 +192,25 @@ class EmployeeRepositoryImpl(private val context: DSLContext) :
                 .fetch()
         }.into(Employee::class.java)
     }
+//    concat(upper(e.first_name),' ', substr(e.last_name, 1, 1), '. (', lower(e.job_title), rpad(')', 4, '.'))
+
+    override fun getEmployeeTitles(): List<String> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                DSL.concat(
+                    DSL.upper(EMPLOYEE.FIRST_NAME), DSL.space(1),
+                    DSL.substring(EMPLOYEE.LAST_NAME, 1, 1)
+                        .concat(
+                            DSL.value(". ("),
+                            DSL.lower(EMPLOYEE.JOB_TITLE), DSL.rpad(DSL.`val`(")"), 4, '.')
+                        )
+                ).`as`("employee_title")
+            )
+                .from(EMPLOYEE)
+                .orderBy(EMPLOYEE.EMPLOYEE_NUMBER)
+                .fetch()
+        }.map { it.value1() }
+    }
 
     override fun getId(instance: Employee?): Long? = instance?.employeeNumber
 }
