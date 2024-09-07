@@ -1,6 +1,7 @@
 package org.packt.jooq.api
 
 import org.packt.jooq.api.responses.NewSale
+import org.packt.jooq.model.sale.NaughtyAnnualSales
 import org.packt.jooq.model.sale.RateTypes
 import org.packt.jooq.model.sale.SaleConditions
 import org.packt.jooq.model.sale.Trends
@@ -79,4 +80,7 @@ class SalesController(val repository: SalesRepository) {
     fun filterByMultipleConditions(@RequestBody saleConditions: SaleConditions): List<Sale> {
         return repository.filterByMultipleConditions(saleConditions)
     }
+
+    @GetMapping("/means")
+    fun naughtyMeans(): List<NaughtyAnnualSales> = repository.meanSales()
 }

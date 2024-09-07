@@ -5,6 +5,7 @@ import org.jooq.impl.DAOImpl
 import org.jooq.impl.DSL
 import org.packt.jooq.api.responses.NewSale
 import org.packt.jooq.model.error.ResourceNotFoundException
+import org.packt.jooq.model.sale.NaughtyAnnualSales
 import org.packt.jooq.model.sale.RateTypes
 import org.packt.jooq.model.sale.SaleConditions
 import org.packt.jooq.model.sale.Trends
@@ -176,6 +177,19 @@ class SalesRepositoryImpl(private val context: DSLContext) :
             .selectQuery(SALE)
         selectQuery.addConditions(conditions)
         return selectQuery
+    }
+
+    override fun meanSales(): List<NaughtyAnnualSales> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                SALE.FISCAL_YEAR,
+                DSL.count().div(DSL.sum(DSL.inline(1).divide(SALE.SALE_))).`as`("harmonic_mean"),
+                DSL.exp(DSL.avg(DSL.ln(SALE.SALE_))).`as`("geometric_mean")
+            ).from(SALE)
+                .groupBy(SALE.FISCAL_YEAR)
+                .orderBy(SALE.FISCAL_YEAR)
+                .fetch()
+        }.into(NaughtyAnnualSales::class.java)
     }
 
     override fun getId(instance: Sale): Long? = instance.saleId
