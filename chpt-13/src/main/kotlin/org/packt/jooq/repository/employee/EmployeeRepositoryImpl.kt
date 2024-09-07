@@ -2,6 +2,7 @@ package org.packt.jooq.repository.employee
 
 import org.jooq.Comparator
 import org.jooq.DSLContext
+import org.jooq.DatePart
 import org.jooq.Functions.nullOnAnyNull
 import org.jooq.Records.mapping
 import org.jooq.impl.DAOImpl
@@ -23,6 +24,7 @@ import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
 import java.math.BigDecimal
+import java.time.LocalDateTime
 
 @Repository
 class EmployeeRepositoryImpl(private val context: DSLContext) :
@@ -210,6 +212,20 @@ class EmployeeRepositoryImpl(private val context: DSLContext) :
                 .orderBy(EMPLOYEE.EMPLOYEE_NUMBER)
                 .fetch()
         }.map { it.value1() }
+    }
+
+    override fun getTime(): LocalDateTime {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .fetchValue(DSL.localDateTimeAdd(DSL.currentLocalDateTime(), 5, DatePart.HOUR))
+        }
+    }
+
+    override fun dayOfWeek(): Int {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .fetchValue(DSL.extract(DSL.currentLocalDateTime(), DatePart.DAY_OF_WEEK))
+        }
     }
 
     override fun getId(instance: Employee?): Long? = instance?.employeeNumber

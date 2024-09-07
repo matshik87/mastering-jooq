@@ -7,6 +7,7 @@ import org.packt.jooq.model.employee.EmployeeWithSales
 import org.packt.jooq.model.office.PersonBaseDetails
 import org.packt.jooq.model.schema.tables.pojos.Employee
 import org.packt.jooq.model.schema.tables.records.EmployeeRecord
+import java.time.LocalDateTime
 
 interface EmployeeRepository : DAO<EmployeeRecord, Employee, Long> {
     fun getTitleByEmployeeId(officeCode: String): List<org.packt.jooq.model.office.Employee>
@@ -23,4 +24,6 @@ interface EmployeeRepository : DAO<EmployeeRecord, Employee, Long> {
     fun pageByOfficeCodeAndSalary(officeCode: String, salary: Int): List<Employee>
     fun findSalesResp(isSaleRepresentative: Boolean): List<Employee>
     fun getEmployeeTitles(): List<String>
+    fun getTime(): LocalDateTime
+    fun dayOfWeek(): Int
 }

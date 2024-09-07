@@ -9,6 +9,7 @@ import org.packt.jooq.repository.employee.EmployeeRepository
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
+import java.time.LocalDateTime
 
 @RestController
 @RequestMapping("/employees")
@@ -86,4 +87,10 @@ class EmployeesController(private val repository: EmployeeRepository) {
 
     @GetMapping("/titles")
     fun getEmployeeTitles(): List<String> = repository.getEmployeeTitles()
+
+    @GetMapping("/time")
+    fun getTimeIn5Hour(): LocalDateTime = repository.getTime()
+
+    @GetMapping("/day")
+    fun getDayOfWeek(): Int = repository.dayOfWeek()
 }
