@@ -3,15 +3,12 @@ package org.packt.jooq.api
 import org.packt.jooq.api.queries.OrderByDateRequest
 import org.packt.jooq.api.responses.CustomerWithOrderDate
 import org.packt.jooq.model.office.OrderEntity
+import org.packt.jooq.model.orders.ext.WindowedOrderSummary
 import org.packt.jooq.model.product.NewOrder
 import org.packt.jooq.model.schema.tables.pojos.Order
 import org.packt.jooq.repository.order.OrdersRepository
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 
 @RestController
 @RequestMapping("/orders")
@@ -40,4 +37,7 @@ class OrdersController(val repository: OrdersRepository) {
     fun getByCustomerNumber(): ResponseEntity<Map<Long?, List<Order>>> {
         return ResponseEntity.ok(repository.groupByCustomerNumber())
     }
+
+    @GetMapping("/orderedStatuses")
+    fun getOrderedStatusesByRequiredDate(): List<WindowedOrderSummary> = repository.getPeriodsPerStatus()
 }

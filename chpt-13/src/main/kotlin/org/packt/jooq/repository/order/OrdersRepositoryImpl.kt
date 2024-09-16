@@ -6,6 +6,7 @@ import org.jooq.impl.DSL
 import org.packt.jooq.api.queries.OrderByDateRequest
 import org.packt.jooq.api.responses.CustomerWithOrderDate
 import org.packt.jooq.model.office.OrderEntity
+import org.packt.jooq.model.orders.ext.WindowedOrderSummary
 import org.packt.jooq.model.product.NewOrder
 import org.packt.jooq.model.schema.tables.Order.Companion.ORDER
 import org.packt.jooq.model.schema.tables.pojos.Order
@@ -16,8 +17,8 @@ import org.springframework.transaction.annotation.Transactional
 
 @Repository
 class OrdersRepositoryImpl(private var context: DSLContext) :
-        DAOImpl<OrderRecord, Order, Long>(ORDER, Order::class.java, context.configuration()),
-        OrdersRepository {
+    DAOImpl<OrderRecord, Order, Long>(ORDER, Order::class.java, context.configuration()),
+    OrdersRepository {
     private fun getTableReference() = ORDER
 
     @Transactional(readOnly = true)
@@ -29,34 +30,65 @@ class OrdersRepositoryImpl(private var context: DSLContext) :
     override fun getOrdersByRequiredDateRange(query: OrderByDateRequest): List<OrderEntity>? {
         val condition = getTableReference().REQUIRED_DATE.between(query.fromDate, query.toDate)
         return context.selectFrom(getTableReference())
-                .where(condition)
-                .fetchInto(OrderEntity::class.java)
+            .where(condition)
+            .fetchInto(OrderEntity::class.java)
     }
 
     @Transactional(readOnly = true)
     override fun getCustomersWithOrderName(): List<CustomerWithOrderDate>? {
         return context.select(CUSTOMER.CUSTOMER_NAME, ORDER.ORDER_DATE)
-                .from(ORDER)
-                .leftJoin(CUSTOMER).using(CUSTOMER.CUSTOMER_NUMBER)
-                .orderBy(ORDER.ORDER_DATE.desc())
-                .fetchInto(CustomerWithOrderDate::class.java)
+            .from(ORDER)
+            .leftJoin(CUSTOMER).using(CUSTOMER.CUSTOMER_NUMBER)
+            .orderBy(ORDER.ORDER_DATE.desc())
+            .fetchInto(CustomerWithOrderDate::class.java)
     }
 
     @Transactional
     override fun addOrder(newOrder: NewOrder): Order? {
         return context.insertInto(ORDER)
-                .columns(ORDER.ORDER_DATE, ORDER.REQUIRED_DATE, ORDER.SHIPPED_DATE, ORDER.STATUS, ORDER.COMMENTS,
-                        ORDER.CUSTOMER_NUMBER, ORDER.AMOUNT)
-                .values(DSL.row(newOrder.orderDate, newOrder.requiredDate, newOrder.shippedDate, newOrder.status,
-                        newOrder.comments, newOrder.customerNumber, newOrder.amount))
-                .returning()
-                .fetchOneInto(Order::class.java)
+            .columns(
+                ORDER.ORDER_DATE, ORDER.REQUIRED_DATE, ORDER.SHIPPED_DATE, ORDER.STATUS, ORDER.COMMENTS,
+                ORDER.CUSTOMER_NUMBER, ORDER.AMOUNT
+            )
+            .values(
+                DSL.row(
+                    newOrder.orderDate, newOrder.requiredDate, newOrder.shippedDate, newOrder.status,
+                    newOrder.comments, newOrder.customerNumber, newOrder.amount
+                )
+            )
+            .returning()
+            .fetchOneInto(Order::class.java)
     }
 
     @Transactional(readOnly = true)
     override fun groupByCustomerNumber(): Map<Long?, List<Order>> {
         return context.selectFrom(ORDER)
-                .fetchGroups(ORDER.CUSTOMER_NUMBER, Order::class.java)
+            .fetchGroups(ORDER.CUSTOMER_NUMBER, Order::class.java)
+    }
+
+    override fun getPeriodsPerStatus(): List<WindowedOrderSummary> {
+        return context.transactionResult { transactional ->
+            val table = DSL.select(
+                ORDER.REQUIRED_DATE.`as`("rdate"),
+                ORDER.STATUS.`as`("status"),
+                DSL.rowNumber().over().orderBy(ORDER.REQUIRED_DATE)
+                    .minus(DSL.rowNumber().over().partitionBy(ORDER.STATUS).orderBy(ORDER.REQUIRED_DATE))
+                    .`as`("cluster_nr")
+            ).from(ORDER)
+                .asTable("t")
+
+            DSL.using(transactional)
+                .select(
+                    DSL.min(table.field("rdate")).`as`("cluster_start"),
+                    DSL.max(table.field("rdate")).`as`("cluster_end"),
+                    DSL.min(table.field("status")).`as`("cluster_score")
+                )
+                .from(
+                    table
+                ).groupBy(table.field("cluster_nr"))
+                .orderBy(1)
+                .fetch()
+        }.into(WindowedOrderSummary::class.java)
     }
 
     override fun getId(instance: Order?): Long? = instance?.orderId
