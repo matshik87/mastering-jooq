@@ -306,6 +306,17 @@ class ProductRepositoryImpl(private val context: DSLContext) :
         }
     }
 
+    override fun productsByWindow(): List<WindowedProducts> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                DSL.rowNumber().over().orderBy(PRODUCT.PRODUCT_NAME).`as`("seq_nbr"),
+                PRODUCT.PRODUCT_NAME,
+                PRODUCT.BUY_PRICE
+            ).from(PRODUCT)
+                .fetch()
+        }.into(WindowedProducts::class.java)
+    }
+
     private fun prepareDeleteConditions(
         product: SimpleProduct,
         query: DeleteQuery<ProductRecord>

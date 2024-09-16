@@ -121,4 +121,7 @@ class ProductsController(val repository: ProductRepository) {
     fun deleteProduct(@RequestBody properties: SimpleProduct): Unit {
         repository.conditionalDelete(properties)
     }
+
+    @GetMapping("/windowed")
+    fun getWindowedProducts(): List<WindowedProducts> = repository.productsByWindow()
 }

@@ -29,4 +29,5 @@ interface ProductRepository {
     fun findProductByDynamicQuery2(queryProperties: ProductQuery): List<Product>
     fun createNewProduct(product: SimpleProduct): Product
     fun conditionalDelete(product: SimpleProduct): Unit
+    fun productsByWindow(): List<WindowedProducts>
 }
