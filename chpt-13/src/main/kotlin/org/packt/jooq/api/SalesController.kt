@@ -1,10 +1,7 @@
 package org.packt.jooq.api
 
 import org.packt.jooq.api.responses.NewSale
-import org.packt.jooq.model.sale.NaughtyAnnualSales
-import org.packt.jooq.model.sale.RateTypes
-import org.packt.jooq.model.sale.SaleConditions
-import org.packt.jooq.model.sale.Trends
+import org.packt.jooq.model.sale.*
 import org.packt.jooq.model.schema.tables.pojos.Sale
 import org.packt.jooq.repository.sales.SalesRepository
 import org.springframework.http.HttpStatus
@@ -83,4 +80,7 @@ class SalesController(val repository: SalesRepository) {
 
     @GetMapping("/means")
     fun naughtyMeans(): List<NaughtyAnnualSales> = repository.meanSales()
+
+    @GetMapping("/rankedSales")
+    fun getRankedSales(): List<RankedSalesByYear> = repository.salesRankedByFiscalYear()
 }

@@ -317,6 +317,34 @@ class ProductRepositoryImpl(private val context: DSLContext) :
         }.into(WindowedProducts::class.java)
     }
 
+    override fun getProductRank(): List<ProductRanked> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(
+                    DSL.rank().over().orderBy(PRODUCT.PRODUCT_LINE).`as`("rank_nr"),
+                    PRODUCT.PRODUCT_LINE,
+                    PRODUCT.PRODUCT_NAME,
+                    PRODUCT.BUY_PRICE
+                ).from(PRODUCT)
+                .orderBy(PRODUCT.PRODUCT_LINE)
+                .fetch()
+        }.into(ProductRanked::class.java)
+    }
+
+    override fun rankByVendorAndScale(): List<ProductRankedByVendorAndScale> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(
+                    PRODUCT.PRODUCT_NAME,
+                    PRODUCT.PRODUCT_VENDOR,
+                    PRODUCT.PRODUCT_SCALE,
+                    DSL.rank().over().partitionBy(PRODUCT.PRODUCT_VENDOR, PRODUCT.PRODUCT_SCALE).`as`("ranked")
+                )
+                .from(PRODUCT)
+                .fetch()
+        }.into(ProductRankedByVendorAndScale::class.java)
+    }
+
     private fun prepareDeleteConditions(
         product: SimpleProduct,
         query: DeleteQuery<ProductRecord>

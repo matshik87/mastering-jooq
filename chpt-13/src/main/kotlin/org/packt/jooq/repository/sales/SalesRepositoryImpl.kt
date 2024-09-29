@@ -5,10 +5,7 @@ import org.jooq.impl.DAOImpl
 import org.jooq.impl.DSL
 import org.packt.jooq.api.responses.NewSale
 import org.packt.jooq.model.error.ResourceNotFoundException
-import org.packt.jooq.model.sale.NaughtyAnnualSales
-import org.packt.jooq.model.sale.RateTypes
-import org.packt.jooq.model.sale.SaleConditions
-import org.packt.jooq.model.sale.Trends
+import org.packt.jooq.model.sale.*
 import org.packt.jooq.model.schema.tables.pojos.Sale
 import org.packt.jooq.model.schema.tables.records.SaleRecord
 import org.packt.jooq.model.schema.tables.references.SALE
@@ -190,6 +187,22 @@ class SalesRepositoryImpl(private val context: DSLContext) :
                 .orderBy(SALE.FISCAL_YEAR)
                 .fetch()
         }.into(NaughtyAnnualSales::class.java)
+    }
+
+    override fun salesRankedByFiscalYear(): List<RankedSalesByYear> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(
+                    SALE.EMPLOYEE_NUMBER,
+                    SALE.FISCAL_YEAR,
+                    DSL.sum(SALE.SALE_).`as`("total_sale"),
+                    DSL.rank().over().partitionBy(SALE.FISCAL_YEAR).orderBy(DSL.sum(SALE.SALE_))
+                        .`as`("sale_rank")
+                )
+                .from(SALE)
+                .groupBy(SALE.EMPLOYEE_NUMBER, SALE.FISCAL_YEAR)
+                .fetch()
+        }.into(RankedSalesByYear::class.java)
     }
 
     override fun getId(instance: Sale): Long? = instance.saleId

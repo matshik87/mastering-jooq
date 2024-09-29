@@ -3,6 +3,7 @@ package org.packt.jooq.api
 import org.packt.jooq.api.queries.OrderByDateRequest
 import org.packt.jooq.api.responses.CustomerWithOrderDate
 import org.packt.jooq.model.office.OrderEntity
+import org.packt.jooq.model.orders.RankedOrderDate
 import org.packt.jooq.model.orders.ext.WindowedOrderSummary
 import org.packt.jooq.model.product.NewOrder
 import org.packt.jooq.model.schema.tables.pojos.Order
@@ -40,4 +41,7 @@ class OrdersController(val repository: OrdersRepository) {
 
     @GetMapping("/orderedStatuses")
     fun getOrderedStatusesByRequiredDate(): List<WindowedOrderSummary> = repository.getPeriodsPerStatus()
+
+    @GetMapping("/ranked")
+    fun rankedOrders(): List<RankedOrderDate> = repository.orderRanked()
 }

@@ -30,4 +30,6 @@ interface ProductRepository {
     fun createNewProduct(product: SimpleProduct): Product
     fun conditionalDelete(product: SimpleProduct): Unit
     fun productsByWindow(): List<WindowedProducts>
+    fun getProductRank(): List<ProductRanked>
+    fun rankByVendorAndScale(): List<ProductRankedByVendorAndScale>
 }

@@ -6,6 +6,7 @@ import org.jooq.impl.DSL
 import org.packt.jooq.api.queries.OrderByDateRequest
 import org.packt.jooq.api.responses.CustomerWithOrderDate
 import org.packt.jooq.model.office.OrderEntity
+import org.packt.jooq.model.orders.RankedOrderDate
 import org.packt.jooq.model.orders.ext.WindowedOrderSummary
 import org.packt.jooq.model.product.NewOrder
 import org.packt.jooq.model.schema.tables.Order.Companion.ORDER
@@ -89,6 +90,20 @@ class OrdersRepositoryImpl(private var context: DSLContext) :
                 .orderBy(1)
                 .fetch()
         }.into(WindowedOrderSummary::class.java)
+    }
+
+    override fun orderRanked(): List<RankedOrderDate> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(
+                    ORDER.ORDER_ID,
+                    ORDER.CUSTOMER_NUMBER,
+                    ORDER.ORDER_DATE,
+                    DSL.rank().over().orderBy(DSL.year(ORDER.ORDER_DATE), DSL.month(ORDER.ORDER_DATE)).`as`("rank")
+                )
+                .from(ORDER)
+                .fetch()
+        }.into(RankedOrderDate::class.java)
     }
 
     override fun getId(instance: Order?): Long? = instance?.orderId

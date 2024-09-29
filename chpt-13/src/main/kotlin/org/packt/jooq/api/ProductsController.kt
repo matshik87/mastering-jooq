@@ -124,4 +124,10 @@ class ProductsController(val repository: ProductRepository) {
 
     @GetMapping("/windowed")
     fun getWindowedProducts(): List<WindowedProducts> = repository.productsByWindow()
+
+    @GetMapping("/ranked")
+    fun rankedProducts(): List<ProductRanked> = repository.getProductRank()
+
+    @GetMapping("/rankedByVendor")
+    fun rankedProductsbyVendor(): List<ProductRankedByVendorAndScale> = repository.rankByVendorAndScale()
 }
