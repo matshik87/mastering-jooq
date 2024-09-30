@@ -8,6 +8,7 @@ import org.jooq.Records.mapping
 import org.jooq.impl.DAOImpl
 import org.jooq.impl.DSL
 import org.packt.jooq.api.responses.EmployeeDetailsSalary
+import org.packt.jooq.model.employee.EmployeeRankedBySalary
 import org.packt.jooq.model.employee.EmployeeToSale
 import org.packt.jooq.model.employee.EmployeeWithSales
 import org.packt.jooq.model.error.ResourceNotFoundException
@@ -226,6 +227,19 @@ class EmployeeRepositoryImpl(private val context: DSLContext) :
             DSL.using(transactional)
                 .fetchValue(DSL.extract(DSL.currentLocalDateTime(), DatePart.DAY_OF_WEEK))
         }
+    }
+
+    override fun employeesBySalary(): List<EmployeeRankedBySalary> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                EMPLOYEE.FIRST_NAME, EMPLOYEE.LAST_NAME,
+                EMPLOYEE.SALARY, OFFICE.CITY, OFFICE.COUNTRY, OFFICE.OFFICE_CODE,
+                DSL.denseRank().over().partitionBy(OFFICE).orderBy(EMPLOYEE.SALARY.desc()).`as`("salary_rank")
+            ).from(EMPLOYEE)
+                .join(OFFICE)
+                .on(OFFICE.OFFICE_CODE.eq(EMPLOYEE.OFFICE_CODE))
+                .fetch()
+        }.into(EmployeeRankedBySalary::class.java)
     }
 
     override fun getId(instance: Employee?): Long? = instance?.employeeNumber

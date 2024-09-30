@@ -205,5 +205,17 @@ class SalesRepositoryImpl(private val context: DSLContext) :
         }.into(RankedSalesByYear::class.java)
     }
 
+    override fun denseRankBySales(): List<DenseAnnualSales> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                SALE.EMPLOYEE_NUMBER,
+                SALE.FISCAL_YEAR,
+                SALE.SALE_,
+                DSL.denseRank().over().partitionBy(SALE.FISCAL_YEAR).orderBy(SALE.SALE_).`as`("sales_rank")
+            ).from(SALE)
+                .fetch()
+        }.into(DenseAnnualSales::class.java)
+    }
+
     override fun getId(instance: Sale): Long? = instance.saleId
 }

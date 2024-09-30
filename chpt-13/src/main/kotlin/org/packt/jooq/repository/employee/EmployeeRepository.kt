@@ -2,6 +2,7 @@ package org.packt.jooq.repository.employee
 
 import org.jooq.DAO
 import org.packt.jooq.api.responses.EmployeeDetailsSalary
+import org.packt.jooq.model.employee.EmployeeRankedBySalary
 import org.packt.jooq.model.employee.EmployeeToSale
 import org.packt.jooq.model.employee.EmployeeWithSales
 import org.packt.jooq.model.office.PersonBaseDetails
@@ -26,4 +27,5 @@ interface EmployeeRepository : DAO<EmployeeRecord, Employee, Long> {
     fun getEmployeeTitles(): List<String>
     fun getTime(): LocalDateTime
     fun dayOfWeek(): Int
+    fun employeesBySalary(): List<EmployeeRankedBySalary>
 }

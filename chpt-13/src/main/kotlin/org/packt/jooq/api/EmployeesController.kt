@@ -1,6 +1,7 @@
 package org.packt.jooq.api
 
 import org.packt.jooq.api.responses.EmployeeDetailsSalary
+import org.packt.jooq.model.employee.EmployeeRankedBySalary
 import org.packt.jooq.model.employee.EmployeeToSale
 import org.packt.jooq.model.employee.EmployeeWithSales
 import org.packt.jooq.model.office.Employee
@@ -93,4 +94,7 @@ class EmployeesController(private val repository: EmployeeRepository) {
 
     @GetMapping("/day")
     fun getDayOfWeek(): Int = repository.dayOfWeek()
+
+    @GetMapping("/rankedBySalary")
+    fun rankBySalary(): List<EmployeeRankedBySalary> = repository.employeesBySalary()
 }

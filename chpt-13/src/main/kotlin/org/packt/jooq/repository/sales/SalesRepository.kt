@@ -19,4 +19,5 @@ interface SalesRepository {
     fun filterByMultipleConditions(saleConditions: SaleConditions): List<Sale>
     fun meanSales(): List<NaughtyAnnualSales>
     fun salesRankedByFiscalYear(): List<RankedSalesByYear>
+    fun denseRankBySales(): List<DenseAnnualSales>
 }

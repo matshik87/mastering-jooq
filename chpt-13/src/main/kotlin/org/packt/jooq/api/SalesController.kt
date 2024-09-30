@@ -83,4 +83,7 @@ class SalesController(val repository: SalesRepository) {
 
     @GetMapping("/rankedSales")
     fun getRankedSales(): List<RankedSalesByYear> = repository.salesRankedByFiscalYear()
+
+    @GetMapping("/denseRank")
+    fun getDensedRanking(): List<DenseAnnualSales> = repository.denseRankBySales()
 }
