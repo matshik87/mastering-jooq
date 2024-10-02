@@ -3,6 +3,7 @@ package org.packt.jooq.api
 import org.packt.jooq.api.queries.OrderByDateRequest
 import org.packt.jooq.api.responses.CustomerWithOrderDate
 import org.packt.jooq.model.office.OrderEntity
+import org.packt.jooq.model.orders.DatedOrders
 import org.packt.jooq.model.orders.RankedOrderDate
 import org.packt.jooq.model.orders.ext.WindowedOrderSummary
 import org.packt.jooq.model.product.NewOrder
@@ -44,4 +45,7 @@ class OrdersController(val repository: OrdersRepository) {
 
     @GetMapping("/ranked")
     fun rankedOrders(): List<RankedOrderDate> = repository.orderRanked()
+
+    @GetMapping("/betweenDates")
+    fun betweenDate(): List<DatedOrders> = repository.datesInBothDirections()
 }

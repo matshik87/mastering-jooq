@@ -6,6 +6,7 @@ import org.jooq.impl.DSL
 import org.packt.jooq.api.queries.OrderByDateRequest
 import org.packt.jooq.api.responses.CustomerWithOrderDate
 import org.packt.jooq.model.office.OrderEntity
+import org.packt.jooq.model.orders.DatedOrders
 import org.packt.jooq.model.orders.RankedOrderDate
 import org.packt.jooq.model.orders.ext.WindowedOrderSummary
 import org.packt.jooq.model.product.NewOrder
@@ -13,11 +14,15 @@ import org.packt.jooq.model.schema.tables.Order.Companion.ORDER
 import org.packt.jooq.model.schema.tables.pojos.Order
 import org.packt.jooq.model.schema.tables.records.OrderRecord
 import org.packt.jooq.model.schema.tables.references.CUSTOMER
+import org.packt.jooq.repository.transaction.TransactionsRepositoryImpl
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
 
 @Repository
-class OrdersRepositoryImpl(private var context: DSLContext) :
+class OrdersRepositoryImpl(
+    private var context: DSLContext,
+    private val transactionsRepositoryImpl: TransactionsRepositoryImpl
+) :
     DAOImpl<OrderRecord, Order, Long>(ORDER, Order::class.java, context.configuration()),
     OrdersRepository {
     private fun getTableReference() = ORDER
@@ -104,6 +109,23 @@ class OrdersRepositoryImpl(private var context: DSLContext) :
                 .from(ORDER)
                 .fetch()
         }.into(RankedOrderDate::class.java)
+    }
+
+    override fun datesInBothDirections(): List<DatedOrders> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(
+                    ORDER.ORDER_ID,
+                    ORDER.STATUS,
+                    ORDER.ORDER_DATE,
+                    DSL.lead(ORDER.ORDER_DATE).over().orderBy(ORDER.ORDER_DATE).`as`("next_date"),
+                    DSL.lag(ORDER.ORDER_DATE).over().orderBy(ORDER.ORDER_DATE).`as`("prev_date")
+                )
+                .from(ORDER)
+                .fetch()
+        }.into(
+            DatedOrders::class.java
+        )
     }
 
     override fun getId(instance: Order?): Long? = instance?.orderId
