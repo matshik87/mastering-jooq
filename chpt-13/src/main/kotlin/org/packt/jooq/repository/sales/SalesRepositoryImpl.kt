@@ -8,11 +8,13 @@ import org.packt.jooq.model.error.ResourceNotFoundException
 import org.packt.jooq.model.sale.*
 import org.packt.jooq.model.schema.tables.pojos.Sale
 import org.packt.jooq.model.schema.tables.records.SaleRecord
+import org.packt.jooq.model.schema.tables.references.EMPLOYEE
 import org.packt.jooq.model.schema.tables.references.SALE
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
+import java.math.BigDecimal
 
 @Repository
 class SalesRepositoryImpl(private val context: DSLContext) :
@@ -215,6 +217,23 @@ class SalesRepositoryImpl(private val context: DSLContext) :
             ).from(SALE)
                 .fetch()
         }.into(DenseAnnualSales::class.java)
+    }
+
+    override fun topSales(): List<QualifiedSales> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(
+                    DSL.concat(EMPLOYEE.FIRST_NAME, DSL.inline(" "), EMPLOYEE.LAST_NAME).`as`("name"),
+                    SALE.SALE_, SALE.FISCAL_YEAR
+                ).from(EMPLOYEE)
+                .join(SALE)
+                .on(EMPLOYEE.EMPLOYEE_NUMBER.eq(SALE.EMPLOYEE_NUMBER).and(SALE.FISCAL_YEAR.`in`(2003, 2004)))
+                .qualify(
+                    DSL.cumeDist().over().partitionBy(SALE.FISCAL_YEAR).orderBy(SALE.SALE_.desc())
+                        .lt(BigDecimal.valueOf(0.25))
+                )
+                .fetch()
+        }.into(QualifiedSales::class.java)
     }
 
     override fun getId(instance: Sale): Long? = instance.saleId

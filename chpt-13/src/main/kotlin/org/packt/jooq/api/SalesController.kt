@@ -86,4 +86,8 @@ class SalesController(val repository: SalesRepository) {
 
     @GetMapping("/denseRank")
     fun getDensedRanking(): List<DenseAnnualSales> = repository.denseRankBySales()
+
+    @Deprecated("shit is a commercial feature")
+    @GetMapping("/top25")
+    fun getTopSales(): List<QualifiedSales> = repository.topSales()
 }

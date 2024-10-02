@@ -1,9 +1,7 @@
 package org.packt.jooq.api
 
 import org.packt.jooq.api.responses.EmployeeDetailsSalary
-import org.packt.jooq.model.employee.EmployeeRankedBySalary
-import org.packt.jooq.model.employee.EmployeeToSale
-import org.packt.jooq.model.employee.EmployeeWithSales
+import org.packt.jooq.model.employee.*
 import org.packt.jooq.model.office.Employee
 import org.packt.jooq.model.office.PersonBaseDetails
 import org.packt.jooq.repository.employee.EmployeeRepository
@@ -97,4 +95,10 @@ class EmployeesController(private val repository: EmployeeRepository) {
 
     @GetMapping("/rankedBySalary")
     fun rankBySalary(): List<EmployeeRankedBySalary> = repository.employeesBySalary()
+
+    @GetMapping("/percent")
+    fun percent(): List<EmployeePercentile> = repository.percentEmployees()
+
+    @GetMapping("/cume")
+    fun cume(): List<EmployeeCumeDist> = repository.cumeDistribution()
 }

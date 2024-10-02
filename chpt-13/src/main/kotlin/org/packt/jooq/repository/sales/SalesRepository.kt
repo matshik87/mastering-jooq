@@ -20,4 +20,5 @@ interface SalesRepository {
     fun meanSales(): List<NaughtyAnnualSales>
     fun salesRankedByFiscalYear(): List<RankedSalesByYear>
     fun denseRankBySales(): List<DenseAnnualSales>
+    fun topSales(): List<QualifiedSales>
 }

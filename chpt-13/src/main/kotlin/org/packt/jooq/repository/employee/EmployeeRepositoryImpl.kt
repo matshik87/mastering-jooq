@@ -8,9 +8,7 @@ import org.jooq.Records.mapping
 import org.jooq.impl.DAOImpl
 import org.jooq.impl.DSL
 import org.packt.jooq.api.responses.EmployeeDetailsSalary
-import org.packt.jooq.model.employee.EmployeeRankedBySalary
-import org.packt.jooq.model.employee.EmployeeToSale
-import org.packt.jooq.model.employee.EmployeeWithSales
+import org.packt.jooq.model.employee.*
 import org.packt.jooq.model.error.ResourceNotFoundException
 import org.packt.jooq.model.office.PersonBaseDetails
 import org.packt.jooq.model.schema.keys.EMPLOYEE_OFFICE_FK
@@ -20,6 +18,7 @@ import org.packt.jooq.model.schema.tables.references.CUSTOMER
 import org.packt.jooq.model.schema.tables.references.EMPLOYEE
 import org.packt.jooq.model.schema.tables.references.OFFICE
 import org.packt.jooq.model.schema.tables.references.SALE
+import org.packt.jooq.repository.transaction.TransactionsRepositoryImpl
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
@@ -28,7 +27,10 @@ import java.math.BigDecimal
 import java.time.LocalDateTime
 
 @Repository
-class EmployeeRepositoryImpl(private val context: DSLContext) :
+class EmployeeRepositoryImpl(
+    private val context: DSLContext,
+    private val transactionsRepositoryImpl: TransactionsRepositoryImpl
+) :
     DAOImpl<EmployeeRecord, Employee, Long>(EMPLOYEE, Employee::class.java, context.configuration()),
     EmployeeRepository {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -240,6 +242,42 @@ class EmployeeRepositoryImpl(private val context: DSLContext) :
                 .on(OFFICE.OFFICE_CODE.eq(EMPLOYEE.OFFICE_CODE))
                 .fetch()
         }.into(EmployeeRankedBySalary::class.java)
+    }
+
+    override fun percentEmployees(): List<EmployeePercentile> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(
+                    EMPLOYEE.FIRST_NAME,
+                    EMPLOYEE.LAST_NAME,
+                    EMPLOYEE.SALARY,
+                    OFFICE.OFFICE_CODE,
+                    OFFICE.CITY,
+                    OFFICE.COUNTRY,
+                    DSL.round(
+                        DSL.percentRank().over().partitionBy(OFFICE.OFFICE_CODE).orderBy(EMPLOYEE.SALARY)
+                            .mul(100), 2
+                    ).concat("%").`as`("percentile_rank"),
+                )
+                .from(EMPLOYEE)
+                .innerJoin(OFFICE)
+                .on(EMPLOYEE.OFFICE_CODE.eq(OFFICE.OFFICE_CODE))
+                .fetch()
+        }.into(EmployeePercentile::class.java)
+    }
+
+    override fun cumeDistribution(): List<EmployeeCumeDist> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(
+                    EMPLOYEE.FIRST_NAME,
+                    EMPLOYEE.LAST_NAME,
+                    EMPLOYEE.SALARY,
+                    DSL.round(DSL.cumeDist().over().orderBy(EMPLOYEE.SALARY), 2).`as`("cume_dist")
+                )
+                .from(EMPLOYEE)
+                .fetch()
+        }.into(EmployeeCumeDist::class.java)
     }
 
     override fun getId(instance: Employee?): Long? = instance?.employeeNumber
