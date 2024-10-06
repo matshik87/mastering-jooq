@@ -280,5 +280,18 @@ class EmployeeRepositoryImpl(
         }.into(EmployeeCumeDist::class.java)
     }
 
+    override fun employeesBySalaryBuckets(buckets: Int): List<EmployeeGroup> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(
+                    EMPLOYEE.FIRST_NAME,
+                    EMPLOYEE.LAST_NAME,
+                    EMPLOYEE.SALARY,
+                    DSL.ntile(DSL.inline(buckets)).over().orderBy(EMPLOYEE.SALARY.desc()).`as`("salary_group")
+                ).from(EMPLOYEE)
+                .fetchGroups(DSL.field("salary_group"))
+        }.map { EmployeeGroup(it.key, it.value.into(EmployeeData::class.java)) }
+    }
+
     override fun getId(instance: Employee?): Long? = instance?.employeeNumber
 }

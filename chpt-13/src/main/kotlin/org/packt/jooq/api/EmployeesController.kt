@@ -101,4 +101,8 @@ class EmployeesController(private val repository: EmployeeRepository) {
 
     @GetMapping("/cume")
     fun cume(): List<EmployeeCumeDist> = repository.cumeDistribution()
+
+    @GetMapping("/bucket/{buckets}")
+    fun getBucketedEmployees(@PathVariable buckets: Int): List<EmployeeGroup> =
+        repository.employeesBySalaryBuckets(buckets)
 }
