@@ -220,5 +220,20 @@ class OfficeRepositoryImpl(private val context: DSLContext) :
         }.into(OfficeTmp::class.java)
     }
 
+    override fun getSalariesByOffice(): List<SalaryByOffice> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(
+                    OFFICE.OFFICE_CODE, OFFICE.CITY, OFFICE.COUNTRY, EMPLOYEE.FIRST_NAME, EMPLOYEE.LAST_NAME,
+                    EMPLOYEE.SALARY,
+                    DSL.lead(EMPLOYEE.SALARY, 1, 0).over()
+                        .partitionBy(OFFICE.OFFICE_CODE).orderBy(EMPLOYEE.SALARY).`as`("next_salary")
+                ).from(OFFICE)
+                .innerJoin(EMPLOYEE)
+                .on(OFFICE.OFFICE_CODE.eq(EMPLOYEE.OFFICE_CODE))
+                .fetch { it.into(SalaryByOffice::class.java) }
+        }
+    }
+
     override fun getId(instance: Office?): String? = instance?.officeCode
 }

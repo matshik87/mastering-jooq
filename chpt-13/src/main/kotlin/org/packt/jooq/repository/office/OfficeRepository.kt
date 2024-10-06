@@ -1,10 +1,7 @@
 package org.packt.jooq.repository.office
 
 import org.jooq.DAO
-import org.packt.jooq.model.office.OfficeData
-import org.packt.jooq.model.office.OfficeEntity
-import org.packt.jooq.model.office.OfficeTmp
-import org.packt.jooq.model.office.UpdateOffice
+import org.packt.jooq.model.office.*
 import org.packt.jooq.model.schema.tables.pojos.Employee
 import org.packt.jooq.model.schema.tables.pojos.Office
 import org.packt.jooq.model.schema.tables.records.OfficeRecord
@@ -24,4 +21,5 @@ interface OfficeRepository : DAO<OfficeRecord, Office, String> {
     fun getOfficesByEmployeeDensity(min: Int, max: Int): Map<Office, List<Employee>>
     fun getOfficesByEmployeeDensityUsingQualifier(min: Int, max: Int): Map<Office, List<Employee>>
     fun funTriesWithOffice(): List<OfficeTmp>
+    fun getSalariesByOffice(): List<SalaryByOffice>
 }
