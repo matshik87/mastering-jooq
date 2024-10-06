@@ -410,6 +410,23 @@ class ProductRepositoryImpl(private val context: DSLContext) :
         return queryCondition
     }
 
+    override fun productLinesByExtremes(): List<ProductLineOverview> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(
+                    PRODUCT.PRODUCT_LINE, PRODUCT.PRODUCT_NAME, PRODUCT.BUY_PRICE,
+                    DSL.firstValue(PRODUCT.PRODUCT_NAME).over()
+                        .partitionBy(PRODUCT.PRODUCT_LINE)
+                        .orderBy(PRODUCT.BUY_PRICE).`as`("cheapest"),
+                    DSL.lastValue(PRODUCT.PRODUCT_NAME).over()
+                        .partitionBy(PRODUCT.PRODUCT_LINE)
+                        .orderBy(PRODUCT.BUY_PRICE).`as`("most_expensive")
+                )
+                .from(PRODUCT)
+                .fetch()
+        }.into(ProductLineOverview::class.java)
+    }
+
     override fun getId(instance: Product?): Long? {
         return instance?.productId
     }

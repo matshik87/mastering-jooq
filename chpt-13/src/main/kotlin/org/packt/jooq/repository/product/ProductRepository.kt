@@ -32,4 +32,5 @@ interface ProductRepository {
     fun productsByWindow(): List<WindowedProducts>
     fun getProductRank(): List<ProductRanked>
     fun rankByVendorAndScale(): List<ProductRankedByVendorAndScale>
+    fun productLinesByExtremes(): List<ProductLineOverview>
 }

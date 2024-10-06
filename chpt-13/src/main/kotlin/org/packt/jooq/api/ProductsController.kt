@@ -130,4 +130,7 @@ class ProductsController(val repository: ProductRepository) {
 
     @GetMapping("/rankedByVendor")
     fun rankedProductsbyVendor(): List<ProductRankedByVendorAndScale> = repository.rankByVendorAndScale()
+
+    @GetMapping("/productByType")
+    fun productsByLine(): List<ProductLineOverview> = repository.productLinesByExtremes()
 }
