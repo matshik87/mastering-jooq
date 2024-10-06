@@ -133,4 +133,7 @@ class ProductsController(val repository: ProductRepository) {
 
     @GetMapping("/productByType")
     fun productsByLine(): List<ProductLineOverview> = repository.productLinesByExtremes()
+
+    @GetMapping("/second")
+    fun getSecondProducts(): List<ProductNth> = repository.secondMostExpensive()
 }
