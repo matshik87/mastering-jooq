@@ -90,4 +90,7 @@ class SalesController(val repository: SalesRepository) {
     @Deprecated("shit is a commercial feature")
     @GetMapping("/top25")
     fun getTopSales(): List<QualifiedSales> = repository.topSales()
+
+    @GetMapping("/mom/{fiscalYear}")
+    fun getMomByYear(@PathVariable fiscalYear: Int): List<MomSaleResult> = repository.getGrowth(fiscalYear)
 }

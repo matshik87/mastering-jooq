@@ -236,5 +236,25 @@ class SalesRepositoryImpl(private val context: DSLContext) :
         }.into(QualifiedSales::class.java)
     }
 
+    override fun getGrowth(fiscalYear: Int): List<MomSaleResult> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(
+                    SALE.FISCAL_MONTH,
+                    SALE.FISCAL_YEAR,
+                    SALE.SALE_.`as`("current_sale"),
+                    DSL.inline(100).mul(
+                        (SALE.SALE_.minus(
+                            DSL.lag(SALE.SALE_, 1).over().orderBy(SALE.FISCAL_MONTH)
+                        )).divide(
+                                DSL.lag(SALE.SALE_, 1).over().orderBy(SALE.FISCAL_MONTH)
+                            )).concat("%").`as`("mom")
+                ).from(SALE)
+                .where(SALE.FISCAL_YEAR.eq(fiscalYear))
+                .orderBy(SALE.FISCAL_MONTH)
+                .fetch()
+        }.into(MomSaleResult::class.java)
+    }
+
     override fun getId(instance: Sale): Long? = instance.saleId
 }
