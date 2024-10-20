@@ -420,7 +420,10 @@ class ProductRepositoryImpl(private val context: DSLContext) :
                         .orderBy(PRODUCT.BUY_PRICE).`as`("cheapest"),
                     DSL.lastValue(PRODUCT.PRODUCT_NAME).over()
                         .partitionBy(PRODUCT.PRODUCT_LINE)
-                        .orderBy(PRODUCT.BUY_PRICE).`as`("most_expensive")
+                        .orderBy(PRODUCT.BUY_PRICE)
+                        .rangeBetweenUnboundedPreceding()
+                        .andUnboundedFollowing()
+                        .`as`("most_expensive")
                 )
                 .from(PRODUCT)
                 .fetch()
