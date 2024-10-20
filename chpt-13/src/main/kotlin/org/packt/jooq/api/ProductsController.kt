@@ -136,4 +136,8 @@ class ProductsController(val repository: ProductRepository) {
 
     @GetMapping("/second")
     fun getSecondProducts(): List<ProductNth> = repository.secondMostExpensive()
+
+    //unsupported my used Mysql version, but nice to have it
+    @GetMapping("/second2")
+    fun getYetAnotherSecondProducts(): List<SecondMostExpensive> = repository.yetAnotherSecondMostExpensiveProduct()
 }

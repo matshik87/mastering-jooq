@@ -451,6 +451,22 @@ class ProductRepositoryImpl(private val context: DSLContext) :
         }.into(ProductNth::class.java)
     }
 
+    override fun yetAnotherSecondMostExpensiveProduct(): List<SecondMostExpensive> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(PRODUCT.PRODUCT_LINE,
+                    DSL.nthValue(PRODUCT.PRODUCT_NAME, 2).fromLast()
+                        .over()
+                        .partitionBy(PRODUCT.PRODUCT_LINE)
+                        .orderBy(PRODUCT.BUY_PRICE)
+                        .rangeBetweenUnboundedPreceding()
+                        .andUnboundedFollowing()
+                        .`as`("second_most_expensive")
+                ).from(PRODUCT)
+                .fetch()
+        }.into(SecondMostExpensive::class.java)
+    }
+
     override fun getId(instance: Product?): Long? {
         return instance?.productId
     }

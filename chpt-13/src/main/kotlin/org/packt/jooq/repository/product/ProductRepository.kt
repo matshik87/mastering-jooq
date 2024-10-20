@@ -34,4 +34,5 @@ interface ProductRepository {
     fun rankByVendorAndScale(): List<ProductRankedByVendorAndScale>
     fun productLinesByExtremes(): List<ProductLineOverview>
     fun secondMostExpensive(): List<ProductNth>
+    fun yetAnotherSecondMostExpensiveProduct(): List<SecondMostExpensive>
 }
