@@ -9,6 +9,7 @@ import org.packt.jooq.model.sale.*
 import org.packt.jooq.model.schema.tables.pojos.Sale
 import org.packt.jooq.model.schema.tables.records.SaleRecord
 import org.packt.jooq.model.schema.tables.references.EMPLOYEE
+import org.packt.jooq.model.schema.tables.references.OFFICE
 import org.packt.jooq.model.schema.tables.references.SALE
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -268,6 +269,24 @@ class SalesRepositoryImpl(private val context: DSLContext) :
                 ).from(SALE)
                 .fetch()
         }.into(SaleAnnualRatio::class.java)
+    }
+
+    override fun salaryRatioByOffices(): List<OfficeRatio> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(
+                    OFFICE.OFFICE_CODE,
+                    DSL.sum(EMPLOYEE.SALARY).`as`("salaries"),
+                    DSL.ratioToReport(DSL.sum(EMPLOYEE.SALARY)).over().mul(100).concat("%")
+                        .`as`("ratio_to_report")
+                )
+                .from(EMPLOYEE)
+                .join(OFFICE)
+                .on(EMPLOYEE.OFFICE_CODE.eq(OFFICE.OFFICE_CODE))
+                .groupBy(OFFICE.OFFICE_CODE)
+                .orderBy(OFFICE.OFFICE_CODE)
+                .fetch()
+        }.into(OfficeRatio::class.java)
     }
 
     override fun getId(instance: Sale): Long? = instance.saleId
