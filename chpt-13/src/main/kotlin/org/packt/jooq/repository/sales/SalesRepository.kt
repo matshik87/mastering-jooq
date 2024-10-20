@@ -22,4 +22,5 @@ interface SalesRepository {
     fun denseRankBySales(): List<DenseAnnualSales>
     fun topSales(): List<QualifiedSales>
     fun getGrowth(fiscalYear: Int): List<MomSaleResult>
+    fun ratioReport(): List<SaleAnnualRatio>
 }

@@ -93,4 +93,7 @@ class SalesController(val repository: SalesRepository) {
 
     @GetMapping("/mom/{fiscalYear}")
     fun getMomByYear(@PathVariable fiscalYear: Int): List<MomSaleResult> = repository.getGrowth(fiscalYear)
+
+    @GetMapping("/ratio")
+    fun getSaleRatio() = repository.ratioReport()
 }

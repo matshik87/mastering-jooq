@@ -247,13 +247,27 @@ class SalesRepositoryImpl(private val context: DSLContext) :
                         (SALE.SALE_.minus(
                             DSL.lag(SALE.SALE_, 1).over().orderBy(SALE.FISCAL_MONTH)
                         )).divide(
-                                DSL.lag(SALE.SALE_, 1).over().orderBy(SALE.FISCAL_MONTH)
-                            )).concat("%").`as`("mom")
+                            DSL.lag(SALE.SALE_, 1).over().orderBy(SALE.FISCAL_MONTH)
+                        )
+                    ).concat("%").`as`("mom")
                 ).from(SALE)
                 .where(SALE.FISCAL_YEAR.eq(fiscalYear))
                 .orderBy(SALE.FISCAL_MONTH)
                 .fetch()
         }.into(MomSaleResult::class.java)
+    }
+
+    override fun ratioReport(): List<SaleAnnualRatio> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(
+                    SALE.EMPLOYEE_NUMBER, SALE.FISCAL_YEAR, SALE.SALE_,
+                    DSL.round(
+                        DSL.ratioToReport(SALE.SALE_).over().partitionBy(SALE.FISCAL_YEAR), 2
+                    ).`as`("ratio_to_report")
+                ).from(SALE)
+                .fetch()
+        }.into(SaleAnnualRatio::class.java)
     }
 
     override fun getId(instance: Sale): Long? = instance.saleId
