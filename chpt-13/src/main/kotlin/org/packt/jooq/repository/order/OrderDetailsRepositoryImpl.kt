@@ -7,6 +7,7 @@ import org.jooq.impl.DSL
 import org.jooq.impl.DSL.sum
 import org.jooq.impl.DSL.`val`
 import org.packt.jooq.api.responses.OrderSummary
+import org.packt.jooq.model.orders.DetailedOrderDetailsByOrder
 import org.packt.jooq.model.orders.ext.OrderDetailsInfo
 import org.packt.jooq.model.orders.ext.PageOrder
 import org.packt.jooq.model.schema.tables.pojos.Orderdetail
@@ -113,6 +114,23 @@ class OrderDetailsRepositoryImpl(private val context: DSLContext) :
 
     private fun mapRecordToObject(it: Record3<Int?, BigDecimal, BigDecimal>) =
         OrderSummary(it.value1()!!.toInt(), it.value2().toInt(), it.value3())
+
+    override fun getOrderDetailsWithAvgForPrevious3Items(orderId: Long): List<DetailedOrderDetailsByOrder> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                ORDERDETAIL.ORDER_ID,
+                ORDERDETAIL.PRODUCT_ID,
+                ORDERDETAIL.ORDER_LINE_NUMBER,
+                ORDERDETAIL.QUANTITY_ORDERED,
+                ORDERDETAIL.PRICE_EACH,
+                DSL.avg(ORDERDETAIL.PRICE_EACH).over().partitionBy(ORDERDETAIL.ORDER_ID)
+                    .orderBy(ORDERDETAIL.PRICE_EACH).rowsBetweenPreceding(2).andCurrentRow()
+                    .`as`("avg_prec_3_prices")
+            ).from(ORDERDETAIL)
+                .where(ORDERDETAIL.ORDER_ID.eq(orderId))
+                .fetch()
+        }.into(DetailedOrderDetailsByOrder::class.java)
+    }
 
     override fun getId(instance: Orderdetail?): Long? = instance?.orderdetailId
 }
