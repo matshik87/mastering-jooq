@@ -1,6 +1,7 @@
 package org.packt.jooq.api.handler
 
 import org.packt.jooq.model.error.CustomErrorResponse
+import org.packt.jooq.model.error.MissingRequiredValueException
 import org.packt.jooq.model.error.OptimisticLockException
 import org.packt.jooq.model.error.ResourceNotFoundException
 import org.springframework.http.HttpStatus
@@ -24,5 +25,12 @@ class CustomErrorHandler {
         return ResponseEntity.status(statusCode)
             .body(CustomErrorResponse(statusCode.value(), exception.let { it.message }
                 ?: "Unknown reason"))
+    }
+
+    @ExceptionHandler(MissingRequiredValueException::class)
+    fun handleMissingRequiredValueException(exception: MissingRequiredValueException): ResponseEntity<CustomErrorResponse> {
+        val statusCode = HttpStatus.BAD_REQUEST
+        return ResponseEntity.status(statusCode)
+            .body(CustomErrorResponse(statusCode.value(), exception.message ?: "unknown missing value"))
     }
 }
