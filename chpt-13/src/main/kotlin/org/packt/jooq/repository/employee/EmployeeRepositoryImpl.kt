@@ -18,7 +18,6 @@ import org.packt.jooq.model.schema.tables.references.CUSTOMER
 import org.packt.jooq.model.schema.tables.references.EMPLOYEE
 import org.packt.jooq.model.schema.tables.references.OFFICE
 import org.packt.jooq.model.schema.tables.references.SALE
-import org.packt.jooq.repository.transaction.TransactionsRepositoryImpl
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
@@ -29,7 +28,6 @@ import java.time.LocalDateTime
 @Repository
 class EmployeeRepositoryImpl(
     private val context: DSLContext,
-    private val transactionsRepositoryImpl: TransactionsRepositoryImpl
 ) :
     DAOImpl<EmployeeRecord, Employee, Long>(EMPLOYEE, Employee::class.java, context.configuration()),
     EmployeeRepository {
@@ -291,6 +289,16 @@ class EmployeeRepositoryImpl(
                 ).from(EMPLOYEE)
                 .fetchGroups(DSL.field("salary_group"))
         }.map { EmployeeGroup(it.key, it.value.into(EmployeeData::class.java)) }
+    }
+
+    override fun aggregateEmployeesFirstNames(): Unit {
+        val employees = context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                DSL.groupConcat(DSL.concat(EMPLOYEE.FIRST_NAME, DSL.inline(" "), EMPLOYEE.LAST_NAME))
+                    .orderBy(EMPLOYEE.FIRST_NAME.desc(), EMPLOYEE.LAST_NAME.desc())
+            ).from(EMPLOYEE).fetch().into(String::class.java)
+        }
+        logger.info("Employees: result: {}", employees)
     }
 
     override fun getId(instance: Employee?): Long? = instance?.employeeNumber

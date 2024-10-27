@@ -105,4 +105,9 @@ class EmployeesController(private val repository: EmployeeRepository) {
     @GetMapping("/bucket/{buckets}")
     fun getBucketedEmployees(@PathVariable buckets: Int): List<EmployeeGroup> =
         repository.employeesBySalaryBuckets(buckets)
+
+    @GetMapping("firstNames")
+    fun getFirstNames(): Unit {
+        repository.aggregateEmployeesFirstNames()
+    }
 }
