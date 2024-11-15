@@ -33,4 +33,7 @@ class DepartmentController(private val repository: DepartmentRepository) {
 
     @GetMapping("/is")
     fun getOfficesWithCustom(): List<Department2> = repository.getCustomDepartment()
+
+    @GetMapping("filter")
+    fun filterIt(): Unit = repository.aggregateDepartments()
 }

@@ -14,4 +14,5 @@ interface DepartmentRepository : DAO<DepartmentRecord, Department, Long> {
     fun useCoalesce(): List<Department1>
     fun departmentsWithFinIndex(): List<DepartmentWithIndex>
     fun getCustomDepartment(): List<Department2>
+    fun aggregateDepartments(): Unit
 }

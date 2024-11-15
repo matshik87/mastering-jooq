@@ -301,5 +301,35 @@ class EmployeeRepositoryImpl(
         logger.info("Employees: result: {}", employees)
     }
 
+    override fun calcEmployees(): Unit {
+        context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                EMPLOYEE.SALARY,
+                DSL.sum(DSL.case_().`when`(EMPLOYEE.JOB_TITLE.eq("Sales Rep"), 1).else_(0)).`as`("SalesRep"),
+                DSL.sum(DSL.case_().`when`(EMPLOYEE.JOB_TITLE.ne("Sales Rep"), 1).else_(0)).`as`("Other")
+            )
+                .from(EMPLOYEE)
+                .groupBy(EMPLOYEE.SALARY).fetch()
+        }.map { v -> v.value1() to v.value2() }
+            .forEach { logger.info("Employees: {} - {}", it.first, it.second) }
+    }
+
+    override fun employeesWithUncomissionedSalaries(): List<UncommissionedSalary> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(
+                    EMPLOYEE.FIRST_NAME,
+                    EMPLOYEE.LAST_NAME, EMPLOYEE.SALARY, OFFICE.OFFICE_CODE, OFFICE.CITY, OFFICE.COUNTRY,
+                    DSL.sum(EMPLOYEE.SALARY).filterWhere(EMPLOYEE.COMMISSION.isNull).over()
+                        .partitionBy(OFFICE.OFFICE_CODE)
+                        .`as`("uncommissioned")
+                )
+                .from(EMPLOYEE)
+                .join(OFFICE)
+                .on(EMPLOYEE.OFFICE_CODE.eq(OFFICE.OFFICE_CODE))
+                .fetch()
+        }.into(UncommissionedSalary::class.java)
+    }
+
     override fun getId(instance: Employee?): Long? = instance?.employeeNumber
 }

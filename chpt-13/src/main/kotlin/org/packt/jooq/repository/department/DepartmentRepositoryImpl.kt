@@ -10,6 +10,8 @@ import org.packt.jooq.model.department.department.SimpleDepartment
 import org.packt.jooq.model.schema.tables.pojos.Department
 import org.packt.jooq.model.schema.tables.records.DepartmentRecord
 import org.packt.jooq.model.schema.tables.references.DEPARTMENT
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import java.math.BigDecimal
 
@@ -17,6 +19,7 @@ import java.math.BigDecimal
 class DepartmentRepositoryImpl(private val context: DSLContext) :
     DAOImpl<DepartmentRecord, Department, Long>(DEPARTMENT, Department::class.java, context.configuration()),
     DepartmentRepository {
+    private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     override fun getDepartmentsMap(): Map<Long?, Department> {
         return context.transactionResult { transactional ->
@@ -108,6 +111,15 @@ class DepartmentRepositoryImpl(private val context: DSLContext) :
             ).from(DEPARTMENT)
                 .fetch()
         }.into(Department2::class.java)
+    }
+
+    //Unsupported by Mysql, but it was worth it
+    override fun aggregateDepartments(): Unit {
+        context.transactionResult { tranactional ->
+            DSL.using(tranactional).select(
+                DSL.arrayAgg(DEPARTMENT.ACCOUNTS_RECEIVABLE).filterWhere(DEPARTMENT.ACCOUNTS_RECEIVABLE.isNotNull)
+            ).from(DEPARTMENT).fetch()
+        }.forEach { logger.info("value: {}", it.value1()) }
     }
 
     override fun getId(instance: Department?): Long? = instance?.departmentId

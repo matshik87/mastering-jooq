@@ -110,4 +110,10 @@ class EmployeesController(private val repository: EmployeeRepository) {
     fun getFirstNames(): Unit {
         repository.aggregateEmployeesFirstNames()
     }
+
+    @GetMapping("l1")
+    fun l1(): Unit = repository.calcEmployees()
+
+    @GetMapping("cumulativeSalary")
+    fun cumulativeSalary(): List<UncommissionedSalary> = repository.employeesWithUncomissionedSalaries()
 }

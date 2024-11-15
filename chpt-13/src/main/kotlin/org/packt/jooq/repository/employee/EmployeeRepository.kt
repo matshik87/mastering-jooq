@@ -30,5 +30,7 @@ interface EmployeeRepository : DAO<EmployeeRecord, Employee, Long> {
     fun cumeDistribution(): List<EmployeeCumeDist>
     fun employeesBySalaryBuckets(buckets: Int): List<EmployeeGroup>
     fun aggregateEmployeesFirstNames(): Unit
+    fun calcEmployees(): Unit
+    fun employeesWithUncomissionedSalaries(): List<UncommissionedSalary>
 
 }
