@@ -306,6 +306,45 @@ class ProductRepositoryImpl(private val context: DSLContext) :
         }
     }
 
+    override fun productsByWindow(): List<WindowedProducts> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                DSL.rowNumber().over().orderBy(PRODUCT.PRODUCT_NAME).`as`("seq_nbr"),
+                PRODUCT.PRODUCT_NAME,
+                PRODUCT.BUY_PRICE
+            ).from(PRODUCT)
+                .fetch()
+        }.into(WindowedProducts::class.java)
+    }
+
+    override fun getProductRank(): List<ProductRanked> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(
+                    DSL.rank().over().orderBy(PRODUCT.PRODUCT_LINE).`as`("rank_nr"),
+                    PRODUCT.PRODUCT_LINE,
+                    PRODUCT.PRODUCT_NAME,
+                    PRODUCT.BUY_PRICE
+                ).from(PRODUCT)
+                .orderBy(PRODUCT.PRODUCT_LINE)
+                .fetch()
+        }.into(ProductRanked::class.java)
+    }
+
+    override fun rankByVendorAndScale(): List<ProductRankedByVendorAndScale> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(
+                    PRODUCT.PRODUCT_NAME,
+                    PRODUCT.PRODUCT_VENDOR,
+                    PRODUCT.PRODUCT_SCALE,
+                    DSL.rank().over().partitionBy(PRODUCT.PRODUCT_VENDOR, PRODUCT.PRODUCT_SCALE).`as`("ranked")
+                )
+                .from(PRODUCT)
+                .fetch()
+        }.into(ProductRankedByVendorAndScale::class.java)
+    }
+
     private fun prepareDeleteConditions(
         product: SimpleProduct,
         query: DeleteQuery<ProductRecord>
@@ -369,6 +408,63 @@ class ProductRepositoryImpl(private val context: DSLContext) :
             )
         }
         return queryCondition
+    }
+
+    override fun productLinesByExtremes(): List<ProductLineOverview> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(
+                    PRODUCT.PRODUCT_LINE, PRODUCT.PRODUCT_NAME, PRODUCT.BUY_PRICE,
+                    DSL.firstValue(PRODUCT.PRODUCT_NAME).over()
+                        .partitionBy(PRODUCT.PRODUCT_LINE)
+                        .orderBy(PRODUCT.BUY_PRICE).`as`("cheapest"),
+                    DSL.lastValue(PRODUCT.PRODUCT_NAME).over()
+                        .partitionBy(PRODUCT.PRODUCT_LINE)
+                        .orderBy(PRODUCT.BUY_PRICE)
+                        .rangeBetweenUnboundedPreceding()
+                        .andUnboundedFollowing()
+                        .`as`("most_expensive")
+                )
+                .from(PRODUCT)
+                .fetch()
+        }.into(ProductLineOverview::class.java)
+    }
+
+    override fun secondMostExpensive(): List<ProductNth> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(
+                    PRODUCT.PRODUCT_LINE, PRODUCT.PRODUCT_NAME, PRODUCT.BUY_PRICE,
+                    DSL.nthValue(PRODUCT.PRODUCT_NAME, 2).over()
+                        .partitionBy(PRODUCT.PRODUCT_LINE)
+                        .orderBy(PRODUCT.BUY_PRICE.desc())
+                        .rangeBetweenUnboundedPreceding()
+                        .andUnboundedFollowing().`as`("second_most_expensive_product"),
+                    DSL.nthValue(PRODUCT.BUY_PRICE, 2).over()
+                        .partitionBy(PRODUCT.PRODUCT_LINE)
+                        .orderBy(PRODUCT.BUY_PRICE.desc())
+                        .rangeBetweenUnboundedPreceding()
+                        .andUnboundedFollowing().`as`("second_most_expensive_unit_price")
+                )
+                .from(PRODUCT)
+                .fetch()
+        }.into(ProductNth::class.java)
+    }
+
+    override fun yetAnotherSecondMostExpensiveProduct(): List<SecondMostExpensive> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(PRODUCT.PRODUCT_LINE,
+                    DSL.nthValue(PRODUCT.PRODUCT_NAME, 2).fromLast()
+                        .over()
+                        .partitionBy(PRODUCT.PRODUCT_LINE)
+                        .orderBy(PRODUCT.BUY_PRICE)
+                        .rangeBetweenUnboundedPreceding()
+                        .andUnboundedFollowing()
+                        .`as`("second_most_expensive")
+                ).from(PRODUCT)
+                .fetch()
+        }.into(SecondMostExpensive::class.java)
     }
 
     override fun getId(instance: Product?): Long? {

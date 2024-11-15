@@ -29,4 +29,10 @@ interface ProductRepository {
     fun findProductByDynamicQuery2(queryProperties: ProductQuery): List<Product>
     fun createNewProduct(product: SimpleProduct): Product
     fun conditionalDelete(product: SimpleProduct): Unit
+    fun productsByWindow(): List<WindowedProducts>
+    fun getProductRank(): List<ProductRanked>
+    fun rankByVendorAndScale(): List<ProductRankedByVendorAndScale>
+    fun productLinesByExtremes(): List<ProductLineOverview>
+    fun secondMostExpensive(): List<ProductNth>
+    fun yetAnotherSecondMostExpensiveProduct(): List<SecondMostExpensive>
 }

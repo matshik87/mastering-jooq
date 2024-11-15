@@ -23,6 +23,10 @@ import org.jooq.impl.DSL
 import org.jooq.impl.Internal
 import org.jooq.impl.SQLDataType
 import org.jooq.impl.TableImpl
+import org.packt.jooq.model.bank.transactions.CardType
+import org.packt.jooq.model.bank.transactions.TransactionStatus
+import org.packt.jooq.model.converters.BankTransactionConverter
+import org.packt.jooq.model.converters.CardTypeConverter
 import org.packt.jooq.model.schema.DefaultSchema
 import org.packt.jooq.model.schema.keys.BANK_TRANSACTION_CUSTOMER_FK
 import org.packt.jooq.model.schema.keys.KEY_BANK_TRANSACTION_PRIMARY
@@ -55,6 +59,8 @@ open class BankTransaction(
          * The reference instance of <code>bank_transaction</code>
          */
         val BANK_TRANSACTION: BankTransaction = BankTransaction()
+        val TRANSACTION_STATUS_CONVERTER: BankTransactionConverter = BankTransactionConverter()
+        val CARD_TYPE_CONVERTER: CardTypeConverter = CardTypeConverter()
     }
 
     /**
@@ -100,12 +106,12 @@ open class BankTransaction(
     /**
      * The column <code>bank_transaction.card_type</code>.
      */
-    val CARD_TYPE: TableField<BankTransactionRecord, String?> = createField(DSL.name("card_type"), SQLDataType.VARCHAR(50).nullable(false), this, "")
+    val CARD_TYPE: TableField<BankTransactionRecord, CardType?> = createField(DSL.name("card_type"), SQLDataType.VARCHAR(50).nullable(false), this, "", CARD_TYPE_CONVERTER)
 
     /**
      * The column <code>bank_transaction.status</code>.
      */
-    val STATUS: TableField<BankTransactionRecord, String?> = createField(DSL.name("status"), SQLDataType.VARCHAR(50).nullable(false).defaultValue(DSL.inline("SUCCESS", SQLDataType.VARCHAR)), this, "")
+    val STATUS: TableField<BankTransactionRecord, TransactionStatus?> = createField(DSL.name("status"), SQLDataType.VARCHAR(50).nullable(false).defaultValue(DSL.inline("SUCCESS", SQLDataType.VARCHAR)), this, "", TRANSACTION_STATUS_CONVERTER)
 
     private constructor(alias: Name, aliased: Table<BankTransactionRecord>?): this(alias, null, null, aliased, null)
     private constructor(alias: Name, aliased: Table<BankTransactionRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, aliased, parameters)

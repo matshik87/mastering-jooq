@@ -121,4 +121,23 @@ class ProductsController(val repository: ProductRepository) {
     fun deleteProduct(@RequestBody properties: SimpleProduct): Unit {
         repository.conditionalDelete(properties)
     }
+
+    @GetMapping("/windowed")
+    fun getWindowedProducts(): List<WindowedProducts> = repository.productsByWindow()
+
+    @GetMapping("/ranked")
+    fun rankedProducts(): List<ProductRanked> = repository.getProductRank()
+
+    @GetMapping("/rankedByVendor")
+    fun rankedProductsbyVendor(): List<ProductRankedByVendorAndScale> = repository.rankByVendorAndScale()
+
+    @GetMapping("/productByType")
+    fun productsByLine(): List<ProductLineOverview> = repository.productLinesByExtremes()
+
+    @GetMapping("/second")
+    fun getSecondProducts(): List<ProductNth> = repository.secondMostExpensive()
+
+    //unsupported my used Mysql version, but nice to have it
+    @GetMapping("/second2")
+    fun getYetAnotherSecondProducts(): List<SecondMostExpensive> = repository.yetAnotherSecondMostExpensiveProduct()
 }

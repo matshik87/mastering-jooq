@@ -1,6 +1,7 @@
 package org.packt.jooq.api
 
 import org.packt.jooq.api.responses.OrderSummary
+import org.packt.jooq.model.orders.DetailedOrderDetailsByOrder
 import org.packt.jooq.model.orders.ext.OrderDetailsInfo
 import org.packt.jooq.model.orders.ext.PageOrder
 import org.packt.jooq.model.schema.tables.pojos.Orderdetail
@@ -43,4 +44,8 @@ class OrderDetailsController(val repository: OrderDetailsRepository) {
     fun pageWithFiltering(@RequestBody orderDetailsInfo: OrderDetailsInfo): List<Orderdetail> {
         return repository.pageResultsByInfo(orderDetailsInfo)
     }
+
+    @GetMapping("order/{orderId}/avg")
+    fun getOrderDetailsWithAverage(@PathVariable orderId: Long): List<DetailedOrderDetailsByOrder> =
+        repository.getOrderDetailsWithAvgForPrevious3Items(orderId)
 }

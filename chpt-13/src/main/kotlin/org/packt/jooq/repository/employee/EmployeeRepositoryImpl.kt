@@ -2,13 +2,13 @@ package org.packt.jooq.repository.employee
 
 import org.jooq.Comparator
 import org.jooq.DSLContext
+import org.jooq.DatePart
 import org.jooq.Functions.nullOnAnyNull
 import org.jooq.Records.mapping
 import org.jooq.impl.DAOImpl
 import org.jooq.impl.DSL
 import org.packt.jooq.api.responses.EmployeeDetailsSalary
-import org.packt.jooq.model.employee.EmployeeToSale
-import org.packt.jooq.model.employee.EmployeeWithSales
+import org.packt.jooq.model.employee.*
 import org.packt.jooq.model.error.ResourceNotFoundException
 import org.packt.jooq.model.office.PersonBaseDetails
 import org.packt.jooq.model.schema.keys.EMPLOYEE_OFFICE_FK
@@ -23,9 +23,12 @@ import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
 import java.math.BigDecimal
+import java.time.LocalDateTime
 
 @Repository
-class EmployeeRepositoryImpl(private val context: DSLContext) :
+class EmployeeRepositoryImpl(
+    private val context: DSLContext,
+) :
     DAOImpl<EmployeeRecord, Employee, Long>(EMPLOYEE, Employee::class.java, context.configuration()),
     EmployeeRepository {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -191,6 +194,141 @@ class EmployeeRepositoryImpl(private val context: DSLContext) :
                 .orderBy(EMPLOYEE.SALARY)
                 .fetch()
         }.into(Employee::class.java)
+    }
+//    concat(upper(e.first_name),' ', substr(e.last_name, 1, 1), '. (', lower(e.job_title), rpad(')', 4, '.'))
+
+    override fun getEmployeeTitles(): List<String> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                DSL.concat(
+                    DSL.upper(EMPLOYEE.FIRST_NAME), DSL.space(1),
+                    DSL.substring(EMPLOYEE.LAST_NAME, 1, 1)
+                        .concat(
+                            DSL.value(". ("),
+                            DSL.lower(EMPLOYEE.JOB_TITLE), DSL.rpad(DSL.`val`(")"), 4, '.')
+                        )
+                ).`as`("employee_title")
+            )
+                .from(EMPLOYEE)
+                .orderBy(EMPLOYEE.EMPLOYEE_NUMBER)
+                .fetch()
+        }.map { it.value1() }
+    }
+
+    override fun getTime(): LocalDateTime {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .fetchValue(DSL.localDateTimeAdd(DSL.currentLocalDateTime(), 5, DatePart.HOUR))
+        }
+    }
+
+    override fun dayOfWeek(): Int {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .fetchValue(DSL.extract(DSL.currentLocalDateTime(), DatePart.DAY_OF_WEEK))
+        }
+    }
+
+    override fun employeesBySalary(): List<EmployeeRankedBySalary> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                EMPLOYEE.FIRST_NAME, EMPLOYEE.LAST_NAME,
+                EMPLOYEE.SALARY, OFFICE.CITY, OFFICE.COUNTRY, OFFICE.OFFICE_CODE,
+                DSL.denseRank().over().partitionBy(OFFICE).orderBy(EMPLOYEE.SALARY.desc()).`as`("salary_rank")
+            ).from(EMPLOYEE)
+                .join(OFFICE)
+                .on(OFFICE.OFFICE_CODE.eq(EMPLOYEE.OFFICE_CODE))
+                .fetch()
+        }.into(EmployeeRankedBySalary::class.java)
+    }
+
+    override fun percentEmployees(): List<EmployeePercentile> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(
+                    EMPLOYEE.FIRST_NAME,
+                    EMPLOYEE.LAST_NAME,
+                    EMPLOYEE.SALARY,
+                    OFFICE.OFFICE_CODE,
+                    OFFICE.CITY,
+                    OFFICE.COUNTRY,
+                    DSL.round(
+                        DSL.percentRank().over().partitionBy(OFFICE.OFFICE_CODE).orderBy(EMPLOYEE.SALARY)
+                            .mul(100), 2
+                    ).concat("%").`as`("percentile_rank"),
+                )
+                .from(EMPLOYEE)
+                .innerJoin(OFFICE)
+                .on(EMPLOYEE.OFFICE_CODE.eq(OFFICE.OFFICE_CODE))
+                .fetch()
+        }.into(EmployeePercentile::class.java)
+    }
+
+    override fun cumeDistribution(): List<EmployeeCumeDist> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(
+                    EMPLOYEE.FIRST_NAME,
+                    EMPLOYEE.LAST_NAME,
+                    EMPLOYEE.SALARY,
+                    DSL.round(DSL.cumeDist().over().orderBy(EMPLOYEE.SALARY), 2).`as`("cume_dist")
+                )
+                .from(EMPLOYEE)
+                .fetch()
+        }.into(EmployeeCumeDist::class.java)
+    }
+
+    override fun employeesBySalaryBuckets(buckets: Int): List<EmployeeGroup> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(
+                    EMPLOYEE.FIRST_NAME,
+                    EMPLOYEE.LAST_NAME,
+                    EMPLOYEE.SALARY,
+                    DSL.ntile(DSL.inline(buckets)).over().orderBy(EMPLOYEE.SALARY.desc()).`as`("salary_group")
+                ).from(EMPLOYEE)
+                .fetchGroups(DSL.field("salary_group"))
+        }.map { EmployeeGroup(it.key, it.value.into(EmployeeData::class.java)) }
+    }
+
+    override fun aggregateEmployeesFirstNames(): Unit {
+        val employees = context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                DSL.groupConcat(DSL.concat(EMPLOYEE.FIRST_NAME, DSL.inline(" "), EMPLOYEE.LAST_NAME))
+                    .orderBy(EMPLOYEE.FIRST_NAME.desc(), EMPLOYEE.LAST_NAME.desc())
+            ).from(EMPLOYEE).fetch().into(String::class.java)
+        }
+        logger.info("Employees: result: {}", employees)
+    }
+
+    override fun calcEmployees(): Unit {
+        context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                EMPLOYEE.SALARY,
+                DSL.sum(DSL.case_().`when`(EMPLOYEE.JOB_TITLE.eq("Sales Rep"), 1).else_(0)).`as`("SalesRep"),
+                DSL.sum(DSL.case_().`when`(EMPLOYEE.JOB_TITLE.ne("Sales Rep"), 1).else_(0)).`as`("Other")
+            )
+                .from(EMPLOYEE)
+                .groupBy(EMPLOYEE.SALARY).fetch()
+        }.map { v -> v.value1() to v.value2() }
+            .forEach { logger.info("Employees: {} - {}", it.first, it.second) }
+    }
+
+    override fun employeesWithUncomissionedSalaries(): List<UncommissionedSalary> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(
+                    EMPLOYEE.FIRST_NAME,
+                    EMPLOYEE.LAST_NAME, EMPLOYEE.SALARY, OFFICE.OFFICE_CODE, OFFICE.CITY, OFFICE.COUNTRY,
+                    DSL.sum(EMPLOYEE.SALARY).filterWhere(EMPLOYEE.COMMISSION.isNull).over()
+                        .partitionBy(OFFICE.OFFICE_CODE)
+                        .`as`("uncommissioned")
+                )
+                .from(EMPLOYEE)
+                .join(OFFICE)
+                .on(EMPLOYEE.OFFICE_CODE.eq(OFFICE.OFFICE_CODE))
+                .fetch()
+        }.into(UncommissionedSalary::class.java)
     }
 
     override fun getId(instance: Employee?): Long? = instance?.employeeNumber

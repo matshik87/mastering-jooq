@@ -3,10 +3,7 @@ package org.packt.jooq.repository.office
 import org.jooq.DSLContext
 import org.jooq.impl.DAOImpl
 import org.jooq.impl.DSL
-import org.packt.jooq.model.office.AddressDetails
-import org.packt.jooq.model.office.OfficeData
-import org.packt.jooq.model.office.OfficeEntity
-import org.packt.jooq.model.office.UpdateOffice
+import org.packt.jooq.model.office.*
 import org.packt.jooq.model.schema.tables.pojos.Employee
 import org.packt.jooq.model.schema.tables.pojos.Office
 import org.packt.jooq.model.schema.tables.records.OfficeRecord
@@ -211,6 +208,30 @@ class OfficeRepositoryImpl(private val context: DSLContext) :
                     DSL.denseRank().over(DSL.orderBy(OFFICE.OFFICE_CODE, OFFICE.CITY))
                         .between(min, max)
                 ).fetchGroups(Office::class.java, Employee::class.java)
+        }
+    }
+
+    override fun funTriesWithOffice(): List<OfficeTmp> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                OFFICE.OFFICE_CODE, DSL.nullif(OFFICE.COUNTRY, "").`as`("country_sth")
+            ).from(OFFICE)
+                .fetch()
+        }.into(OfficeTmp::class.java)
+    }
+
+    override fun getSalariesByOffice(): List<SalaryByOffice> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(
+                    OFFICE.OFFICE_CODE, OFFICE.CITY, OFFICE.COUNTRY, EMPLOYEE.FIRST_NAME, EMPLOYEE.LAST_NAME,
+                    EMPLOYEE.SALARY,
+                    DSL.lead(EMPLOYEE.SALARY, 1, 0).over()
+                        .partitionBy(OFFICE.OFFICE_CODE).orderBy(EMPLOYEE.SALARY).`as`("next_salary")
+                ).from(OFFICE)
+                .innerJoin(EMPLOYEE)
+                .on(OFFICE.OFFICE_CODE.eq(EMPLOYEE.OFFICE_CODE))
+                .fetch { it.into(SalaryByOffice::class.java) }
         }
     }
 

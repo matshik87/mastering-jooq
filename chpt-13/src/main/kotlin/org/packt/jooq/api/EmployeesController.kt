@@ -1,14 +1,14 @@
 package org.packt.jooq.api
 
 import org.packt.jooq.api.responses.EmployeeDetailsSalary
-import org.packt.jooq.model.employee.EmployeeToSale
-import org.packt.jooq.model.employee.EmployeeWithSales
+import org.packt.jooq.model.employee.*
 import org.packt.jooq.model.office.Employee
 import org.packt.jooq.model.office.PersonBaseDetails
 import org.packt.jooq.repository.employee.EmployeeRepository
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
+import java.time.LocalDateTime
 
 @RestController
 @RequestMapping("/employees")
@@ -83,4 +83,37 @@ class EmployeesController(private val repository: EmployeeRepository) {
     fun getEmployeesByCondition(@PathVariable isSalesRepresentative: Boolean): List<org.packt.jooq.model.schema.tables.pojos.Employee> {
         return repository.findSalesResp(isSalesRepresentative)
     }
+
+    @GetMapping("/titles")
+    fun getEmployeeTitles(): List<String> = repository.getEmployeeTitles()
+
+    @GetMapping("/time")
+    fun getTimeIn5Hour(): LocalDateTime = repository.getTime()
+
+    @GetMapping("/day")
+    fun getDayOfWeek(): Int = repository.dayOfWeek()
+
+    @GetMapping("/rankedBySalary")
+    fun rankBySalary(): List<EmployeeRankedBySalary> = repository.employeesBySalary()
+
+    @GetMapping("/percent")
+    fun percent(): List<EmployeePercentile> = repository.percentEmployees()
+
+    @GetMapping("/cume")
+    fun cume(): List<EmployeeCumeDist> = repository.cumeDistribution()
+
+    @GetMapping("/bucket/{buckets}")
+    fun getBucketedEmployees(@PathVariable buckets: Int): List<EmployeeGroup> =
+        repository.employeesBySalaryBuckets(buckets)
+
+    @GetMapping("firstNames")
+    fun getFirstNames(): Unit {
+        repository.aggregateEmployeesFirstNames()
+    }
+
+    @GetMapping("l1")
+    fun l1(): Unit = repository.calcEmployees()
+
+    @GetMapping("cumulativeSalary")
+    fun cumulativeSalary(): List<UncommissionedSalary> = repository.employeesWithUncomissionedSalaries()
 }

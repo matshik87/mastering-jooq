@@ -1,9 +1,7 @@
 package org.packt.jooq.api
 
 import org.packt.jooq.api.responses.NewSale
-import org.packt.jooq.model.sale.RateTypes
-import org.packt.jooq.model.sale.SaleConditions
-import org.packt.jooq.model.sale.Trends
+import org.packt.jooq.model.sale.*
 import org.packt.jooq.model.schema.tables.pojos.Sale
 import org.packt.jooq.repository.sales.SalesRepository
 import org.springframework.http.HttpStatus
@@ -79,4 +77,26 @@ class SalesController(val repository: SalesRepository) {
     fun filterByMultipleConditions(@RequestBody saleConditions: SaleConditions): List<Sale> {
         return repository.filterByMultipleConditions(saleConditions)
     }
+
+    @GetMapping("/means")
+    fun naughtyMeans(): List<NaughtyAnnualSales> = repository.meanSales()
+
+    @GetMapping("/rankedSales")
+    fun getRankedSales(): List<RankedSalesByYear> = repository.salesRankedByFiscalYear()
+
+    @GetMapping("/denseRank")
+    fun getDensedRanking(): List<DenseAnnualSales> = repository.denseRankBySales()
+
+    @Deprecated("shit is a commercial feature")
+    @GetMapping("/top25")
+    fun getTopSales(): List<QualifiedSales> = repository.topSales()
+
+    @GetMapping("/mom/{fiscalYear}")
+    fun getMomByYear(@PathVariable fiscalYear: Int): List<MomSaleResult> = repository.getGrowth(fiscalYear)
+
+    @GetMapping("/ratio")
+    fun getSaleRatio() = repository.ratioReport()
+
+    @GetMapping("/salaryByOffice")
+    fun getSalaryByOffice(): List<OfficeRatio> = repository.salaryRatioByOffices()
 }

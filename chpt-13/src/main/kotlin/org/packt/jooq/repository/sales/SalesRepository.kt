@@ -1,9 +1,7 @@
 package org.packt.jooq.repository.sales
 
 import org.packt.jooq.api.responses.NewSale
-import org.packt.jooq.model.sale.RateTypes
-import org.packt.jooq.model.sale.SaleConditions
-import org.packt.jooq.model.sale.Trends
+import org.packt.jooq.model.sale.*
 import org.packt.jooq.model.schema.tables.pojos.Sale
 
 interface SalesRepository {
@@ -19,4 +17,11 @@ interface SalesRepository {
     fun filterByFiscalYear(fiscalYear: Int): List<Sale>
     fun filterByTrend(trend: Trends): List<Sale>
     fun filterByMultipleConditions(saleConditions: SaleConditions): List<Sale>
+    fun meanSales(): List<NaughtyAnnualSales>
+    fun salesRankedByFiscalYear(): List<RankedSalesByYear>
+    fun denseRankBySales(): List<DenseAnnualSales>
+    fun topSales(): List<QualifiedSales>
+    fun getGrowth(fiscalYear: Int): List<MomSaleResult>
+    fun ratioReport(): List<SaleAnnualRatio>
+    fun salaryRatioByOffices(): List<OfficeRatio>
 }

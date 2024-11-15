@@ -5,16 +5,17 @@ import org.jooq.impl.DAOImpl
 import org.jooq.impl.DSL
 import org.packt.jooq.api.responses.NewSale
 import org.packt.jooq.model.error.ResourceNotFoundException
-import org.packt.jooq.model.sale.RateTypes
-import org.packt.jooq.model.sale.SaleConditions
-import org.packt.jooq.model.sale.Trends
+import org.packt.jooq.model.sale.*
 import org.packt.jooq.model.schema.tables.pojos.Sale
 import org.packt.jooq.model.schema.tables.records.SaleRecord
+import org.packt.jooq.model.schema.tables.references.EMPLOYEE
+import org.packt.jooq.model.schema.tables.references.OFFICE
 import org.packt.jooq.model.schema.tables.references.SALE
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
+import java.math.BigDecimal
 
 @Repository
 class SalesRepositoryImpl(private val context: DSLContext) :
@@ -176,6 +177,116 @@ class SalesRepositoryImpl(private val context: DSLContext) :
             .selectQuery(SALE)
         selectQuery.addConditions(conditions)
         return selectQuery
+    }
+
+    override fun meanSales(): List<NaughtyAnnualSales> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                SALE.FISCAL_YEAR,
+                DSL.count().div(DSL.sum(DSL.inline(1).divide(SALE.SALE_))).`as`("harmonic_mean"),
+                DSL.exp(DSL.avg(DSL.ln(SALE.SALE_))).`as`("geometric_mean")
+            ).from(SALE)
+                .groupBy(SALE.FISCAL_YEAR)
+                .orderBy(SALE.FISCAL_YEAR)
+                .fetch()
+        }.into(NaughtyAnnualSales::class.java)
+    }
+
+    override fun salesRankedByFiscalYear(): List<RankedSalesByYear> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(
+                    SALE.EMPLOYEE_NUMBER,
+                    SALE.FISCAL_YEAR,
+                    DSL.sum(SALE.SALE_).`as`("total_sale"),
+                    DSL.rank().over().partitionBy(SALE.FISCAL_YEAR).orderBy(DSL.sum(SALE.SALE_))
+                        .`as`("sale_rank")
+                )
+                .from(SALE)
+                .groupBy(SALE.EMPLOYEE_NUMBER, SALE.FISCAL_YEAR)
+                .fetch()
+        }.into(RankedSalesByYear::class.java)
+    }
+
+    override fun denseRankBySales(): List<DenseAnnualSales> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                SALE.EMPLOYEE_NUMBER,
+                SALE.FISCAL_YEAR,
+                SALE.SALE_,
+                DSL.denseRank().over().partitionBy(SALE.FISCAL_YEAR).orderBy(SALE.SALE_).`as`("sales_rank")
+            ).from(SALE)
+                .fetch()
+        }.into(DenseAnnualSales::class.java)
+    }
+
+    override fun topSales(): List<QualifiedSales> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(
+                    DSL.concat(EMPLOYEE.FIRST_NAME, DSL.inline(" "), EMPLOYEE.LAST_NAME).`as`("name"),
+                    SALE.SALE_, SALE.FISCAL_YEAR
+                ).from(EMPLOYEE)
+                .join(SALE)
+                .on(EMPLOYEE.EMPLOYEE_NUMBER.eq(SALE.EMPLOYEE_NUMBER).and(SALE.FISCAL_YEAR.`in`(2003, 2004)))
+                .qualify(
+                    DSL.cumeDist().over().partitionBy(SALE.FISCAL_YEAR).orderBy(SALE.SALE_.desc())
+                        .lt(BigDecimal.valueOf(0.25))
+                )
+                .fetch()
+        }.into(QualifiedSales::class.java)
+    }
+
+    override fun getGrowth(fiscalYear: Int): List<MomSaleResult> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(
+                    SALE.FISCAL_MONTH,
+                    SALE.FISCAL_YEAR,
+                    SALE.SALE_.`as`("current_sale"),
+                    DSL.inline(100).mul(
+                        (SALE.SALE_.minus(
+                            DSL.lag(SALE.SALE_, 1).over().orderBy(SALE.FISCAL_MONTH)
+                        )).divide(
+                            DSL.lag(SALE.SALE_, 1).over().orderBy(SALE.FISCAL_MONTH)
+                        )
+                    ).concat("%").`as`("mom")
+                ).from(SALE)
+                .where(SALE.FISCAL_YEAR.eq(fiscalYear))
+                .orderBy(SALE.FISCAL_MONTH)
+                .fetch()
+        }.into(MomSaleResult::class.java)
+    }
+
+    override fun ratioReport(): List<SaleAnnualRatio> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(
+                    SALE.EMPLOYEE_NUMBER, SALE.FISCAL_YEAR, SALE.SALE_,
+                    DSL.round(
+                        DSL.ratioToReport(SALE.SALE_).over().partitionBy(SALE.FISCAL_YEAR), 2
+                    ).`as`("ratio_to_report")
+                ).from(SALE)
+                .fetch()
+        }.into(SaleAnnualRatio::class.java)
+    }
+
+    override fun salaryRatioByOffices(): List<OfficeRatio> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional)
+                .select(
+                    OFFICE.OFFICE_CODE,
+                    DSL.sum(EMPLOYEE.SALARY).`as`("salaries"),
+                    DSL.ratioToReport(DSL.sum(EMPLOYEE.SALARY)).over().mul(100).concat("%")
+                        .`as`("ratio_to_report")
+                )
+                .from(EMPLOYEE)
+                .join(OFFICE)
+                .on(EMPLOYEE.OFFICE_CODE.eq(OFFICE.OFFICE_CODE))
+                .groupBy(OFFICE.OFFICE_CODE)
+                .orderBy(OFFICE.OFFICE_CODE)
+                .fetch()
+        }.into(OfficeRatio::class.java)
     }
 
     override fun getId(instance: Sale): Long? = instance.saleId
