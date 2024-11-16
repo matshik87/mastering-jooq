@@ -289,5 +289,20 @@ class SalesRepositoryImpl(private val context: DSLContext) :
         }.into(OfficeRatio::class.java)
     }
 
+    override fun cet1(): Unit {
+        context.transaction { transactional ->
+            val cet = DSL.name("cte_sales").fields("employee_nr", "sales")
+                .`as`(DSL.select(SALE.EMPLOYEE_NUMBER, DSL.sum(SALE.SALE_)).from(SALE).groupBy(SALE.EMPLOYEE_NUMBER))
+            DSL.using(transactional).with(cet).select()
+                .from(cet)
+                .where(
+                    cet.field("sales", Double::class.java)?.eq(
+                        DSL.select(DSL.max(cet.field("sales", Double::class.java))).from(cet)
+                    )
+                ).fetch()
+                .forEach { logger.info("Result: {}", it) }
+        }
+    }
+
     override fun getId(instance: Sale): Long? = instance.saleId
 }

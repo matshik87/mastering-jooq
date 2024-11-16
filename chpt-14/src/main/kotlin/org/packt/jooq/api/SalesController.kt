@@ -99,4 +99,7 @@ class SalesController(val repository: SalesRepository) {
 
     @GetMapping("/salaryByOffice")
     fun getSalaryByOffice(): List<OfficeRatio> = repository.salaryRatioByOffices()
+
+    @GetMapping("cet")
+    fun cet1(): Unit = repository.cet1()
 }

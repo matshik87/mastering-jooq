@@ -24,4 +24,5 @@ interface SalesRepository {
     fun getGrowth(fiscalYear: Int): List<MomSaleResult>
     fun ratioReport(): List<SaleAnnualRatio>
     fun salaryRatioByOffices(): List<OfficeRatio>
+    fun cet1(): Unit
 }
