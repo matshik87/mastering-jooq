@@ -145,7 +145,7 @@ class OrderDetailsRepositoryImpl(private val context: DSLContext) :
             DSL.using(transactional).select()
                 .from(derivedTable)
                 .innerJoin(PRODUCT)
-                .on(derivedTable.field("price_each", BigDecimal::class.java)?.eq(PRODUCT.BUY_PRICE))
+                .on(derivedTable.field(ORDERDETAIL.PRICE_EACH)?.eq(PRODUCT.BUY_PRICE))
                 .fetch()
                 .forEach { logger.info("Result: {}", it) }
         }
