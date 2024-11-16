@@ -15,4 +15,5 @@ interface OrderDetailsRepository {
     fun pageResultsByInfo(orderDetailsInfo: OrderDetailsInfo): List<Orderdetail>
     fun getOrderDetailsWithAvgForPrevious3Items(orderId: Long): List<DetailedOrderDetailsByOrder>
     fun derivedTable(): Unit
+    fun derivedTable2()
 }

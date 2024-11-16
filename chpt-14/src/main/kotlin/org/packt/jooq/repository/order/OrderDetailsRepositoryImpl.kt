@@ -151,5 +151,26 @@ class OrderDetailsRepositoryImpl(private val context: DSLContext) :
         }
     }
 
+    override fun derivedTable2(): Unit {
+        context.transaction { transactional ->
+            val avgPrice = DSL.avg(ORDERDETAIL.PRICE_EACH).`as`("avg")
+            val ord = ORDERDETAIL.ORDER_ID.`as`("ord")
+            val derivedTable = DSL.select(avgPrice, ord).from(ORDERDETAIL)
+                .groupBy(ORDERDETAIL.ORDER_ID).asTable("t")
+            DSL.using(transactional)
+                .select(
+                    ORDERDETAIL.ORDER_ID,
+                    ORDERDETAIL.ORDERDETAIL_ID,
+                    ORDERDETAIL.PRODUCT_ID,
+                    ORDERDETAIL.PRICE_EACH
+                )
+                .from(ORDERDETAIL, derivedTable)
+                .where(ORDERDETAIL.ORDER_ID.eq(ord).and(ORDERDETAIL.PRICE_EACH.lt(avgPrice)))
+                .orderBy(ORDERDETAIL.ORDER_ID)
+                .fetch()
+                .forEach { logger.info("Result: {}", it) }
+        }
+    }
+
     override fun getId(instance: Orderdetail?): Long? = instance?.orderdetailId
 }

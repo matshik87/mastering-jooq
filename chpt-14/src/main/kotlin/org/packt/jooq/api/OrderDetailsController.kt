@@ -51,4 +51,7 @@ class OrderDetailsController(val repository: OrderDetailsRepository) {
 
     @GetMapping("deriv1")
     fun derivedTable(): Unit = repository.derivedTable()
+
+    @GetMapping("derived2")
+    fun derivedTable2(): Unit = repository.derivedTable2()
 }
