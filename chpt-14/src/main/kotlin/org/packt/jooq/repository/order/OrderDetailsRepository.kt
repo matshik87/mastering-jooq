@@ -14,4 +14,5 @@ interface OrderDetailsRepository {
     fun infiniteScrollOver(orderDetailId: Long, size: Int): List<Orderdetail>
     fun pageResultsByInfo(orderDetailsInfo: OrderDetailsInfo): List<Orderdetail>
     fun getOrderDetailsWithAvgForPrevious3Items(orderId: Long): List<DetailedOrderDetailsByOrder>
+    fun derivedTable(): Unit
 }

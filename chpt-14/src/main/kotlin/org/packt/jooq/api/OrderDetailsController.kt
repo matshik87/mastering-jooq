@@ -48,4 +48,7 @@ class OrderDetailsController(val repository: OrderDetailsRepository) {
     @GetMapping("order/{orderId}/avg")
     fun getOrderDetailsWithAverage(@PathVariable orderId: Long): List<DetailedOrderDetailsByOrder> =
         repository.getOrderDetailsWithAvgForPrevious3Items(orderId)
+
+    @GetMapping("deriv1")
+    fun derivedTable(): Unit = repository.derivedTable()
 }

@@ -13,6 +13,9 @@ import org.packt.jooq.model.orders.ext.PageOrder
 import org.packt.jooq.model.schema.tables.pojos.Orderdetail
 import org.packt.jooq.model.schema.tables.records.OrderdetailRecord
 import org.packt.jooq.model.schema.tables.references.ORDERDETAIL
+import org.packt.jooq.model.schema.tables.references.PRODUCT
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
 import java.math.BigDecimal
@@ -25,6 +28,8 @@ class OrderDetailsRepositoryImpl(private val context: DSLContext) :
         val PriceRange = BigDecimal.valueOf(50)
         const val QuantityRange = 25
     }
+
+    private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     @Transactional(readOnly = true)
     override fun getAllOrderLinesSummary(): List<OrderSummary> {
@@ -130,6 +135,20 @@ class OrderDetailsRepositoryImpl(private val context: DSLContext) :
                 .where(ORDERDETAIL.ORDER_ID.eq(orderId))
                 .fetch()
         }.into(DetailedOrderDetailsByOrder::class.java)
+    }
+
+    override fun derivedTable(): Unit {
+        context.transaction { transactional ->
+            val derivedTable = DSL.select(ORDERDETAIL.PRODUCT_ID, ORDERDETAIL.PRICE_EACH)
+                .from(ORDERDETAIL)
+                .where(ORDERDETAIL.QUANTITY_ORDERED.eq(50)).asTable("sth")
+            DSL.using(transactional).select()
+                .from(derivedTable)
+                .innerJoin(PRODUCT)
+                .on(derivedTable.field("price_each", BigDecimal::class.java)?.eq(PRODUCT.BUY_PRICE))
+                .fetch()
+                .forEach { logger.info("Result: {}", it) }
+        }
     }
 
     override fun getId(instance: Orderdetail?): Long? = instance?.orderdetailId
