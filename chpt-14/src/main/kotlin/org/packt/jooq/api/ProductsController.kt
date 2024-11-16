@@ -140,4 +140,10 @@ class ProductsController(val repository: ProductRepository) {
     //unsupported my used Mysql version, but nice to have it
     @GetMapping("/second2")
     fun getYetAnotherSecondProducts(): List<SecondMostExpensive> = repository.yetAnotherSecondMostExpensiveProduct()
+
+    @GetMapping("derived1")
+    fun derivedTable(): Unit = repository.derivedTable1()
+
+    @GetMapping("derived2")
+    fun derivedTable2(): Unit = repository.derivedTable2()
 }

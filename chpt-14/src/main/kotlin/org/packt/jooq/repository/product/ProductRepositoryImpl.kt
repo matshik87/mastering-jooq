@@ -454,7 +454,8 @@ class ProductRepositoryImpl(private val context: DSLContext) :
     override fun yetAnotherSecondMostExpensiveProduct(): List<SecondMostExpensive> {
         return context.transactionResult { transactional ->
             DSL.using(transactional)
-                .select(PRODUCT.PRODUCT_LINE,
+                .select(
+                    PRODUCT.PRODUCT_LINE,
                     DSL.nthValue(PRODUCT.PRODUCT_NAME, 2).fromLast()
                         .over()
                         .partitionBy(PRODUCT.PRODUCT_LINE)
@@ -465,6 +466,34 @@ class ProductRepositoryImpl(private val context: DSLContext) :
                 ).from(PRODUCT)
                 .fetch()
         }.into(SecondMostExpensive::class.java)
+    }
+
+    override fun derivedTable1(): Unit {
+        context.transaction { transactional ->
+            DSL.using(transactional).selectFrom(PRODUCT)
+                .where(
+                    DSL.row(PRODUCT.PRODUCT_ID, PRODUCT.BUY_PRICE).`in`(
+                        DSL.select(ORDERDETAIL.PRODUCT_ID, ORDERDETAIL.PRICE_EACH).from(ORDERDETAIL)
+                            .where(ORDERDETAIL.QUANTITY_ORDERED.gt(50))
+                    )
+                ).fetch()
+                .forEach { logger.info("Result: {}", it) }
+        }
+    }
+
+    override fun derivedTable2(): Unit {
+        context.transaction { transactional ->
+            val ordered = DSL.select(ORDERDETAIL.PRODUCT_ID, ORDERDETAIL.PRICE_EACH)
+                .from(ORDERDETAIL)
+                .where(ORDERDETAIL.QUANTITY_ORDERED.gt(20))
+            DSL.using(transactional)
+                .select(PRODUCT.PRODUCT_LINE, PRODUCT.PRODUCT_NAME, ordered.field(ORDERDETAIL.PRICE_EACH))
+                .from(ordered)
+                .join(PRODUCT)
+                .on(PRODUCT.PRODUCT_ID.eq(ordered.field(ORDERDETAIL.PRODUCT_ID)))
+                .fetch()
+                .forEach { logger.info("Result: {}", it) }
+        }
     }
 
     override fun getId(instance: Product?): Long? {

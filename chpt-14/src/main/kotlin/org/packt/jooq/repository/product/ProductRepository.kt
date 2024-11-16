@@ -35,4 +35,6 @@ interface ProductRepository {
     fun productLinesByExtremes(): List<ProductLineOverview>
     fun secondMostExpensive(): List<ProductNth>
     fun yetAnotherSecondMostExpensiveProduct(): List<SecondMostExpensive>
+    fun derivedTable1(): Unit
+    fun derivedTable2(): Unit
 }
