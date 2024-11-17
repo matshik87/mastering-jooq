@@ -25,4 +25,5 @@ interface SalesRepository {
     fun ratioReport(): List<SaleAnnualRatio>
     fun salaryRatioByOffices(): List<OfficeRatio>
     fun cet1(): Unit
+    fun cetWithTable(): Unit
 }

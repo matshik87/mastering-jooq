@@ -304,5 +304,31 @@ class SalesRepositoryImpl(private val context: DSLContext) :
         }
     }
 
+    override fun cetWithTable(): Unit {
+        val tmpTableName = "sales_training"
+        val trainingSalesDBTableName = "sales_training_ids"
+        val salesIds = "sale_id_tmp"
+        context.transaction { transactional ->
+            DSL.using(transactional).createTableIfNotExists(tmpTableName).`as`(DSL.selectFrom(SALE)).withNoData()
+                .execute()
+
+            DSL.using(transactional).with(trainingSalesDBTableName, salesIds).`as`(
+                DSL.select(SALE.SALE_ID)
+                    .from(SALE).orderBy(DSL.rand())
+                    .limit(10)
+            )
+            .insertInto(DSL.table(DSL.name(tmpTableName)))
+            .select(DSL.select().from(SALE).where(
+                    SALE.SALE_ID.notIn(
+                        DSL.select(DSL.field(DSL.name(salesIds), Long::class.java))
+                            .from(DSL.name(trainingSalesDBTableName))
+                    )
+                )
+            ).execute()
+
+            DSL.using(transactional).dropTableIfExists(tmpTableName).execute()
+        }
+    }
+
     override fun getId(instance: Sale): Long? = instance.saleId
 }
