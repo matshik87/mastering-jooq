@@ -172,5 +172,54 @@ class OrderDetailsRepositoryImpl(private val context: DSLContext) :
         }
     }
 
+    //i dont know why, but i give up
+    override fun updateFictionalOrderPrices(): Unit {
+        context.transaction { transactional ->
+            val tmpTable = "tmp_product"
+            val tmpTableTable = DSL.table(DSL.name(tmpTable))
+            val using = DSL.using(transactional)
+            using.createTableIfNotExists(tmpTable).`as`(DSL.select().from(PRODUCT)).withData()
+                .execute()
+
+            val supportiveTable = "product_cte"
+            val cteProductId = "product_di"
+            val maxPrice = "max_buy_price"
+            val tmpSupportiveTable = DSL.table(DSL.name(supportiveTable))
+//            DSL.using(transactional)
+//                .with(supportiveTable, cteProductId, maxPrice)
+//                .`as`(
+//                    DSL.select(ORDERDETAIL.PRODUCT_ID, DSL.max(ORDERDETAIL.PRICE_EACH))
+//                        .from(ORDERDETAIL)
+//                        .groupBy(ORDERDETAIL.PRODUCT_ID)
+//                ).update(tmpTableTable)
+//                .set(
+//                    tmpTableTable.field("buy_price", BigDecimal::class.java),
+//                    DSL.select(tmpSupportiveTable.field(maxPrice, BigDecimal::class.java))
+//                        .from(tmpSupportiveTable)
+//                        .where(
+//                            tmpSupportiveTable.field(cteProductId, Long::class.java)
+//                                ?.eq(DSL.field("product_id", Long::class.java))
+//                        )
+//                ).execute()
+            using
+                .with(tmpSupportiveTable.name, cteProductId, maxPrice)
+                .`as`(
+                    DSL.select(ORDERDETAIL.PRODUCT_ID, DSL.max(ORDERDETAIL.PRICE_EACH))
+                        .from(ORDERDETAIL)
+                        .groupBy(ORDERDETAIL.PRODUCT_ID)
+                ).update(tmpTableTable)
+                .set(
+                    DSL.field("buy_price", BigDecimal::class.java),
+                    tmpSupportiveTable.field(maxPrice, BigDecimal::class.java)
+                ).where(
+                    tmpSupportiveTable.field(cteProductId, Long::class.java)
+                        ?.eq(DSL.field("product_id", Long::class.java))
+                ).execute()
+
+            using.selectFrom(tmpTableTable).fetch()
+            using.dropTableIfExists(tmpTableTable).execute()
+        }
+    }
+
     override fun getId(instance: Orderdetail?): Long? = instance?.orderdetailId
 }

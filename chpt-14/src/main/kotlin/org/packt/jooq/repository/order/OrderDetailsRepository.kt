@@ -16,4 +16,5 @@ interface OrderDetailsRepository {
     fun getOrderDetailsWithAvgForPrevious3Items(orderId: Long): List<DetailedOrderDetailsByOrder>
     fun derivedTable(): Unit
     fun derivedTable2()
+    fun updateFictionalOrderPrices(): Unit
 }
