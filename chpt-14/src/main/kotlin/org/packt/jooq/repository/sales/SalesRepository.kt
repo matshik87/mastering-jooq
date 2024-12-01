@@ -26,4 +26,5 @@ interface SalesRepository {
     fun salaryRatioByOffices(): List<OfficeRatio>
     fun cet1(): Unit
     fun cetWithTable(): Unit
+    fun cteAsInsert(): Unit
 }

@@ -317,16 +317,50 @@ class SalesRepositoryImpl(private val context: DSLContext) :
                     .from(SALE).orderBy(DSL.rand())
                     .limit(10)
             )
-            .insertInto(DSL.table(DSL.name(tmpTableName)))
-            .select(DSL.select().from(SALE).where(
-                    SALE.SALE_ID.notIn(
-                        DSL.select(DSL.field(DSL.name(salesIds), Long::class.java))
-                            .from(DSL.name(trainingSalesDBTableName))
+                .insertInto(DSL.table(DSL.name(tmpTableName)))
+                .select(
+                    DSL.select().from(SALE).where(
+                        SALE.SALE_ID.notIn(
+                            DSL.select(DSL.field(DSL.name(salesIds), Long::class.java))
+                                .from(DSL.name(trainingSalesDBTableName))
+                        )
                     )
-                )
-            ).execute()
+                ).execute()
 
             DSL.using(transactional).dropTableIfExists(tmpTableName).execute()
+        }
+    }
+
+    override fun cteAsInsert(): Unit {
+        val schema = "office"
+        val tmpSale = "tmp_sale"
+        context.transaction { transactional ->
+            DSL.using(transactional).createTableIfNotExists(DSL.name(schema, tmpSale))
+                .`as`(DSL.selectFrom(SALE)).withData().execute()
+        }
+
+        val tmpCte = "cte"
+        val saleId = "sale_id"
+        context.transaction { transactional ->
+            DSL.using(transactional).with(tmpCte, saleId)
+                .`as`(
+                    DSL.insertInto(
+                        DSL.table(DSL.name(schema, tmpSale)),
+                        DSL.field(DSL.name(schema, tmpSale, "fiscal_year"), Int::class.java),
+                        DSL.field(DSL.name(schema, tmpSale, "sale"), Double::class.java),
+                        DSL.field(DSL.name(schema, tmpSale, "employee_number"), Long::class.java),
+                        DSL.field(DSL.name(schema, tmpSale, "fiscal_month"), Int::class.java),
+                        DSL.field(DSL.name(schema, tmpSale, "revenue_growth"), Double::class.java)
+                    )
+                        .values(2005, 1250.55, 1504L, 1, 0.0)
+                        //mysql does not support returning on insert
+                        .returningResult(DSL.field(DSL.name(tmpSale, saleId), Long::class.java))
+                ).selectFrom(DSL.name(schema, tmpCte)).fetch()
+                .forEach { logger.info("Result {}", it) }
+        }
+
+        context.transaction { transactional ->
+            DSL.using(transactional).dropTableIfExists(DSL.name(schema, tmpSale))
         }
     }
 
