@@ -1,22 +1,24 @@
 -- liquibase formatted sql
+-- changeset maciej.parandyk:create-bank-transaction-sequence
+create sequence if not exists bank_transaction_seq start with 23 increment by 1 cycle;
 -- changeset maciej.parandyk:create-bank-transaction-01
-CREATE TABLE `bank_transaction` (
-  `transaction_id`  BIGINT        NOT NULL AUTO_INCREMENT,
-  `bank_name`       VARCHAR(50)   NOT NULL,
-  `bank_iban`       VARCHAR(50)   NOT NULL,
-  `transfer_amount` DECIMAL(10,2) NOT NULL,
-  `caching_date`    TIMESTAMP     NOT NULL DEFAULT NOW(),
-  `customer_number` BIGINT        NOT NULL,
-  `check_number`    VARCHAR(50)   NOT NULL,
-  `card_type`       VARCHAR(50)   NOT NULL,
-  `status`          VARCHAR(50)   NOT NULL DEFAULT 'SUCCESS',
-  CONSTRAINT `bank_transaction_pk` PRIMARY KEY (`transaction_id`),
-  CONSTRAINT `bank_transaction_customer_fk` FOREIGN KEY (`customer_number`,`check_number`) REFERENCES `payment` (`customer_number`,`check_number`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+CREATE TABLE "bank_transaction" (
+  "transaction_id"  BIGINT        NOT NULL DEFAULT nextval('bank_transaction_seq'),
+  "bank_name"       VARCHAR(50)   NOT NULL,
+  "bank_iban"       VARCHAR(50)   NOT NULL,
+  "transfer_amount" DECIMAL(10,2) NOT NULL,
+  "caching_date"    TIMESTAMP     NOT NULL DEFAULT NOW(),
+  "customer_number" BIGINT        NOT NULL,
+  "check_number"    VARCHAR(50)   NOT NULL,
+  "card_type"       VARCHAR(50)   NOT NULL,
+  "status"          VARCHAR(50)   NOT NULL DEFAULT 'SUCCESS',
+  CONSTRAINT "bank_transaction_pk" PRIMARY KEY ("transaction_id"),
+  CONSTRAINT "bank_transaction_customer_fk" FOREIGN KEY ("customer_number","check_number") REFERENCES "payment" ("customer_number","check_number")
+);
 
 
 -- changeset maciej.parandyk:populate-bank-transaction-02
-insert into `bank_transaction`(`transaction_id`, `bank_name`, `bank_iban`, `transfer_amount`, `customer_number`, `check_number`, `caching_date`, `card_type`, `status`) values
+insert into "bank_transaction"("transaction_id", "bank_name", "bank_iban", "transfer_amount", "customer_number", "check_number", "caching_date", "card_type", "status") values
 
 (1, 'Bank Ltd. US', 'DN44398834N34', '6631.36', 447, 'AO757239', '2003-09-15 18:22:54', 'VisaElectron', 'SUCCESS'),
 
@@ -60,4 +62,4 @@ insert into `bank_transaction`(`transaction_id`, `bank_name`, `bank_iban`, `tran
 
 (21, '5 Stars Bank', 'QQQ333330944', '9883.22', 141, 'IN446258', '2005-03-25 15:25:05', 'VisaElectron', 'SUCCESS'),
 
-(22, '5 Stars Bank', 'QQQ333330944', '8843.26', 141, 'IN446258', '2005-03-25 16:00:05', 'VisaElectron', 'SUCCESS') ON DUPLICATE KEY UPDATE `transaction_id`=`transaction_id`;
+(22, '5 Stars Bank', 'QQQ333330944', '8843.26', 141, 'IN446258', '2005-03-25 16:00:05', 'VisaElectron', 'SUCCESS') ON CONFLICT("transaction_id") DO NOTHING;

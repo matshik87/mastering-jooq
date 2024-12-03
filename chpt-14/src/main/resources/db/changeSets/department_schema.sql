@@ -1,30 +1,33 @@
 -- liquibase formatted sql
+-- changeset maciej.parandyk:create-department-sequence
+create sequence if not exists department_seq increment by 1 cycle;
+
 -- changeset maciej.parandyk:create-department-01
-CREATE TABLE `department` (
-  `department_id`       BIGINT       NOT NULL AUTO_INCREMENT,
-  `name`                VARCHAR(50)  NOT NULL,
-  `phone`               VARCHAR(50)  NOT NULL,
-  `code`                INT          DEFAULT 1,
-  `office_code`         VARCHAR(10)  NOT NULL,
-  `topic`               VARCHAR(500) DEFAULT NULL,
-  `dep_net_ipv4`        INT UNSIGNED DEFAULT NULL,
-  `local_budget`        FLOAT        DEFAULT NULL,
-  `profit`              FLOAT        DEFAULT NULL,
-  `forecast_profit`     FLOAT        DEFAULT NULL,
-  `cash`                FLOAT        DEFAULT NULL,
-  `accounts_receivable` FLOAT        DEFAULT NULL,
-  `inventories`         FLOAT        DEFAULT NULL,
-  `accounts_payable`    FLOAT        DEFAULT NULL,
-  `st_borrowing`        FLOAT        DEFAULT NULL,
-  `accrued_liabilities` FLOAT        DEFAULT NULL,
-  CONSTRAINT `department_pk` PRIMARY KEY (`department_id`),
-  CONSTRAINT `department_code_uk` UNIQUE (`code`),
-  CONSTRAINT `department_office_fk` FOREIGN KEY (`office_code`) REFERENCES `office` (`office_code`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+CREATE TABLE "department" (
+  "department_id"       BIGINT       NOT NULL default nextval('department_seq'),
+  "name"                VARCHAR(50)  NOT NULL,
+  "phone"               VARCHAR(50)  NOT NULL,
+  "code"                INT          DEFAULT 1,
+  "office_code"         VARCHAR(10)  NOT NULL,
+  "topic"               VARCHAR(500) DEFAULT NULL,
+  "dep_net_ipv4"        INET         DEFAULT NULL,
+  "local_budget"        FLOAT        DEFAULT NULL,
+  "profit"              FLOAT        DEFAULT NULL,
+  "forecast_profit"     FLOAT        DEFAULT NULL,
+  "cash"                FLOAT        DEFAULT NULL,
+  "accounts_receivable" FLOAT        DEFAULT NULL,
+  "inventories"         FLOAT        DEFAULT NULL,
+  "accounts_payable"    FLOAT        DEFAULT NULL,
+  "st_borrowing"        FLOAT        DEFAULT NULL,
+  "accrued_liabilities" FLOAT        DEFAULT NULL,
+  CONSTRAINT "department_pk" PRIMARY KEY ("department_id"),
+  CONSTRAINT "department_code_uk" UNIQUE ("code"),
+  CONSTRAINT "department_office_fk" FOREIGN KEY ("office_code") REFERENCES "office" ("office_code")
+);
 
 
 -- changeset maciej.parandyk:populate-department-02
-insert into `department`(`department_id`, `name`, `phone`, `code`, `office_code`, `topic`, `local_budget`, `profit`, `forecast_profit`, `cash`, `accounts_receivable`, `inventories`, `accounts_payable`, `st_borrowing`, `accrued_liabilities`) values
+insert into "department"("department_id", "name", "phone", "code", "office_code", "topic", "local_budget", "profit", "forecast_profit", "cash", "accounts_receivable", "inventories", "accounts_payable", "st_borrowing", "accrued_liabilities") values
 
 ('1', 'Advertising', '-int 4782', '1333', '1', 'publicity, promotion', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
 
@@ -54,4 +57,4 @@ insert into `department`(`department_id`, `name`, `phone`, `code`, `office_code`
 
 ('14', 'Logistics', '-int 3433', '6777', '12', 'facilities, supplies', 235000, 233000, NULL, NULL, NULL, 1000, NULL, NULL, 9000),
 
-('15', 'HR', '-int 2323', '7888', '12', 'people, interview, hiring', NULL, 120000, 120000, NULL, 544, NULL, NULL, 2300, NULL) ON DUPLICATE KEY UPDATE `department_id`=`department_id`;
+('15', 'HR', '-int 2323', '7888', '12', 'people, interview, hiring', NULL, 120000, 120000, NULL, 544, NULL, NULL, 2300, NULL) ON CONFLICT("department_id") DO NOTHING;

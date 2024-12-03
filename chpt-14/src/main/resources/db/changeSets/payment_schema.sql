@@ -1,21 +1,24 @@
 -- liquibase formatted sql
+-- changeset maciej.parandyk:create-payment-sequence
+create sequence if not exists payment_seq start with 495 increment by 1 cycle;
+
 -- changeset maciej.parandyk:create-payment-01
-CREATE TABLE `payment` (
-  `customer_number` BIGINT        NOT NULL,
-  `check_number`    VARCHAR(50)   NOT NULL,
-  `payment_date`    TIMESTAMP     NOT NULL DEFAULT NOW(),
-  `invoice_amount`  DECIMAL(10,2) NOT NULL,
-  `caching_date`    TIMESTAMP     DEFAULT NULL,
-  `version`         INT           NOT NULL DEFAULT 0,
-  `modified`        TIMESTAMP     NOT NULL DEFAULT NOW(),
-  CONSTRAINT `payment_pk` PRIMARY KEY (`customer_number`,`check_number`),
-  CONSTRAINT `check_number_uk` UNIQUE (`check_number`),
-  CONSTRAINT `payment_customer_fk` FOREIGN KEY (`customer_number`) REFERENCES `customer` (`customer_number`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+CREATE TABLE "payment" (
+  "customer_number" BIGINT        NOT NULL default nextval('payment_seq'),
+  "check_number"    VARCHAR(50)   NOT NULL,
+  "payment_date"    TIMESTAMP     NOT NULL DEFAULT NOW(),
+  "invoice_amount"  DECIMAL(10,2) NOT NULL,
+  "caching_date"    TIMESTAMP     DEFAULT NULL,
+  "version"         INT           NOT NULL DEFAULT 0,
+  "modified"        TIMESTAMP     NOT NULL DEFAULT NOW(),
+  CONSTRAINT "payment_pk" PRIMARY KEY ("customer_number","check_number"),
+  CONSTRAINT "check_number_uk" UNIQUE ("check_number"),
+  CONSTRAINT "payment_customer_fk" FOREIGN KEY ("customer_number") REFERENCES "customer"("customer_number")
+);
 
 -- changeset maciej.parandyk:populate-payment-02
 
-insert into `payment`(`customer_number`, `check_number`, `payment_date`, `invoice_amount`, `caching_date`) values
+insert into "payment"("customer_number", "check_number", "payment_date", "invoice_amount", "caching_date") values
 
 (103, 'HQ336336', '2004-10-19 12:00:01', '6066.78', '2004-10-19 12:30:15'),
 
@@ -561,4 +564,4 @@ insert into `payment`(`customer_number`, `check_number`, `payment_date`, `invoic
 
 (496, 'MB342426', '2003-07-16 21:10:15', '32077.44', '2003-07-16 23:04:15'),
 
-(496, 'MN89921', '2004-12-31 09:02:11', '52166.00', '2004-12-31 09:02:11') ON DUPLICATE KEY UPDATE `customer_number`=`customer_number`;
+(496, 'MN89921', '2004-12-31 09:02:11', '52166.00', '2004-12-31 09:02:11');

@@ -21,7 +21,7 @@ import org.jooq.impl.Internal
 import org.jooq.impl.SQLDataType
 import org.jooq.impl.TableImpl
 import org.packt.jooq.model.schema.DefaultSchema
-import org.packt.jooq.model.schema.keys.KEY_BATCH_WARS_PRIMARY
+import org.packt.jooq.model.schema.keys.BATCH_WARS_PK
 import org.packt.jooq.model.schema.tables.records.BatchWarsRecord
 
 
@@ -61,7 +61,7 @@ open class BatchWars(
     /**
      * The column <code>batch_wars.batch_id</code>.
      */
-    val BATCH_ID: TableField<BatchWarsRecord, Long?> = createField(DSL.name("batch_id"), SQLDataType.BIGINT.nullable(false).identity(true), this, "")
+    val BATCH_ID: TableField<BatchWarsRecord, Int?> = createField(DSL.name("batch_id"), SQLDataType.INTEGER.nullable(false).identity(true), this, "")
 
     /**
      * The column <code>batch_wars.key</code>.
@@ -81,12 +81,12 @@ open class BatchWars(
     /**
      * The column <code>batch_wars.creationDate</code>.
      */
-    val CREATIONDATE: TableField<BatchWarsRecord, LocalDateTime?> = createField(DSL.name("creationDate"), SQLDataType.LOCALDATETIME(0).nullable(false).defaultValue(DSL.field(DSL.raw("CURRENT_TIMESTAMP"), SQLDataType.LOCALDATETIME)), this, "")
+    val CREATIONDATE: TableField<BatchWarsRecord, LocalDateTime?> = createField(DSL.name("creationDate"), SQLDataType.LOCALDATETIME(6).nullable(false).defaultValue(DSL.field(DSL.raw("now()"), SQLDataType.LOCALDATETIME)), this, "")
 
     /**
      * The column <code>batch_wars.updateDate</code>.
      */
-    val UPDATEDATE: TableField<BatchWarsRecord, LocalDateTime?> = createField(DSL.name("updateDate"), SQLDataType.LOCALDATETIME(0), this, "")
+    val UPDATEDATE: TableField<BatchWarsRecord, LocalDateTime?> = createField(DSL.name("updateDate"), SQLDataType.LOCALDATETIME(6), this, "")
 
     private constructor(alias: Name, aliased: Table<BatchWarsRecord>?): this(alias, null, null, aliased, null)
     private constructor(alias: Name, aliased: Table<BatchWarsRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, aliased, parameters)
@@ -108,8 +108,8 @@ open class BatchWars(
 
     constructor(child: Table<out Record>, key: ForeignKey<out Record, BatchWarsRecord>): this(Internal.createPathAlias(child, key), child, key, BATCH_WARS, null)
     override fun getSchema(): Schema? = if (aliased()) null else DefaultSchema.DEFAULT_SCHEMA
-    override fun getIdentity(): Identity<BatchWarsRecord, Long?> = super.getIdentity() as Identity<BatchWarsRecord, Long?>
-    override fun getPrimaryKey(): UniqueKey<BatchWarsRecord> = KEY_BATCH_WARS_PRIMARY
+    override fun getIdentity(): Identity<BatchWarsRecord, Int?> = super.getIdentity() as Identity<BatchWarsRecord, Int?>
+    override fun getPrimaryKey(): UniqueKey<BatchWarsRecord> = BATCH_WARS_PK
     override fun `as`(alias: String): BatchWars = BatchWars(DSL.name(alias), this)
     override fun `as`(alias: Name): BatchWars = BatchWars(alias, this)
     override fun `as`(alias: Table<*>): BatchWars = BatchWars(alias.getQualifiedName(), this)

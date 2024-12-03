@@ -11,6 +11,7 @@ import kotlin.collections.List
 
 import org.jooq.Field
 import org.jooq.ForeignKey
+import org.jooq.Identity
 import org.jooq.Name
 import org.jooq.Record
 import org.jooq.Schema
@@ -23,9 +24,9 @@ import org.jooq.impl.Internal
 import org.jooq.impl.SQLDataType
 import org.jooq.impl.TableImpl
 import org.packt.jooq.model.schema.DefaultSchema
-import org.packt.jooq.model.schema.keys.KEY_PAYMENT_CHECK_NUMBER_UK
-import org.packt.jooq.model.schema.keys.KEY_PAYMENT_PRIMARY
-import org.packt.jooq.model.schema.keys.PAYMENT_CUSTOMER_FK
+import org.packt.jooq.model.schema.keys.CHECK_NUMBER_UK
+import org.packt.jooq.model.schema.keys.PAYMENT_PK
+import org.packt.jooq.model.schema.keys.PAYMENT__PAYMENT_CUSTOMER_FK
 import org.packt.jooq.model.schema.tables.records.PaymentRecord
 
 
@@ -65,7 +66,7 @@ open class Payment(
     /**
      * The column <code>payment.customer_number</code>.
      */
-    val CUSTOMER_NUMBER: TableField<PaymentRecord, Long?> = createField(DSL.name("customer_number"), SQLDataType.BIGINT.nullable(false), this, "")
+    val CUSTOMER_NUMBER: TableField<PaymentRecord, Long?> = createField(DSL.name("customer_number"), SQLDataType.BIGINT.nullable(false).identity(true), this, "")
 
     /**
      * The column <code>payment.check_number</code>.
@@ -75,27 +76,27 @@ open class Payment(
     /**
      * The column <code>payment.payment_date</code>.
      */
-    val PAYMENT_DATE: TableField<PaymentRecord, LocalDateTime?> = createField(DSL.name("payment_date"), SQLDataType.LOCALDATETIME(0).nullable(false).defaultValue(DSL.field(DSL.raw("CURRENT_TIMESTAMP"), SQLDataType.LOCALDATETIME)), this, "")
+    val PAYMENT_DATE: TableField<PaymentRecord, LocalDateTime?> = createField(DSL.name("payment_date"), SQLDataType.LOCALDATETIME(6).nullable(false).defaultValue(DSL.field(DSL.raw("now()"), SQLDataType.LOCALDATETIME)), this, "")
 
     /**
      * The column <code>payment.invoice_amount</code>.
      */
-    val INVOICE_AMOUNT: TableField<PaymentRecord, BigDecimal?> = createField(DSL.name("invoice_amount"), SQLDataType.DECIMAL(10, 2).nullable(false), this, "")
+    val INVOICE_AMOUNT: TableField<PaymentRecord, BigDecimal?> = createField(DSL.name("invoice_amount"), SQLDataType.NUMERIC(10, 2).nullable(false), this, "")
 
     /**
      * The column <code>payment.caching_date</code>.
      */
-    val CACHING_DATE: TableField<PaymentRecord, LocalDateTime?> = createField(DSL.name("caching_date"), SQLDataType.LOCALDATETIME(0), this, "")
+    val CACHING_DATE: TableField<PaymentRecord, LocalDateTime?> = createField(DSL.name("caching_date"), SQLDataType.LOCALDATETIME(6), this, "")
 
     /**
      * The column <code>payment.version</code>.
      */
-    val VERSION: TableField<PaymentRecord, Int?> = createField(DSL.name("version"), SQLDataType.INTEGER.nullable(false).defaultValue(DSL.inline("0", SQLDataType.INTEGER)), this, "")
+    val VERSION: TableField<PaymentRecord, Int?> = createField(DSL.name("version"), SQLDataType.INTEGER.nullable(false).defaultValue(DSL.field(DSL.raw("0"), SQLDataType.INTEGER)), this, "")
 
     /**
      * The column <code>payment.modified</code>.
      */
-    val MODIFIED: TableField<PaymentRecord, LocalDateTime?> = createField(DSL.name("modified"), SQLDataType.LOCALDATETIME(0).nullable(false).defaultValue(DSL.field(DSL.raw("CURRENT_TIMESTAMP"), SQLDataType.LOCALDATETIME)), this, "")
+    val MODIFIED: TableField<PaymentRecord, LocalDateTime?> = createField(DSL.name("modified"), SQLDataType.LOCALDATETIME(6).nullable(false).defaultValue(DSL.field(DSL.raw("now()"), SQLDataType.LOCALDATETIME)), this, "")
 
     private constructor(alias: Name, aliased: Table<PaymentRecord>?): this(alias, null, null, aliased, null)
     private constructor(alias: Name, aliased: Table<PaymentRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, aliased, parameters)
@@ -117,9 +118,10 @@ open class Payment(
 
     constructor(child: Table<out Record>, key: ForeignKey<out Record, PaymentRecord>): this(Internal.createPathAlias(child, key), child, key, PAYMENT, null)
     override fun getSchema(): Schema? = if (aliased()) null else DefaultSchema.DEFAULT_SCHEMA
-    override fun getPrimaryKey(): UniqueKey<PaymentRecord> = KEY_PAYMENT_PRIMARY
-    override fun getUniqueKeys(): List<UniqueKey<PaymentRecord>> = listOf(KEY_PAYMENT_CHECK_NUMBER_UK)
-    override fun getReferences(): List<ForeignKey<PaymentRecord, *>> = listOf(PAYMENT_CUSTOMER_FK)
+    override fun getIdentity(): Identity<PaymentRecord, Long?> = super.getIdentity() as Identity<PaymentRecord, Long?>
+    override fun getPrimaryKey(): UniqueKey<PaymentRecord> = PAYMENT_PK
+    override fun getUniqueKeys(): List<UniqueKey<PaymentRecord>> = listOf(CHECK_NUMBER_UK)
+    override fun getReferences(): List<ForeignKey<PaymentRecord, *>> = listOf(PAYMENT__PAYMENT_CUSTOMER_FK)
 
     private lateinit var _customer: Customer
 
@@ -128,7 +130,7 @@ open class Payment(
      */
     fun customer(): Customer {
         if (!this::_customer.isInitialized)
-            _customer = Customer(this, PAYMENT_CUSTOMER_FK)
+            _customer = Customer(this, PAYMENT__PAYMENT_CUSTOMER_FK)
 
         return _customer;
     }

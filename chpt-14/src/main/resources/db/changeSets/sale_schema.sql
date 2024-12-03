@@ -1,24 +1,26 @@
 -- liquibase formatted sql
+-- changeset maciej.parandyk:create-sale-sequence
+create sequence if not exists sale_seq start with 26 increment by 1 cycle;
 -- changeset maciej.parandyk:create-sale-01
-CREATE TABLE `sale` (
-  `sale_id`         BIGINT                              NOT NULL AUTO_INCREMENT, -- in PostgreSQL/Oracle this PK is a sequence
-  `fiscal_year`     INT                                 NOT NULL,
-  `sale`            FLOAT                               NOT NULL,
-  `employee_number` BIGINT                              DEFAULT NULL,
-  `hot`             BOOLEAN                             DEFAULT FALSE,
-  `rate`            ENUM ('SILVER', 'GOLD', 'PLATINUM') DEFAULT NULL,
-  `vat`             ENUM ('NONE', 'MIN', 'MAX')         DEFAULT NULL,
-  `fiscal_month`    INT                                 NOT NULL,
-  `revenue_growth`  FLOAT                               NOT NULL,
-  `trend`           VARCHAR(10)                         DEFAULT NULL,
-  CONSTRAINT `sale_pk` PRIMARY KEY (`sale_id`),
-  CONSTRAINT `sale_employee_fk` FOREIGN KEY (`employee_number`) REFERENCES `employee` (`employee_number`) ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+CREATE TABLE "sale" (
+  "sale_id"         BIGINT                              NOT NULL default nextval('sale_seq'), -- in PostgreSQL/Oracle this PK is a sequence
+  "fiscal_year"     INT                                 NOT NULL,
+  "sale"            FLOAT                               NOT NULL,
+  "employee_number" BIGINT                              DEFAULT NULL,
+  "hot"             BOOLEAN                             DEFAULT FALSE,
+  "rate"            VARCHAR(10)                         DEFAULT NULL,
+  "vat"             VARCHAR(10)                         DEFAULT NULL,
+  "fiscal_month"    INT                                 NOT NULL,
+  "revenue_growth"  FLOAT                               NOT NULL,
+  "trend"           VARCHAR(10)                         DEFAULT NULL,
+  CONSTRAINT "sale_pk" PRIMARY KEY ("sale_id"),
+  CONSTRAINT "sale_employee_fk" FOREIGN KEY ("employee_number") REFERENCES "employee" ("employee_number") ON UPDATE CASCADE
+);
 
 
 -- changeset maciej.parandyk:populate-sale-02
 
-insert into `sale`(`sale_id`, `fiscal_year`, `sale`, `employee_number`, `fiscal_month`, `revenue_growth`, `trend`) values
+insert into "sale"("sale_id", "fiscal_year", "sale", "employee_number", "fiscal_month", "revenue_growth", "trend") values
 
 (1, 2003, 5282.64, 1370, 1, 0, 'CONSTANT'),
 
@@ -70,4 +72,4 @@ insert into `sale`(`sale_id`, `fiscal_year`, `sale`, `employee_number`, `fiscal_
 
 (25, 2005, 52343.12, 1102, 5, 947.57, 'UP')
 
-ON DUPLICATE KEY UPDATE `sale_id`=`sale_id`;
+ON CONFLICT("sale_id") DO NOTHING;

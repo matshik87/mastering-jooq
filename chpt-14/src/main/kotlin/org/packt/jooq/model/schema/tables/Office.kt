@@ -20,8 +20,8 @@ import org.jooq.impl.Internal
 import org.jooq.impl.SQLDataType
 import org.jooq.impl.TableImpl
 import org.packt.jooq.model.schema.DefaultSchema
-import org.packt.jooq.model.schema.keys.KEY_OFFICE_OFFICE_POSTAL_CODE_UK
-import org.packt.jooq.model.schema.keys.KEY_OFFICE_PRIMARY
+import org.packt.jooq.model.schema.keys.OFFICE_PK
+import org.packt.jooq.model.schema.keys.OFFICE_POSTAL_CODE_UK
 import org.packt.jooq.model.schema.tables.records.OfficeRecord
 
 
@@ -66,7 +66,7 @@ open class Office(
     /**
      * The column <code>office.city</code>.
      */
-    val CITY: TableField<OfficeRecord, String?> = createField(DSL.name("city"), SQLDataType.VARCHAR(50), this, "")
+    val CITY: TableField<OfficeRecord, String?> = createField(DSL.name("city"), SQLDataType.VARCHAR(50).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "")
 
     /**
      * The column <code>office.phone</code>.
@@ -81,17 +81,17 @@ open class Office(
     /**
      * The column <code>office.address_line_second</code>.
      */
-    val ADDRESS_LINE_SECOND: TableField<OfficeRecord, String?> = createField(DSL.name("address_line_second"), SQLDataType.VARCHAR(50), this, "")
+    val ADDRESS_LINE_SECOND: TableField<OfficeRecord, String?> = createField(DSL.name("address_line_second"), SQLDataType.VARCHAR(50).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "")
 
     /**
      * The column <code>office.state</code>.
      */
-    val STATE: TableField<OfficeRecord, String?> = createField(DSL.name("state"), SQLDataType.VARCHAR(50), this, "")
+    val STATE: TableField<OfficeRecord, String?> = createField(DSL.name("state"), SQLDataType.VARCHAR(50).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "")
 
     /**
      * The column <code>office.country</code>.
      */
-    val COUNTRY: TableField<OfficeRecord, String?> = createField(DSL.name("country"), SQLDataType.VARCHAR(50), this, "")
+    val COUNTRY: TableField<OfficeRecord, String?> = createField(DSL.name("country"), SQLDataType.VARCHAR(50).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "")
 
     /**
      * The column <code>office.postal_code</code>.
@@ -103,7 +103,7 @@ open class Office(
      */
     val TERRITORY: TableField<OfficeRecord, String?> = createField(DSL.name("territory"), SQLDataType.VARCHAR(10).nullable(false), this, "")
     @Deprecated(message = "Unknown data type. If this is a qualified, user-defined type, it may have been excluded from code generation. If this is a built-in type, you can define an explicit org.jooq.Binding to specify how this type should be handled. Deprecation can be turned off using <deprecationOnUnknownTypes/> in your code generator configuration.")
-    val LOCATION: TableField<OfficeRecord, Any?> = createField(DSL.name("location"), org.jooq.impl.DefaultDataType.getDefaultDataType("\"office\".\"office_location\""), this, "")
+    val LOCATION: TableField<OfficeRecord, Any?> = createField(DSL.name("location"), org.jooq.impl.DefaultDataType.getDefaultDataType("\"pg_catalog\".\"point\""), this, "")
 
     /**
      * The column <code>office.internal_budget</code>.
@@ -130,8 +130,8 @@ open class Office(
 
     constructor(child: Table<out Record>, key: ForeignKey<out Record, OfficeRecord>): this(Internal.createPathAlias(child, key), child, key, OFFICE, null)
     override fun getSchema(): Schema? = if (aliased()) null else DefaultSchema.DEFAULT_SCHEMA
-    override fun getPrimaryKey(): UniqueKey<OfficeRecord> = KEY_OFFICE_PRIMARY
-    override fun getUniqueKeys(): List<UniqueKey<OfficeRecord>> = listOf(KEY_OFFICE_OFFICE_POSTAL_CODE_UK)
+    override fun getPrimaryKey(): UniqueKey<OfficeRecord> = OFFICE_PK
+    override fun getUniqueKeys(): List<UniqueKey<OfficeRecord>> = listOf(OFFICE_POSTAL_CODE_UK)
     override fun `as`(alias: String): Office = Office(DSL.name(alias), this)
     override fun `as`(alias: Name): Office = Office(alias, this)
     override fun `as`(alias: Table<*>): Office = Office(alias.getQualifiedName(), this)

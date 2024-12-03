@@ -1,19 +1,19 @@
 -- liquibase formatted sql
 -- changeset maciej.parandyk:create-product-line-01
-CREATE TABLE `productline` (
-  `product_line`     VARCHAR(50) NOT NULL,
-  `code`             BIGINT      NOT NULL,
-  `text_description` TEXT        DEFAULT NULL,
-  `html_description` MEDIUMTEXT  DEFAULT NULL,
-  `image`            MEDIUMBLOB  DEFAULT NULL,
-  `created_on`       DATE        DEFAULT (CURRENT_DATE),
-  CONSTRAINT `productline_pk` PRIMARY KEY (`product_line`,`code`),
-  CONSTRAINT `productline_uk` UNIQUE(`product_line`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+CREATE TABLE "productline" (
+  "product_line"     VARCHAR(50) NOT NULL,
+  "code"             BIGINT      NOT NULL,
+  "text_description" TEXT        DEFAULT NULL,
+  "html_description" XML  DEFAULT NULL,
+  "image"            BYTEA  DEFAULT NULL,
+  "created_on"       DATE        DEFAULT NOW(),
+  CONSTRAINT "productline_pk" PRIMARY KEY ("product_line","code"),
+  CONSTRAINT "productline_uk" UNIQUE("product_line")
+);
 
 -- changeset maciej.parandyk:populate-product-line-02
 
-insert into `productline`(`product_line`, `code`, `text_description`, `html_description`, `image`) values
+insert into "productline"("product_line", "code", "text_description", "html_description", "image") values
 
 ('Classic Cars', 599302, 'Attention car enthusiasts: Make your wildest car ownership dreams come true. Whether you are looking for classic muscle cars, dream sports cars or movie-inspired miniatures, you will find great choices in this category. These replicas feature superb attention to detail and craftsmanship and offer features such as working steering system, opening forward compartment, opening rear trunk with removable spare wheel, 4-wheel independent spring suspension, and so on. The models range in size from 1:10 to 1:24 scale and include numerous limited edition and several out-of-production vehicles. All models include a certificate of authenticity from their manufacturers and come fully assembled and ready for display in the home or office.', NULL, NULL),
 
@@ -27,28 +27,31 @@ insert into `productline`(`product_line`, `code`, `text_description`, `html_desc
 
 ('Trucks and Buses', 569331, 'The Truck and Bus models are realistic replicas of buses and specialized trucks produced from the early 1920s to present. The models range in size from 1:12 to 1:50 scale and include numerous limited edition and several out-of-production vehicles. Materials used include tin, diecast and plastic. All models include a certificate of authenticity from their manufacturers and are a perfect ornament for the home and office.', NULL, NULL),
 
-('Vintage Cars', 223113, 'Our Vintage Car models realistically portray automobiles produced from the early 1900s through the 1940s. Materials used include Bakelite, diecast, plastic and wood. Most of the replicas are in the 1:18 and 1:24 scale sizes, which provide the optimum in detail and accuracy. Prices range from $30.00 up to $180.00 for some special limited edition replicas. All models include a certificate of authenticity from their manufacturers and come fully assembled and ready for display in the home or office.', NULL, NULL) ON DUPLICATE KEY UPDATE `product_line`=`product_line`;
+('Vintage Cars', 223113, 'Our Vintage Car models realistically portray automobiles produced from the early 1900s through the 1940s. Materials used include Bakelite, diecast, plastic and wood. Most of the replicas are in the 1:18 and 1:24 scale sizes, which provide the optimum in detail and accuracy. Prices range from $30.00 up to $180.00 for some special limited edition replicas. All models include a certificate of authenticity from their manufacturers and come fully assembled and ready for display in the home or office.', NULL, NULL) ON CONFLICT("product_line") DO NOTHING;
+
+-- changeset maciej.parandyk:create-product-sequence
+create sequence if not exists product_seq start with 111 increment by 1 cycle;
 
 -- changeset maciej.parandyk:create-product-01
-CREATE TABLE `product` (
-  `product_id`          BIGINT        NOT NULL AUTO_INCREMENT, -- in PostgreSQL/Oracle this PK is a sequence
-  `product_name`        VARCHAR(70)   DEFAULT NULL,
-  `product_line`        VARCHAR(50)   DEFAULT NULL,
-  `code`                BIGINT        NOT NULL,
-  `product_scale`       VARCHAR(10)   DEFAULT NULL,
-  `product_vendor`      VARCHAR(50)   DEFAULT NULL,
-  `product_description` TEXT          DEFAULT NULL,
-  `quantity_in_stock`   INT           DEFAULT 0,
-  `buy_price`           DECIMAL(10,2) NOT NULL DEFAULT 0.0,
-  `msrp`                DECIMAL(10,2) NOT NULL DEFAULT 0.0,
-  `specs`               MEDIUMTEXT    DEFAULT NULL,
-  `product_uid`         BIGINT        DEFAULT 10,
-  CONSTRAINT `product_pk` PRIMARY KEY (`product_id`),
-  CONSTRAINT `product_productline_fk` FOREIGN KEY (`product_line`,`code`) REFERENCES `productline` (`product_line`,`code`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+CREATE TABLE "product" (
+  "product_id"          BIGINT        NOT NULL default nextval('product_seq'), -- in PostgreSQL/Oracle this PK is a sequence
+  "product_name"        VARCHAR(70)   DEFAULT NULL,
+  "product_line"        VARCHAR(50)   DEFAULT NULL,
+  "code"                BIGINT        NOT NULL,
+  "product_scale"       VARCHAR(10)   DEFAULT NULL,
+  "product_vendor"      VARCHAR(50)   DEFAULT NULL,
+  "product_description" TEXT          DEFAULT NULL,
+  "quantity_in_stock"   INT           DEFAULT 0,
+  "buy_price"           DECIMAL(10,2) NOT NULL DEFAULT 0.0,
+  "msrp"                DECIMAL(10,2) NOT NULL DEFAULT 0.0,
+  "specs"               HSTORE    DEFAULT NULL,
+  "product_uid"         BIGINT        DEFAULT 10,
+  CONSTRAINT "product_pk" PRIMARY KEY ("product_id"),
+  CONSTRAINT "product_productline_fk" FOREIGN KEY ("product_line","code") REFERENCES "productline" ("product_line","code")
+);
 
 -- changeset maciej.parandyk:populate-product-02
-insert into `product`(`product_id`, `product_name`, `product_line`, `code`, `product_scale`, `product_vendor`, `product_description`, `quantity_in_stock`, `buy_price`, `msrp`) values
+insert into "product"("product_id", "product_name", "product_line", "code", "product_scale", "product_vendor", "product_description", "quantity_in_stock", "buy_price", "msrp") values
 
 (1, '1969 Harley Davidson Ultimate Chopper', 'Motorcycles', 599302, '1:10', 'Min Lin Diecast', 'PENDING', 7933, '48.81', '95.70'),
 
@@ -268,4 +271,4 @@ insert into `product`(`product_id`, `product_name`, `product_line`, `code`, `pro
 
 (109, 'Boeing X-32A JSF', 'Planes', 433823, '1:72', 'Motor City Art Classics', '10" Wingspan with retractable landing gears.Comes with pilot', 4857, '32.77', '49.66'),
 
-(110, 'Pont Yacht', 'Ships', 433823, '1:72', 'Unimax Art Galleries', 'Measures 38 inches Long x 33 3/4 inches High. Includes a stand.rnMany extras including rigging, long boats, pilot house, anchors, etc. Comes with 2 masts, all square-rigged', 414, '33.30', '54.60') ON DUPLICATE KEY UPDATE `product_id`=`product_id`;
+(110, 'Pont Yacht', 'Ships', 433823, '1:72', 'Unimax Art Galleries', 'Measures 38 inches Long x 33 3/4 inches High. Includes a stand.rnMany extras including rigging, long boats, pilot house, anchors, etc. Comes with 2 masts, all square-rigged', 414, '33.30', '54.60') ON CONFLICT("product_id") DO NOTHING;

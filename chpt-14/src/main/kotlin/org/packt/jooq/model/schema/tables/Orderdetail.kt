@@ -23,10 +23,10 @@ import org.jooq.impl.Internal
 import org.jooq.impl.SQLDataType
 import org.jooq.impl.TableImpl
 import org.packt.jooq.model.schema.DefaultSchema
-import org.packt.jooq.model.schema.keys.KEY_ORDERDETAIL_ORDERDETAIL_UK
-import org.packt.jooq.model.schema.keys.KEY_ORDERDETAIL_PRIMARY
-import org.packt.jooq.model.schema.keys.ORDERDETAIL_ORDER_FK
-import org.packt.jooq.model.schema.keys.ORDERDETAIL_PRODUCT_FK
+import org.packt.jooq.model.schema.keys.ORDERDETAIL_PK
+import org.packt.jooq.model.schema.keys.ORDERDETAIL_UK
+import org.packt.jooq.model.schema.keys.ORDERDETAIL__ORDERDETAIL_ORDER_FK
+import org.packt.jooq.model.schema.keys.ORDERDETAIL__ORDERDETAIL_PRODUCT_FK
 import org.packt.jooq.model.schema.tables.records.OrderdetailRecord
 
 
@@ -86,7 +86,7 @@ open class Orderdetail(
     /**
      * The column <code>orderdetail.price_each</code>.
      */
-    val PRICE_EACH: TableField<OrderdetailRecord, BigDecimal?> = createField(DSL.name("price_each"), SQLDataType.DECIMAL(10, 2).nullable(false), this, "")
+    val PRICE_EACH: TableField<OrderdetailRecord, BigDecimal?> = createField(DSL.name("price_each"), SQLDataType.NUMERIC(10, 2).nullable(false), this, "")
 
     /**
      * The column <code>orderdetail.order_line_number</code>.
@@ -114,9 +114,9 @@ open class Orderdetail(
     constructor(child: Table<out Record>, key: ForeignKey<out Record, OrderdetailRecord>): this(Internal.createPathAlias(child, key), child, key, ORDERDETAIL, null)
     override fun getSchema(): Schema? = if (aliased()) null else DefaultSchema.DEFAULT_SCHEMA
     override fun getIdentity(): Identity<OrderdetailRecord, Long?> = super.getIdentity() as Identity<OrderdetailRecord, Long?>
-    override fun getPrimaryKey(): UniqueKey<OrderdetailRecord> = KEY_ORDERDETAIL_PRIMARY
-    override fun getUniqueKeys(): List<UniqueKey<OrderdetailRecord>> = listOf(KEY_ORDERDETAIL_ORDERDETAIL_UK)
-    override fun getReferences(): List<ForeignKey<OrderdetailRecord, *>> = listOf(ORDERDETAIL_ORDER_FK, ORDERDETAIL_PRODUCT_FK)
+    override fun getPrimaryKey(): UniqueKey<OrderdetailRecord> = ORDERDETAIL_PK
+    override fun getUniqueKeys(): List<UniqueKey<OrderdetailRecord>> = listOf(ORDERDETAIL_UK)
+    override fun getReferences(): List<ForeignKey<OrderdetailRecord, *>> = listOf(ORDERDETAIL__ORDERDETAIL_ORDER_FK, ORDERDETAIL__ORDERDETAIL_PRODUCT_FK)
 
     private lateinit var _order: Order
     private lateinit var _product: Product
@@ -126,7 +126,7 @@ open class Orderdetail(
      */
     fun order(): Order {
         if (!this::_order.isInitialized)
-            _order = Order(this, ORDERDETAIL_ORDER_FK)
+            _order = Order(this, ORDERDETAIL__ORDERDETAIL_ORDER_FK)
 
         return _order;
     }
@@ -139,7 +139,7 @@ open class Orderdetail(
      */
     fun product(): Product {
         if (!this::_product.isInitialized)
-            _product = Product(this, ORDERDETAIL_PRODUCT_FK)
+            _product = Product(this, ORDERDETAIL__ORDERDETAIL_PRODUCT_FK)
 
         return _product;
     }

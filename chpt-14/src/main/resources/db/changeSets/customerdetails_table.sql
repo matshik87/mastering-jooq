@@ -1,20 +1,22 @@
 -- liquibase formatted sql
+-- changeset maciej.parandyk:create-customerdetails-sequence
+create sequence if not exists customerdetail_seq start with 497 increment by 1 cycle;
 -- changeset maciej.parandyk:create-customer-details-01
-CREATE TABLE `customerdetail` (
-  `customer_number`     BIGINT      NOT NULL,
-  `address_line_first`  VARCHAR(50) NOT NULL,
-  `address_line_second` VARCHAR(50) DEFAULT NULL,
-  `city`                VARCHAR(50) DEFAULT NULL,
-  `state`               VARCHAR(50) DEFAULT NULL,
-  `postal_code`         VARCHAR(15) DEFAULT NULL,
-  `country`             VARCHAR(50) DEFAULT NULL,
-  CONSTRAINT `customerdetail_pk` PRIMARY KEY (`customer_number`),
-  CONSTRAINT `customerdetail_address_line_first_uk` UNIQUE (`address_line_first`),
-  CONSTRAINT `customerdetail_customer_fk` FOREIGN KEY (`customer_number`) REFERENCES `customer` (`customer_number`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+CREATE TABLE "customerdetail" (
+  "customer_number"     BIGINT      NOT NULL default nextval('customerdetail_seq'),
+  "address_line_first"  VARCHAR(50) NOT NULL,
+  "address_line_second" VARCHAR(50) DEFAULT NULL,
+  "city"                VARCHAR(50) DEFAULT NULL,
+  "state"               VARCHAR(50) DEFAULT NULL,
+  "postal_code"         VARCHAR(15) DEFAULT NULL,
+  "country"             VARCHAR(50) DEFAULT NULL,
+  CONSTRAINT "customerdetail_pk" PRIMARY KEY ("customer_number"),
+  CONSTRAINT "customerdetail_address_line_first_uk" UNIQUE ("address_line_first"),
+  CONSTRAINT "customerdetail_customer_fk" FOREIGN KEY ("customer_number") REFERENCES "customer" ("customer_number")
+);
 
 -- changeset maciej.parandyk:populate-customer-details-02
-insert into `customerdetail`(`customer_number`, `address_line_first`, `address_line_second`, `city`, `state`, `postal_code`, `country`) values
+insert into "customerdetail"("customer_number", "address_line_first", "address_line_second", "city", "state", "postal_code", "country") values
 
 (99, '43 Rue 2', NULL, 'Paris' , NULL, '25017', 'France'),
 
@@ -266,4 +268,4 @@ insert into `customerdetail`(`customer_number`, `address_line_first`, `address_l
 
 (495, '6251 Ingle Ln.', NULL, 'Boston', 'MA', 'XX021SS', 'USA'),
 
-(496, 'Arenales 1938 3''A''', NULL, 'Auckland ', NULL, NULL, 'New Zealand') ON DUPLICATE KEY UPDATE `customer_number`=`customer_number`;
+(496, 'Arenales 1938 3''A''', NULL, 'Auckland ', NULL, NULL, 'New Zealand') ON CONFLICT("customer_number") DO NOTHING;

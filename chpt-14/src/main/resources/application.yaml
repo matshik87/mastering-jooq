@@ -2,15 +2,15 @@ server:
   port: 8080
 spring:
   datasource:
-    driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/office?allowMultiQueries=true
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://localhost:5432/office?allowMultiQueries=true
     username: username
     password: password
   jooq:
-    sql-dialect: MYSQL
+    sql-dialect: POSTGRES
   liquibase:
     change-log: classpath:db/changelog/changelog-master.xml
-#    default-schema: classicmodels
+    default-schema: office
 #    driver-class-name: com.mysql.cj.jdbc.Driver
 logging:
   leve:

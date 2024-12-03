@@ -24,8 +24,8 @@ import org.jooq.impl.Internal
 import org.jooq.impl.SQLDataType
 import org.jooq.impl.TableImpl
 import org.packt.jooq.model.schema.DefaultSchema
-import org.packt.jooq.model.schema.keys.KEY_ORDER_PRIMARY
-import org.packt.jooq.model.schema.keys.ORDER_CUSTOMER_FK
+import org.packt.jooq.model.schema.keys.ORDER_PK
+import org.packt.jooq.model.schema.keys.ORDER__ORDER_CUSTOMER_FK
 import org.packt.jooq.model.schema.tables.records.OrderRecord
 
 
@@ -100,7 +100,7 @@ open class Order(
     /**
      * The column <code>order.amount</code>.
      */
-    val AMOUNT: TableField<OrderRecord, BigDecimal?> = createField(DSL.name("amount"), SQLDataType.DECIMAL(10, 2).nullable(false), this, "")
+    val AMOUNT: TableField<OrderRecord, BigDecimal?> = createField(DSL.name("amount"), SQLDataType.NUMERIC(10, 2).nullable(false), this, "")
 
     private constructor(alias: Name, aliased: Table<OrderRecord>?): this(alias, null, null, aliased, null)
     private constructor(alias: Name, aliased: Table<OrderRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, aliased, parameters)
@@ -123,8 +123,8 @@ open class Order(
     constructor(child: Table<out Record>, key: ForeignKey<out Record, OrderRecord>): this(Internal.createPathAlias(child, key), child, key, ORDER, null)
     override fun getSchema(): Schema? = if (aliased()) null else DefaultSchema.DEFAULT_SCHEMA
     override fun getIdentity(): Identity<OrderRecord, Long?> = super.getIdentity() as Identity<OrderRecord, Long?>
-    override fun getPrimaryKey(): UniqueKey<OrderRecord> = KEY_ORDER_PRIMARY
-    override fun getReferences(): List<ForeignKey<OrderRecord, *>> = listOf(ORDER_CUSTOMER_FK)
+    override fun getPrimaryKey(): UniqueKey<OrderRecord> = ORDER_PK
+    override fun getReferences(): List<ForeignKey<OrderRecord, *>> = listOf(ORDER__ORDER_CUSTOMER_FK)
 
     private lateinit var _customer: Customer
 
@@ -133,7 +133,7 @@ open class Order(
      */
     fun customer(): Customer {
         if (!this::_customer.isInitialized)
-            _customer = Customer(this, ORDER_CUSTOMER_FK)
+            _customer = Customer(this, ORDER__ORDER_CUSTOMER_FK)
 
         return _customer;
     }

@@ -23,8 +23,8 @@ import org.jooq.impl.Internal
 import org.jooq.impl.SQLDataType
 import org.jooq.impl.TableImpl
 import org.packt.jooq.model.schema.DefaultSchema
-import org.packt.jooq.model.schema.keys.KEY_TOKEN_PRIMARY
-import org.packt.jooq.model.schema.keys.TOKEN_SALE_FK
+import org.packt.jooq.model.schema.keys.TOKEN_PK
+import org.packt.jooq.model.schema.keys.TOKEN__TOKEN_SALE_FK
 import org.packt.jooq.model.schema.tables.records.TokenRecord
 
 
@@ -74,12 +74,12 @@ open class Token(
     /**
      * The column <code>token.amount</code>.
      */
-    val AMOUNT: TableField<TokenRecord, Double?> = createField(DSL.name("amount"), SQLDataType.FLOAT.nullable(false), this, "")
+    val AMOUNT: TableField<TokenRecord, Double?> = createField(DSL.name("amount"), SQLDataType.DOUBLE.nullable(false), this, "")
 
     /**
      * The column <code>token.updated_on</code>.
      */
-    val UPDATED_ON: TableField<TokenRecord, LocalDateTime?> = createField(DSL.name("updated_on"), SQLDataType.LOCALDATETIME(0).nullable(false).defaultValue(DSL.field(DSL.raw("CURRENT_TIMESTAMP"), SQLDataType.LOCALDATETIME)), this, "")
+    val UPDATED_ON: TableField<TokenRecord, LocalDateTime?> = createField(DSL.name("updated_on"), SQLDataType.LOCALDATETIME(6).nullable(false).defaultValue(DSL.field(DSL.raw("CURRENT_TIMESTAMP"), SQLDataType.LOCALDATETIME)), this, "")
 
     private constructor(alias: Name, aliased: Table<TokenRecord>?): this(alias, null, null, aliased, null)
     private constructor(alias: Name, aliased: Table<TokenRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, aliased, parameters)
@@ -102,8 +102,8 @@ open class Token(
     constructor(child: Table<out Record>, key: ForeignKey<out Record, TokenRecord>): this(Internal.createPathAlias(child, key), child, key, TOKEN, null)
     override fun getSchema(): Schema? = if (aliased()) null else DefaultSchema.DEFAULT_SCHEMA
     override fun getIdentity(): Identity<TokenRecord, Long?> = super.getIdentity() as Identity<TokenRecord, Long?>
-    override fun getPrimaryKey(): UniqueKey<TokenRecord> = KEY_TOKEN_PRIMARY
-    override fun getReferences(): List<ForeignKey<TokenRecord, *>> = listOf(TOKEN_SALE_FK)
+    override fun getPrimaryKey(): UniqueKey<TokenRecord> = TOKEN_PK
+    override fun getReferences(): List<ForeignKey<TokenRecord, *>> = listOf(TOKEN__TOKEN_SALE_FK)
 
     private lateinit var _sale: Sale
 
@@ -112,7 +112,7 @@ open class Token(
      */
     fun sale(): Sale {
         if (!this::_sale.isInitialized)
-            _sale = Sale(this, TOKEN_SALE_FK)
+            _sale = Sale(this, TOKEN__TOKEN_SALE_FK)
 
         return _sale;
     }

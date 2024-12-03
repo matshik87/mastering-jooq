@@ -1,28 +1,31 @@
 -- liquibase formatted sql
+-- changeset maciej.parandyk:create-customer-sequence
+CREATE SEQUENCE "customer_seq" START WITH 497 cycle;
+
 -- changeset maciej.parandyk:create-customer-01
-CREATE TABLE `office`.`customer` (
-  `customer_number`           BIGINT        NOT NULL AUTO_INCREMENT,
-  `customer_name`             VARCHAR(50)   NOT NULL,
-  `contact_last_name`         VARCHAR(50)   NOT NULL,
-  `contact_first_name`        VARCHAR(50)   NOT NULL,
-  `phone`                     VARCHAR(50)   NOT NULL,
-  `sales_rep_employee_number` BIGINT        DEFAULT NULL,
-  `credit_limit`              DECIMAL(10,2) DEFAULT NULL,
-  `first_buy_date`            INT           DEFAULT NULL,
-  CONSTRAINT `customer_pk` PRIMARY KEY (`customer_number`),
-  CONSTRAINT `customer_name_uk` UNIQUE (`customer_name`),
-  CONSTRAINT `customer_employee_fk` FOREIGN KEY (`sales_rep_employee_number`) REFERENCES `employee` (`employee_number`) ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+CREATE TABLE "office"."customer" (
+  "customer_number"           BIGINT        NOT NULL DEFAULT NEXTVAL('customer_seq'),
+  "customer_name"             VARCHAR(50)   NOT NULL,
+  "contact_last_name"         VARCHAR(50)   NOT NULL,
+  "contact_first_name"        VARCHAR(50)   NOT NULL,
+  "phone"                     VARCHAR(50)   NOT NULL,
+  "sales_rep_employee_number" BIGINT        DEFAULT NULL,
+  "credit_limit"              DECIMAL(10,2) DEFAULT NULL,
+  "first_buy_date"            INT           DEFAULT NULL,
+  CONSTRAINT "customer_pk" PRIMARY KEY ("customer_number"),
+  CONSTRAINT "customer_name_uk" UNIQUE ("customer_name"),
+  CONSTRAINT "customer_employee_fk" FOREIGN KEY ("sales_rep_employee_number") REFERENCES "employee" ("employee_number") ON UPDATE CASCADE
+);
 
 -- changeset maciej.parandyk:populate-customer-02
 
-insert into `office`.`customer`(`customer_number`, `customer_name`, `contact_last_name`, `contact_first_name`, `phone`, `sales_rep_employee_number`, `credit_limit`, `first_buy_date`) values
+insert into "office"."customer"("customer_number", "customer_name", "contact_last_name", "contact_first_name", "phone", "sales_rep_employee_number", "credit_limit", "first_buy_date") values
 
 (99, 'Australian Home', 'Paoule', 'Sart ', '40.11.2555', 1370, '21000.00', 20210),
 
 (100, 'Joliyon', 'Schmitt', 'Rue ', '10.22.2535', 1370, '21000.00', 20201),
 
-(101, 'Marquez Xioa', 'Calor', 'Sar ', '`11.12.2525', 1370, '21000.00', 21805),
+(101, 'Marquez Xioa', 'Calor', 'Sar ', '11.12.2525', 1370, '21000.00', 21805),
 
 (102, 'Falafel 3', 'Hor', 'Carine ', '20.12.2525', 1370, '21000.00', 21805),
 
@@ -268,4 +271,4 @@ insert into `office`.`customer`(`customer_number`, `customer_name`, `contact_las
 
 (495, 'Diecast Collectables', 'Franco', 'Valarie', '6175552555', 1188, '85100.00', 20409),
 
-(496, 'Kelly''s Gift Shop', 'Snowden', 'Tony', '+64 9 5555500', 1612, '110000.00', 20142) ON DUPLICATE KEY UPDATE `customer_number`=`customer_number`;
+(496, 'Kelly''s Gift Shop', 'Snowden', 'Tony', '+64 9 5555500', 1612, '110000.00', 20142) ON CONFLICT("customer_number") DO NOTHING;

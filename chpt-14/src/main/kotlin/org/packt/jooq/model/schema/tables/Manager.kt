@@ -20,7 +20,7 @@ import org.jooq.impl.Internal
 import org.jooq.impl.SQLDataType
 import org.jooq.impl.TableImpl
 import org.packt.jooq.model.schema.DefaultSchema
-import org.packt.jooq.model.schema.keys.KEY_MANAGER_PRIMARY
+import org.packt.jooq.model.schema.keys.MANAGER_PK
 import org.packt.jooq.model.schema.tables.records.ManagerRecord
 
 
@@ -65,7 +65,7 @@ open class Manager(
     /**
      * The column <code>manager.manager_name</code>.
      */
-    val MANAGER_NAME: TableField<ManagerRecord, String?> = createField(DSL.name("manager_name"), SQLDataType.VARCHAR(50).nullable(false).defaultValue(DSL.inline("anonymous", SQLDataType.VARCHAR)), this, "")
+    val MANAGER_NAME: TableField<ManagerRecord, String?> = createField(DSL.name("manager_name"), SQLDataType.VARCHAR(50).nullable(false).defaultValue(DSL.field(DSL.raw("'anonymous'::character varying"), SQLDataType.VARCHAR)), this, "")
 
     /**
      * The column <code>manager.manager_detail</code>.
@@ -75,7 +75,7 @@ open class Manager(
     /**
      * The column <code>manager.manager_evaluation</code>.
      */
-    val MANAGER_EVALUATION: TableField<ManagerRecord, String?> = createField(DSL.name("manager_evaluation"), SQLDataType.VARCHAR(500), this, "")
+    val MANAGER_EVALUATION: TableField<ManagerRecord, String?> = createField(DSL.name("manager_evaluation"), SQLDataType.VARCHAR(500).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "")
 
     private constructor(alias: Name, aliased: Table<ManagerRecord>?): this(alias, null, null, aliased, null)
     private constructor(alias: Name, aliased: Table<ManagerRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, aliased, parameters)
@@ -98,7 +98,7 @@ open class Manager(
     constructor(child: Table<out Record>, key: ForeignKey<out Record, ManagerRecord>): this(Internal.createPathAlias(child, key), child, key, MANAGER, null)
     override fun getSchema(): Schema? = if (aliased()) null else DefaultSchema.DEFAULT_SCHEMA
     override fun getIdentity(): Identity<ManagerRecord, Long?> = super.getIdentity() as Identity<ManagerRecord, Long?>
-    override fun getPrimaryKey(): UniqueKey<ManagerRecord> = KEY_MANAGER_PRIMARY
+    override fun getPrimaryKey(): UniqueKey<ManagerRecord> = MANAGER_PK
     override fun `as`(alias: String): Manager = Manager(DSL.name(alias), this)
     override fun `as`(alias: Name): Manager = Manager(alias, this)
     override fun `as`(alias: Table<*>): Manager = Manager(alias.getQualifiedName(), this)

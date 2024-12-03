@@ -13,7 +13,7 @@ import java.time.LocalDateTime
  */
 @Suppress("UNCHECKED_CAST")
 data class BatchWars(
-    var batchId: Long? = null,
+    var batchId: Int? = null,
     var key: String? = null,
     var value: Int? = null,
     var version: Int? = null,

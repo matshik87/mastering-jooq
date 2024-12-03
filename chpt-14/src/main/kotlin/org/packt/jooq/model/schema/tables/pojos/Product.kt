@@ -23,7 +23,7 @@ data class Product(
     var quantityInStock: Int? = null,
     var buyPrice: BigDecimal? = null,
     var msrp: BigDecimal? = null,
-    var specs: String? = null,
+    var specs: Any? = null,
     var productUid: Long? = null
 ): Serializable {
 

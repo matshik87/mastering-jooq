@@ -1,22 +1,25 @@
 -- liquibase formatted sql
+--changeset maciej.parandyk:create-order-sequence
+create sequence if not exists order_seq start with 10426 increment by 1 cycle;
+
 -- changeset maciej.parandyk:create-order-01
-DROP TABLE IF EXISTS `office`.`order`;
-CREATE TABLE `order` (
-  `order_id`        BIGINT        NOT NULL AUTO_INCREMENT,
-  `order_date`      DATE          NOT NULL,
-  `required_date`   DATE          NOT NULL,
-  `shipped_date`    DATE          DEFAULT NULL,
-  `status`          VARCHAR(15)   NOT NULL,
-  `comments`        TEXT          DEFAULT NULL,
-  `customer_number` BIGINT        NOT NULL,
-  `amount`          DECIMAL(10,2) NOT NULL,
-  CONSTRAINT `order_pk` PRIMARY KEY (`order_id`),
-  CONSTRAINT `order_customer_fk` FOREIGN KEY (`customer_number`) REFERENCES `customer` (`customer_number`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+DROP TABLE IF EXISTS "office"."order";
+CREATE TABLE "order" (
+  "order_id"        BIGINT        NOT NULL default nextval('order_seq'),
+  "order_date"      DATE          NOT NULL,
+  "required_date"   DATE          NOT NULL,
+  "shipped_date"    DATE          DEFAULT NULL,
+  "status"          VARCHAR(15)   NOT NULL,
+  "comments"        TEXT          DEFAULT NULL,
+  "customer_number" BIGINT        NOT NULL,
+  "amount"          DECIMAL(10,2) NOT NULL,
+  CONSTRAINT "order_pk" PRIMARY KEY ("order_id"),
+  CONSTRAINT "order_customer_fk" FOREIGN KEY ("customer_number") REFERENCES "customer" ("customer_number")
+);
 
 -- changeset maciej.parandyk:populate-order-02
 
-insert into `office`.`order`(`order_id`, `order_date`, `required_date`, `shipped_date`, `status`, `comments`, `customer_number`, `amount`) values
+insert into "office"."order"("order_id", "order_date", "required_date", "shipped_date", "status", "comments", "customer_number", "amount") values
 
 (10100, '2003-01-06', '2003-01-13', '2003-01-10', 'Shipped', NULL, 363, 301.84),
 
@@ -668,4 +671,4 @@ insert into `office`.`order`(`order_id`, `order_date`, `required_date`, `shipped
 
 (10424, '2005-05-31', '2005-06-08', NULL, 'In Process', NULL, 141, 612.75),
 
-(10425, '2005-05-31', '2005-06-07', NULL, 'In Process', NULL, 119, 1231.98) ON DUPLICATE KEY UPDATE `order_id`=`order_id`;
+(10425, '2005-05-31', '2005-06-07', NULL, 'In Process', NULL, 119, 1231.98) ON CONFLICT("order_id") DO NOTHING;

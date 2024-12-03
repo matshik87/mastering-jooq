@@ -7,6 +7,7 @@ package org.packt.jooq.model.schema.tables.records
 import java.time.LocalDate
 
 import org.jooq.Record2
+import org.jooq.XML
 import org.jooq.impl.UpdatableRecordImpl
 import org.packt.jooq.model.schema.tables.Productline
 
@@ -29,9 +30,9 @@ open class ProductlineRecord() : UpdatableRecordImpl<ProductlineRecord>(Productl
         set(value): Unit = set(2, value)
         get(): String? = get(2) as String?
 
-    open var htmlDescription: String?
+    open var htmlDescription: XML?
         set(value): Unit = set(3, value)
-        get(): String? = get(3) as String?
+        get(): XML? = get(3) as XML?
 
     open var image: ByteArray?
         set(value): Unit = set(4, value)
@@ -50,7 +51,7 @@ open class ProductlineRecord() : UpdatableRecordImpl<ProductlineRecord>(Productl
     /**
      * Create a detached, initialised ProductlineRecord
      */
-    constructor(productLine: String? = null, code: Long? = null, textDescription: String? = null, htmlDescription: String? = null, image: ByteArray? = null, createdOn: LocalDate? = null): this() {
+    constructor(productLine: String? = null, code: Long? = null, textDescription: String? = null, htmlDescription: XML? = null, image: ByteArray? = null, createdOn: LocalDate? = null): this() {
         this.productLine = productLine
         this.code = code
         this.textDescription = textDescription

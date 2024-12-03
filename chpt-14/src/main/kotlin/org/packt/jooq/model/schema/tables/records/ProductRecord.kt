@@ -57,9 +57,9 @@ open class ProductRecord() : UpdatableRecordImpl<ProductRecord>(Product.PRODUCT)
         set(value): Unit = set(9, value)
         get(): BigDecimal? = get(9) as BigDecimal?
 
-    open var specs: String?
+    open var specs: Any?
         set(value): Unit = set(10, value)
-        get(): String? = get(10) as String?
+        get(): Any? = get(10) as Any?
 
     open var productUid: Long?
         set(value): Unit = set(11, value)
@@ -74,7 +74,7 @@ open class ProductRecord() : UpdatableRecordImpl<ProductRecord>(Product.PRODUCT)
     /**
      * Create a detached, initialised ProductRecord
      */
-    constructor(productId: Long? = null, productName: String? = null, productLine: String? = null, code: Long? = null, productScale: String? = null, productVendor: String? = null, productDescription: String? = null, quantityInStock: Int? = null, buyPrice: BigDecimal? = null, msrp: BigDecimal? = null, specs: String? = null, productUid: Long? = null): this() {
+    constructor(productId: Long? = null, productName: String? = null, productLine: String? = null, code: Long? = null, productScale: String? = null, productVendor: String? = null, productDescription: String? = null, quantityInStock: Int? = null, buyPrice: BigDecimal? = null, msrp: BigDecimal? = null, specs: Any? = null, productUid: Long? = null): this() {
         this.productId = productId
         this.productName = productName
         this.productLine = productLine

@@ -11,7 +11,7 @@ import org.packt.jooq.api.responses.EmployeeDetailsSalary
 import org.packt.jooq.model.employee.*
 import org.packt.jooq.model.error.ResourceNotFoundException
 import org.packt.jooq.model.office.PersonBaseDetails
-import org.packt.jooq.model.schema.keys.EMPLOYEE_OFFICE_FK
+import org.packt.jooq.model.schema.keys.EMPLOYEE__EMPLOYEE_OFFICE_FK
 import org.packt.jooq.model.schema.tables.pojos.Employee
 import org.packt.jooq.model.schema.tables.records.EmployeeRecord
 import org.packt.jooq.model.schema.tables.references.CUSTOMER
@@ -147,7 +147,7 @@ class EmployeeRepositoryImpl(
     @Transactional(readOnly = true)
     override fun getOfficeByEmployee(employeeNumber: Long): Unit {
         val employees = context.fetch(EMPLOYEE, EMPLOYEE.EMPLOYEE_NUMBER.eq(employeeNumber))
-        EMPLOYEE_OFFICE_FK.fetchParents(employees).forEach { office ->
+        EMPLOYEE__EMPLOYEE_OFFICE_FK.fetchParents(employees).forEach { office ->
             logger.info(
                 "{} works at {} in {}", employeeNumber, office.getValue(OFFICE.OFFICE_CODE),
                 office.getValue(OFFICE.CITY)
@@ -163,7 +163,7 @@ class EmployeeRepositoryImpl(
                         employee.getValue(EMPLOYEE.FIRST_NAME),
                         employee.getValue(EMPLOYEE.LAST_NAME)
                     )
-                    val officeRecord = employee.fetchParent(EMPLOYEE_OFFICE_FK)
+                    val officeRecord = employee.fetchParent(EMPLOYEE__EMPLOYEE_OFFICE_FK)
                     logger.info(
                         "works at {} in {}", officeRecord!!.getValue(OFFICE.OFFICE_CODE),
                         officeRecord.getValue(OFFICE.CITY)

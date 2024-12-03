@@ -6,7 +6,6 @@ package org.packt.jooq.model.schema.tables.records
 
 import org.jooq.Record1
 import org.jooq.impl.UpdatableRecordImpl
-import org.jooq.types.UInteger
 import org.packt.jooq.model.schema.tables.Department
 
 
@@ -40,9 +39,9 @@ open class DepartmentRecord() : UpdatableRecordImpl<DepartmentRecord>(Department
         set(value): Unit = set(5, value)
         get(): String? = get(5) as String?
 
-    open var depNetIpv4: UInteger?
+    open var depNetIpv4: Any?
         set(value): Unit = set(6, value)
-        get(): UInteger? = get(6) as UInteger?
+        get(): Any? = get(6) as Any?
 
     open var localBudget: Double?
         set(value): Unit = set(7, value)
@@ -89,7 +88,7 @@ open class DepartmentRecord() : UpdatableRecordImpl<DepartmentRecord>(Department
     /**
      * Create a detached, initialised DepartmentRecord
      */
-    constructor(departmentId: Long? = null, name: String? = null, phone: String? = null, code: Int? = null, officeCode: String? = null, topic: String? = null, depNetIpv4: UInteger? = null, localBudget: Double? = null, profit: Double? = null, forecastProfit: Double? = null, cash: Double? = null, accountsReceivable: Double? = null, inventories: Double? = null, accountsPayable: Double? = null, stBorrowing: Double? = null, accruedLiabilities: Double? = null): this() {
+    constructor(departmentId: Long? = null, name: String? = null, phone: String? = null, code: Int? = null, officeCode: String? = null, topic: String? = null, depNetIpv4: Any? = null, localBudget: Double? = null, profit: Double? = null, forecastProfit: Double? = null, cash: Double? = null, accountsReceivable: Double? = null, inventories: Double? = null, accountsPayable: Double? = null, stBorrowing: Double? = null, accruedLiabilities: Double? = null): this() {
         this.departmentId = departmentId
         this.name = name
         this.phone = phone

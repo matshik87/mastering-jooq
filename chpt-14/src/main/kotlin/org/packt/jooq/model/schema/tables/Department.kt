@@ -20,11 +20,10 @@ import org.jooq.impl.DSL
 import org.jooq.impl.Internal
 import org.jooq.impl.SQLDataType
 import org.jooq.impl.TableImpl
-import org.jooq.types.UInteger
 import org.packt.jooq.model.schema.DefaultSchema
-import org.packt.jooq.model.schema.keys.DEPARTMENT_OFFICE_FK
-import org.packt.jooq.model.schema.keys.KEY_DEPARTMENT_DEPARTMENT_CODE_UK
-import org.packt.jooq.model.schema.keys.KEY_DEPARTMENT_PRIMARY
+import org.packt.jooq.model.schema.keys.DEPARTMENT_CODE_UK
+import org.packt.jooq.model.schema.keys.DEPARTMENT_PK
+import org.packt.jooq.model.schema.keys.DEPARTMENT__DEPARTMENT_OFFICE_FK
 import org.packt.jooq.model.schema.tables.records.DepartmentRecord
 
 
@@ -79,7 +78,7 @@ open class Department(
     /**
      * The column <code>department.code</code>.
      */
-    val CODE: TableField<DepartmentRecord, Int?> = createField(DSL.name("code"), SQLDataType.INTEGER.defaultValue(DSL.inline("1", SQLDataType.INTEGER)), this, "")
+    val CODE: TableField<DepartmentRecord, Int?> = createField(DSL.name("code"), SQLDataType.INTEGER.defaultValue(DSL.field(DSL.raw("1"), SQLDataType.INTEGER)), this, "")
 
     /**
      * The column <code>department.office_code</code>.
@@ -89,57 +88,54 @@ open class Department(
     /**
      * The column <code>department.topic</code>.
      */
-    val TOPIC: TableField<DepartmentRecord, String?> = createField(DSL.name("topic"), SQLDataType.VARCHAR(500), this, "")
-
-    /**
-     * The column <code>department.dep_net_ipv4</code>.
-     */
-    val DEP_NET_IPV4: TableField<DepartmentRecord, UInteger?> = createField(DSL.name("dep_net_ipv4"), SQLDataType.INTEGERUNSIGNED, this, "")
+    val TOPIC: TableField<DepartmentRecord, String?> = createField(DSL.name("topic"), SQLDataType.VARCHAR(500).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "")
+    @Deprecated(message = "Unknown data type. If this is a qualified, user-defined type, it may have been excluded from code generation. If this is a built-in type, you can define an explicit org.jooq.Binding to specify how this type should be handled. Deprecation can be turned off using <deprecationOnUnknownTypes/> in your code generator configuration.")
+    val DEP_NET_IPV4: TableField<DepartmentRecord, Any?> = createField(DSL.name("dep_net_ipv4"), org.jooq.impl.DefaultDataType.getDefaultDataType("\"pg_catalog\".\"inet\""), this, "")
 
     /**
      * The column <code>department.local_budget</code>.
      */
-    val LOCAL_BUDGET: TableField<DepartmentRecord, Double?> = createField(DSL.name("local_budget"), SQLDataType.FLOAT, this, "")
+    val LOCAL_BUDGET: TableField<DepartmentRecord, Double?> = createField(DSL.name("local_budget"), SQLDataType.DOUBLE, this, "")
 
     /**
      * The column <code>department.profit</code>.
      */
-    val PROFIT: TableField<DepartmentRecord, Double?> = createField(DSL.name("profit"), SQLDataType.FLOAT, this, "")
+    val PROFIT: TableField<DepartmentRecord, Double?> = createField(DSL.name("profit"), SQLDataType.DOUBLE, this, "")
 
     /**
      * The column <code>department.forecast_profit</code>.
      */
-    val FORECAST_PROFIT: TableField<DepartmentRecord, Double?> = createField(DSL.name("forecast_profit"), SQLDataType.FLOAT, this, "")
+    val FORECAST_PROFIT: TableField<DepartmentRecord, Double?> = createField(DSL.name("forecast_profit"), SQLDataType.DOUBLE, this, "")
 
     /**
      * The column <code>department.cash</code>.
      */
-    val CASH: TableField<DepartmentRecord, Double?> = createField(DSL.name("cash"), SQLDataType.FLOAT, this, "")
+    val CASH: TableField<DepartmentRecord, Double?> = createField(DSL.name("cash"), SQLDataType.DOUBLE, this, "")
 
     /**
      * The column <code>department.accounts_receivable</code>.
      */
-    val ACCOUNTS_RECEIVABLE: TableField<DepartmentRecord, Double?> = createField(DSL.name("accounts_receivable"), SQLDataType.FLOAT, this, "")
+    val ACCOUNTS_RECEIVABLE: TableField<DepartmentRecord, Double?> = createField(DSL.name("accounts_receivable"), SQLDataType.DOUBLE, this, "")
 
     /**
      * The column <code>department.inventories</code>.
      */
-    val INVENTORIES: TableField<DepartmentRecord, Double?> = createField(DSL.name("inventories"), SQLDataType.FLOAT, this, "")
+    val INVENTORIES: TableField<DepartmentRecord, Double?> = createField(DSL.name("inventories"), SQLDataType.DOUBLE, this, "")
 
     /**
      * The column <code>department.accounts_payable</code>.
      */
-    val ACCOUNTS_PAYABLE: TableField<DepartmentRecord, Double?> = createField(DSL.name("accounts_payable"), SQLDataType.FLOAT, this, "")
+    val ACCOUNTS_PAYABLE: TableField<DepartmentRecord, Double?> = createField(DSL.name("accounts_payable"), SQLDataType.DOUBLE, this, "")
 
     /**
      * The column <code>department.st_borrowing</code>.
      */
-    val ST_BORROWING: TableField<DepartmentRecord, Double?> = createField(DSL.name("st_borrowing"), SQLDataType.FLOAT, this, "")
+    val ST_BORROWING: TableField<DepartmentRecord, Double?> = createField(DSL.name("st_borrowing"), SQLDataType.DOUBLE, this, "")
 
     /**
      * The column <code>department.accrued_liabilities</code>.
      */
-    val ACCRUED_LIABILITIES: TableField<DepartmentRecord, Double?> = createField(DSL.name("accrued_liabilities"), SQLDataType.FLOAT, this, "")
+    val ACCRUED_LIABILITIES: TableField<DepartmentRecord, Double?> = createField(DSL.name("accrued_liabilities"), SQLDataType.DOUBLE, this, "")
 
     private constructor(alias: Name, aliased: Table<DepartmentRecord>?): this(alias, null, null, aliased, null)
     private constructor(alias: Name, aliased: Table<DepartmentRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, aliased, parameters)
@@ -162,9 +158,9 @@ open class Department(
     constructor(child: Table<out Record>, key: ForeignKey<out Record, DepartmentRecord>): this(Internal.createPathAlias(child, key), child, key, DEPARTMENT, null)
     override fun getSchema(): Schema? = if (aliased()) null else DefaultSchema.DEFAULT_SCHEMA
     override fun getIdentity(): Identity<DepartmentRecord, Long?> = super.getIdentity() as Identity<DepartmentRecord, Long?>
-    override fun getPrimaryKey(): UniqueKey<DepartmentRecord> = KEY_DEPARTMENT_PRIMARY
-    override fun getUniqueKeys(): List<UniqueKey<DepartmentRecord>> = listOf(KEY_DEPARTMENT_DEPARTMENT_CODE_UK)
-    override fun getReferences(): List<ForeignKey<DepartmentRecord, *>> = listOf(DEPARTMENT_OFFICE_FK)
+    override fun getPrimaryKey(): UniqueKey<DepartmentRecord> = DEPARTMENT_PK
+    override fun getUniqueKeys(): List<UniqueKey<DepartmentRecord>> = listOf(DEPARTMENT_CODE_UK)
+    override fun getReferences(): List<ForeignKey<DepartmentRecord, *>> = listOf(DEPARTMENT__DEPARTMENT_OFFICE_FK)
 
     private lateinit var _office: Office
 
@@ -173,7 +169,7 @@ open class Department(
      */
     fun office(): Office {
         if (!this::_office.isInitialized)
-            _office = Office(this, DEPARTMENT_OFFICE_FK)
+            _office = Office(this, DEPARTMENT__DEPARTMENT_OFFICE_FK)
 
         return _office;
     }

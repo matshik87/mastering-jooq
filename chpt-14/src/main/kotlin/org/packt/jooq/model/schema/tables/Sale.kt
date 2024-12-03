@@ -4,6 +4,8 @@
 package org.packt.jooq.model.schema.tables
 
 
+import kotlin.collections.List
+
 import org.jooq.Field
 import org.jooq.ForeignKey
 import org.jooq.Identity
@@ -25,8 +27,8 @@ import org.packt.jooq.model.sale.RateTypes
 import org.packt.jooq.model.sale.Trends
 import org.packt.jooq.model.sale.VatTypes
 import org.packt.jooq.model.schema.DefaultSchema
-import org.packt.jooq.model.schema.keys.KEY_SALE_PRIMARY
-import org.packt.jooq.model.schema.keys.SALE_EMPLOYEE_FK
+import org.packt.jooq.model.schema.keys.SALE_PK
+import org.packt.jooq.model.schema.keys.SALE__SALE_EMPLOYEE_FK
 import org.packt.jooq.model.schema.tables.records.SaleRecord
 
 
@@ -35,20 +37,20 @@ import org.packt.jooq.model.schema.tables.records.SaleRecord
  */
 @Suppress("UNCHECKED_CAST")
 open class Sale(
-        alias: Name,
-        child: Table<out Record>?,
-        path: ForeignKey<out Record, SaleRecord>?,
-        aliased: Table<SaleRecord>?,
-        parameters: Array<Field<*>?>?
-) : TableImpl<SaleRecord>(
-        alias,
-        DefaultSchema.DEFAULT_SCHEMA,
-        child,
-        path,
-        aliased,
-        parameters,
-        DSL.comment(""),
-        TableOptions.table()
+    alias: Name,
+    child: Table<out Record>?,
+    path: ForeignKey<out Record, SaleRecord>?,
+    aliased: Table<SaleRecord>?,
+    parameters: Array<Field<*>?>?
+): TableImpl<SaleRecord>(
+    alias,
+    DefaultSchema.DEFAULT_SCHEMA,
+    child,
+    path,
+    aliased,
+    parameters,
+    DSL.comment(""),
+    TableOptions.table()
 ) {
     companion object {
 
@@ -79,7 +81,7 @@ open class Sale(
     /**
      * The column <code>sale.sale</code>.
      */
-    val SALE_: TableField<SaleRecord, Double?> = createField(DSL.name("sale"), SQLDataType.FLOAT.nullable(false), this, "")
+    val SALE_: TableField<SaleRecord, Double?> = createField(DSL.name("sale"), SQLDataType.DOUBLE.nullable(false), this, "")
 
     /**
      * The column <code>sale.employee_number</code>.
@@ -89,17 +91,17 @@ open class Sale(
     /**
      * The column <code>sale.hot</code>.
      */
-    val HOT: TableField<SaleRecord, Byte?> = createField(DSL.name("hot"), SQLDataType.TINYINT.defaultValue(DSL.inline("0", SQLDataType.TINYINT)), this, "")
+    val HOT: TableField<SaleRecord, Boolean?> = createField(DSL.name("hot"), SQLDataType.BOOLEAN.defaultValue(DSL.field(DSL.raw("false"), SQLDataType.BOOLEAN)), this, "")
 
     /**
      * The column <code>sale.rate</code>.
      */
-    val RATE: TableField<SaleRecord, RateTypes?> = createField(DSL.name("rate"), SQLDataType.VARCHAR(10), this, "", rateTypesConverter)
+    val RATE: TableField<SaleRecord, RateTypes?> = createField(DSL.name("rate"), SQLDataType.VARCHAR(10).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "", rateTypesConverter)
 
     /**
      * The column <code>sale.vat</code>.
      */
-    val VAT: TableField<SaleRecord, VatTypes?> = createField(DSL.name("vat"), SQLDataType.VARCHAR(5), this, "", vatTypesConverter)
+    val VAT: TableField<SaleRecord, VatTypes?> = createField(DSL.name("vat"), SQLDataType.VARCHAR(10).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "", vatTypesConverter)
 
     /**
      * The column <code>sale.fiscal_month</code>.
@@ -109,37 +111,36 @@ open class Sale(
     /**
      * The column <code>sale.revenue_growth</code>.
      */
-    val REVENUE_GROWTH: TableField<SaleRecord, Double?> = createField(DSL.name("revenue_growth"), SQLDataType.FLOAT.nullable(false), this, "")
+    val REVENUE_GROWTH: TableField<SaleRecord, Double?> = createField(DSL.name("revenue_growth"), SQLDataType.DOUBLE.nullable(false), this, "")
 
     /**
      * The column <code>sale.trend</code>.
      */
-    val TREND: TableField<SaleRecord, Trends?> = createField(DSL.name("trend"), SQLDataType.VARCHAR(10), this, "", trendsConverter)
+    val TREND: TableField<SaleRecord, Trends?> = createField(DSL.name("trend"), SQLDataType.VARCHAR(10).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "", trendsConverter)
 
-    private constructor(alias: Name, aliased: Table<SaleRecord>?) : this(alias, null, null, aliased, null)
-    private constructor(alias: Name, aliased: Table<SaleRecord>?, parameters: Array<Field<*>?>?) : this(alias, null, null, aliased, parameters)
-
-    /**
-     * Create an aliased <code>sale</code> table reference
-     */
-    constructor(alias: String) : this(DSL.name(alias))
+    private constructor(alias: Name, aliased: Table<SaleRecord>?): this(alias, null, null, aliased, null)
+    private constructor(alias: Name, aliased: Table<SaleRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, aliased, parameters)
 
     /**
      * Create an aliased <code>sale</code> table reference
      */
-    constructor(alias: Name) : this(alias, null)
+    constructor(alias: String): this(DSL.name(alias))
+
+    /**
+     * Create an aliased <code>sale</code> table reference
+     */
+    constructor(alias: Name): this(alias, null)
 
     /**
      * Create a <code>sale</code> table reference
      */
-    constructor() : this(DSL.name("sale"), null)
+    constructor(): this(DSL.name("sale"), null)
 
-    constructor(child: Table<out Record>, key: ForeignKey<out Record, SaleRecord>) : this(Internal.createPathAlias(child, key), child, key, SALE, null)
-
+    constructor(child: Table<out Record>, key: ForeignKey<out Record, SaleRecord>): this(Internal.createPathAlias(child, key), child, key, SALE, null)
     override fun getSchema(): Schema? = if (aliased()) null else DefaultSchema.DEFAULT_SCHEMA
     override fun getIdentity(): Identity<SaleRecord, Long?> = super.getIdentity() as Identity<SaleRecord, Long?>
-    override fun getPrimaryKey(): UniqueKey<SaleRecord> = KEY_SALE_PRIMARY
-    override fun getReferences(): List<ForeignKey<SaleRecord, *>> = listOf(SALE_EMPLOYEE_FK)
+    override fun getPrimaryKey(): UniqueKey<SaleRecord> = SALE_PK
+    override fun getReferences(): List<ForeignKey<SaleRecord, *>> = listOf(SALE__SALE_EMPLOYEE_FK)
 
     private lateinit var _employee: Employee
 
@@ -148,14 +149,13 @@ open class Sale(
      */
     fun employee(): Employee {
         if (!this::_employee.isInitialized)
-            _employee = Employee(this, SALE_EMPLOYEE_FK)
+            _employee = Employee(this, SALE__SALE_EMPLOYEE_FK)
 
         return _employee;
     }
 
     val employee: Employee
         get(): Employee = employee()
-
     override fun `as`(alias: String): Sale = Sale(DSL.name(alias), this)
     override fun `as`(alias: Name): Sale = Sale(alias, this)
     override fun `as`(alias: Table<*>): Sale = Sale(alias.getQualifiedName(), this)

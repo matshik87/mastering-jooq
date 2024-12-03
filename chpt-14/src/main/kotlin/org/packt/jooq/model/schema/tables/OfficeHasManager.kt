@@ -20,9 +20,9 @@ import org.jooq.impl.Internal
 import org.jooq.impl.SQLDataType
 import org.jooq.impl.TableImpl
 import org.packt.jooq.model.schema.DefaultSchema
-import org.packt.jooq.model.schema.keys.KEY_OFFICE_HAS_MANAGER_OFFICE_MANAGER_UK
-import org.packt.jooq.model.schema.keys.MANAGER_FK
-import org.packt.jooq.model.schema.keys.OFFICE_FK
+import org.packt.jooq.model.schema.keys.OFFICE_HAS_MANAGER__MANAGER_FK
+import org.packt.jooq.model.schema.keys.OFFICE_HAS_MANAGER__OFFICE_FK
+import org.packt.jooq.model.schema.keys.OFFICE_MANAGER_UK
 import org.packt.jooq.model.schema.tables.records.OfficeHasManagerRecord
 
 
@@ -89,8 +89,8 @@ open class OfficeHasManager(
 
     constructor(child: Table<out Record>, key: ForeignKey<out Record, OfficeHasManagerRecord>): this(Internal.createPathAlias(child, key), child, key, OFFICE_HAS_MANAGER, null)
     override fun getSchema(): Schema? = if (aliased()) null else DefaultSchema.DEFAULT_SCHEMA
-    override fun getUniqueKeys(): List<UniqueKey<OfficeHasManagerRecord>> = listOf(KEY_OFFICE_HAS_MANAGER_OFFICE_MANAGER_UK)
-    override fun getReferences(): List<ForeignKey<OfficeHasManagerRecord, *>> = listOf(OFFICE_FK, MANAGER_FK)
+    override fun getUniqueKeys(): List<UniqueKey<OfficeHasManagerRecord>> = listOf(OFFICE_MANAGER_UK)
+    override fun getReferences(): List<ForeignKey<OfficeHasManagerRecord, *>> = listOf(OFFICE_HAS_MANAGER__OFFICE_FK, OFFICE_HAS_MANAGER__MANAGER_FK)
 
     private lateinit var _office: Office
     private lateinit var _manager: Manager
@@ -100,7 +100,7 @@ open class OfficeHasManager(
      */
     fun office(): Office {
         if (!this::_office.isInitialized)
-            _office = Office(this, OFFICE_FK)
+            _office = Office(this, OFFICE_HAS_MANAGER__OFFICE_FK)
 
         return _office;
     }
@@ -113,7 +113,7 @@ open class OfficeHasManager(
      */
     fun manager(): Manager {
         if (!this::_manager.isInitialized)
-            _manager = Manager(this, MANAGER_FK)
+            _manager = Manager(this, OFFICE_HAS_MANAGER__MANAGER_FK)
 
         return _manager;
     }

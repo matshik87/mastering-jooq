@@ -1,25 +1,27 @@
 -- liquibase formatted sql
+-- changeset maciej.parandyk:create-employee-sequence
+create sequence if not exists employee_seq start with 1703 increment by 1 cycle;
 -- changeset maciej.parandyk:create-employee-01
-CREATE TABLE `office`.`employee` (
-    `employee_number`  BIGINT       NOT NULL,
-    `last_name`        VARCHAR(50)  NOT NULL,
-    `first_name`       VARCHAR(50)  NOT NULL,
-    `extension`        VARCHAR(10)  NOT NULL,
-    `email`            VARCHAR(100) NOT NULL,
-    `office_code`      VARCHAR(10)  NOT NULL,
-    `salary`           INT          NOT NULL,
-    `commission`       INT          DEFAULT NULL,
-    `reports_to`       BIGINT       DEFAULT NULL,
-    `job_title`        VARCHAR(50)  NOT NULL,
-    `employee_of_year` VARCHAR(500) DEFAULT NULL,
-    `monthly_bonus`    VARCHAR(500) DEFAULT NULL,
-    CONSTRAINT `employee_pk` PRIMARY KEY (`employee_number`),
-    CONSTRAINT `employee_employee_fk` FOREIGN KEY (`reports_to`) REFERENCES `employee` (`employee_number`),
-    CONSTRAINT `employee_office_fk` FOREIGN KEY (`office_code`) REFERENCES `office` (`office_code`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+CREATE TABLE "office"."employee" (
+    "employee_number"  BIGINT       NOT NULL default nextval('employee_seq'),
+    "last_name"        VARCHAR(50)  NOT NULL,
+    "first_name"       VARCHAR(50)  NOT NULL,
+    "extension"        VARCHAR(10)  NOT NULL,
+    "email"            VARCHAR(100) NOT NULL,
+    "office_code"      VARCHAR(10)  NOT NULL,
+    "salary"           INT          NOT NULL,
+    "commission"       INT          DEFAULT NULL,
+    "reports_to"       BIGINT       DEFAULT NULL,
+    "job_title"        VARCHAR(50)  NOT NULL,
+    "employee_of_year" VARCHAR(500) DEFAULT NULL,
+    "monthly_bonus"    VARCHAR(500) DEFAULT NULL,
+    CONSTRAINT "employee_pk" PRIMARY KEY ("employee_number"),
+    CONSTRAINT "employee_employee_fk" FOREIGN KEY ("reports_to") REFERENCES "employee" ("employee_number"),
+    CONSTRAINT "employee_office_fk" FOREIGN KEY ("office_code") REFERENCES "office"("office_code")
+);
 
 -- changeset maciej.parandyk:populate-employee-02
-insert into `office`.`employee`(`employee_number`, `last_name`, `first_name`, `extension`, `email`, `office_code`, `salary`, `commission`, `reports_to`, `job_title`, `employee_of_year`, `monthly_bonus`) values
+insert into "office"."employee"("employee_number", "last_name", "first_name", "extension", "email", "office_code", "salary", "commission", "reports_to", "job_title", "employee_of_year", "monthly_bonus") values
 
 (1002, 'Murphy', 'Diane', 'x5800', 'dmurphy@classicmodelcars.com', '1', 120000, 10000, NULL, 'President', NULL, '450, 210, 222, 123, 110, 0, 0, 0, 560, 440, 315, 125, 0, 900'),
 
@@ -65,4 +67,4 @@ insert into `office`.`employee`(`employee_number`, `last_name`, `first_name`, `e
 
 (1625, 'Kato', 'Yoshimi', 'x102', 'ykato@classicmodelcars.com', '5', 60000, 2500, 1621, 'Sales Rep', '2004, 2005, 2006', NULL),
 
-(1702, 'Gerard', 'Martin', 'x2312', 'mgerard@classicmodelcars.com', '4', 50000, 3400, 1102, 'Sales Rep', '2005, 2007', NULL) ON DUPLICATE KEY UPDATE `employee_number`=`employee_number`;
+(1702, 'Gerard', 'Martin', 'x2312', 'mgerard@classicmodelcars.com', '4', 50000, 3400, 1102, 'Sales Rep', '2005, 2007', NULL) ON CONFLICT("employee_number") DO NOTHING;

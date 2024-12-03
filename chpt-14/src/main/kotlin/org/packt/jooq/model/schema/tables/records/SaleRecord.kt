@@ -34,9 +34,9 @@ open class SaleRecord() : UpdatableRecordImpl<SaleRecord>(Sale.SALE) {
         set(value): Unit = set(3, value)
         get(): Long? = get(3) as Long?
 
-    open var hot: Byte?
+    open var hot: Boolean?
         set(value): Unit = set(4, value)
-        get(): Byte? = get(4) as Byte?
+        get(): Boolean? = get(4) as Boolean?
 
     open var rate: RateTypes?
         set(value): Unit = set(5, value)
@@ -67,7 +67,7 @@ open class SaleRecord() : UpdatableRecordImpl<SaleRecord>(Sale.SALE) {
     /**
      * Create a detached, initialised SaleRecord
      */
-    constructor(saleId: Long? = null, fiscalYear: Int? = null, sale: Double? = null, employeeNumber: Long? = null, hot: Byte? = null, rate: RateTypes? = null, vat: VatTypes? = null, fiscalMonth: Int? = null, revenueGrowth: Double? = null, trend: Trends? = null) : this() {
+    constructor(saleId: Long? = null, fiscalYear: Int? = null, sale: Double? = null, employeeNumber: Long? = null, hot: Boolean? = null, rate: RateTypes? = null, vat: VatTypes? = null, fiscalMonth: Int? = null, revenueGrowth: Double? = null, trend: Trends? = null): this() {
         this.saleId = saleId
         this.fiscalYear = fiscalYear
         this.sale = sale
@@ -84,7 +84,7 @@ open class SaleRecord() : UpdatableRecordImpl<SaleRecord>(Sale.SALE) {
     /**
      * Create a detached, initialised SaleRecord
      */
-    constructor(value: org.packt.jooq.model.schema.tables.pojos.Sale?) : this() {
+    constructor(value: org.packt.jooq.model.schema.tables.pojos.Sale?): this() {
         if (value != null) {
             this.saleId = value.saleId
             this.fiscalYear = value.fiscalYear

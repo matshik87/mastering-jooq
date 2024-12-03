@@ -17,13 +17,14 @@ import org.jooq.Table
 import org.jooq.TableField
 import org.jooq.TableOptions
 import org.jooq.UniqueKey
+import org.jooq.XML
 import org.jooq.impl.DSL
 import org.jooq.impl.Internal
 import org.jooq.impl.SQLDataType
 import org.jooq.impl.TableImpl
 import org.packt.jooq.model.schema.DefaultSchema
-import org.packt.jooq.model.schema.keys.KEY_PRODUCTLINE_PRIMARY
-import org.packt.jooq.model.schema.keys.KEY_PRODUCTLINE_PRODUCTLINE_UK
+import org.packt.jooq.model.schema.keys.PRODUCTLINE_PK
+import org.packt.jooq.model.schema.keys.PRODUCTLINE_UK
 import org.packt.jooq.model.schema.tables.records.ProductlineRecord
 
 
@@ -78,7 +79,7 @@ open class Productline(
     /**
      * The column <code>productline.html_description</code>.
      */
-    val HTML_DESCRIPTION: TableField<ProductlineRecord, String?> = createField(DSL.name("html_description"), SQLDataType.CLOB, this, "")
+    val HTML_DESCRIPTION: TableField<ProductlineRecord, XML?> = createField(DSL.name("html_description"), SQLDataType.XML, this, "")
 
     /**
      * The column <code>productline.image</code>.
@@ -88,7 +89,7 @@ open class Productline(
     /**
      * The column <code>productline.created_on</code>.
      */
-    val CREATED_ON: TableField<ProductlineRecord, LocalDate?> = createField(DSL.name("created_on"), SQLDataType.LOCALDATE.defaultValue(DSL.inline("curdate()", SQLDataType.LOCALDATE)), this, "")
+    val CREATED_ON: TableField<ProductlineRecord, LocalDate?> = createField(DSL.name("created_on"), SQLDataType.LOCALDATE.defaultValue(DSL.field(DSL.raw("now()"), SQLDataType.LOCALDATE)), this, "")
 
     private constructor(alias: Name, aliased: Table<ProductlineRecord>?): this(alias, null, null, aliased, null)
     private constructor(alias: Name, aliased: Table<ProductlineRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, aliased, parameters)
@@ -110,8 +111,8 @@ open class Productline(
 
     constructor(child: Table<out Record>, key: ForeignKey<out Record, ProductlineRecord>): this(Internal.createPathAlias(child, key), child, key, PRODUCTLINE, null)
     override fun getSchema(): Schema? = if (aliased()) null else DefaultSchema.DEFAULT_SCHEMA
-    override fun getPrimaryKey(): UniqueKey<ProductlineRecord> = KEY_PRODUCTLINE_PRIMARY
-    override fun getUniqueKeys(): List<UniqueKey<ProductlineRecord>> = listOf(KEY_PRODUCTLINE_PRODUCTLINE_UK)
+    override fun getPrimaryKey(): UniqueKey<ProductlineRecord> = PRODUCTLINE_PK
+    override fun getUniqueKeys(): List<UniqueKey<ProductlineRecord>> = listOf(PRODUCTLINE_UK)
     override fun `as`(alias: String): Productline = Productline(DSL.name(alias), this)
     override fun `as`(alias: Name): Productline = Productline(alias, this)
     override fun `as`(alias: Table<*>): Productline = Productline(alias.getQualifiedName(), this)

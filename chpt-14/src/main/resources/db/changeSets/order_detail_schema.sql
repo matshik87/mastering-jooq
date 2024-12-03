@@ -1,21 +1,24 @@
 -- liquibase formatted sql
+-- changeset maciej.parandyk:create-orderdetail-sequence
+create sequence if not exists orderdetail_seq start with 10426 increment by 1 cycle;
+
 -- changeset maciej.parandyk:create-order-detail-01
-CREATE TABLE `orderdetail` (
-  `orderdetail_id`    BIGINT        NOT NULL AUTO_INCREMENT,
-  `order_id`          BIGINT        NOT NULL,
-  `product_id`        BIGINT        NOT NULL,
-  `quantity_ordered`  INT           NOT NULL,
-  `price_each`        DECIMAL(10,2) NOT NULL,
-  `order_line_number` INT           NOT NULL,
-  CONSTRAINT `orderdetail_pk` PRIMARY KEY (`orderdetail_id`),
-  CONSTRAINT `orderdetail_uk` UNIQUE KEY (`order_id`, `product_id`),
-  CONSTRAINT `orderdetail_order_fk` FOREIGN KEY (`order_id`) REFERENCES `order` (`order_id`),
-  CONSTRAINT `orderdetail_product_fk` FOREIGN KEY (`product_id`) REFERENCES `product` (`product_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+CREATE TABLE "orderdetail" (
+  "orderdetail_id"    BIGINT        NOT NULL default nextval('orderdetail_seq'),
+  "order_id"          BIGINT        NOT NULL,
+  "product_id"        BIGINT        NOT NULL,
+  "quantity_ordered"  INT           NOT NULL,
+  "price_each"        DECIMAL(10,2) NOT NULL,
+  "order_line_number" INT           NOT NULL,
+  CONSTRAINT "orderdetail_pk" PRIMARY KEY ("orderdetail_id"),
+  CONSTRAINT "orderdetail_uk" UNIQUE ("order_id", "product_id"),
+  CONSTRAINT "orderdetail_order_fk" FOREIGN KEY ("order_id") REFERENCES "order" ("order_id"),
+  CONSTRAINT "orderdetail_product_fk" FOREIGN KEY ("product_id") REFERENCES "product" ("product_id")
+);
 
 -- changeset maciej.parandyk:populate-order-detail-02
 
-insert into `orderdetail`(`order_id`, `product_id`, `quantity_ordered`, `price_each`, `order_line_number`) values
+insert into "orderdetail"("order_id", "product_id", "quantity_ordered", "price_each", "order_line_number") values
 
 (10100, 23, 30, '136.00', 3),
 
@@ -6007,4 +6010,4 @@ insert into `orderdetail`(`order_id`, `product_id`, `quantity_ordered`, `price_e
 
 (10425, 88, 11, '50.32', 6),
 
-(10425, 94, 18, '94.92', 2) ON DUPLICATE KEY UPDATE `orderdetail_id`=`orderdetail_id`;
+(10425, 94, 18, '94.92', 2) ON CONFLICT("orderdetail_id") DO NOTHING;

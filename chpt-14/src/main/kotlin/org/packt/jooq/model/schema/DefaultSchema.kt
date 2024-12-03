@@ -7,8 +7,21 @@ package org.packt.jooq.model.schema
 import kotlin.collections.List
 
 import org.jooq.Catalog
+import org.jooq.Sequence
 import org.jooq.Table
 import org.jooq.impl.SchemaImpl
+import org.packt.jooq.model.schema.sequences.BANK_TRANSACTION_SEQ
+import org.packt.jooq.model.schema.sequences.CUSTOMERDETAIL_SEQ
+import org.packt.jooq.model.schema.sequences.CUSTOMER_SEQ
+import org.packt.jooq.model.schema.sequences.DEPARTMENT_SEQ
+import org.packt.jooq.model.schema.sequences.EMPLOYEE_SEQ
+import org.packt.jooq.model.schema.sequences.MANAGER_SEQ
+import org.packt.jooq.model.schema.sequences.ORDERDETAIL_SEQ
+import org.packt.jooq.model.schema.sequences.ORDER_SEQ
+import org.packt.jooq.model.schema.sequences.PAYMENT_SEQ
+import org.packt.jooq.model.schema.sequences.PRODUCT_SEQ
+import org.packt.jooq.model.schema.sequences.SALE_SEQ
+import org.packt.jooq.model.schema.sequences.TOKEN_SEQ
 import org.packt.jooq.model.schema.tables.BankTransaction
 import org.packt.jooq.model.schema.tables.BatchWars
 import org.packt.jooq.model.schema.tables.Customer
@@ -59,7 +72,7 @@ open class DefaultSchema : SchemaImpl("", DefaultCatalog.DEFAULT_CATALOG) {
     val CUSTOMER: Customer get() = Customer.CUSTOMER
 
     /**
-     * VIEW
+     * The table <code>customer_master</code>.
      */
     val CUSTOMER_MASTER: CustomerMaster get() = CustomerMaster.CUSTOMER_MASTER
 
@@ -94,7 +107,7 @@ open class DefaultSchema : SchemaImpl("", DefaultCatalog.DEFAULT_CATALOG) {
     val OFFICE_HAS_MANAGER: OfficeHasManager get() = OfficeHasManager.OFFICE_HAS_MANAGER
 
     /**
-     * VIEW
+     * The table <code>office_master</code>.
      */
     val OFFICE_MASTER: OfficeMaster get() = OfficeMaster.OFFICE_MASTER
 
@@ -119,7 +132,7 @@ open class DefaultSchema : SchemaImpl("", DefaultCatalog.DEFAULT_CATALOG) {
     val PRODUCT: Product get() = Product.PRODUCT
 
     /**
-     * VIEW
+     * The table <code>product_master</code>.
      */
     val PRODUCT_MASTER: ProductMaster get() = ProductMaster.PRODUCT_MASTER
 
@@ -139,6 +152,21 @@ open class DefaultSchema : SchemaImpl("", DefaultCatalog.DEFAULT_CATALOG) {
     val TOKEN: Token get() = Token.TOKEN
 
     override fun getCatalog(): Catalog = DefaultCatalog.DEFAULT_CATALOG
+
+    override fun getSequences(): List<Sequence<*>> = listOf(
+        BANK_TRANSACTION_SEQ,
+        CUSTOMER_SEQ,
+        CUSTOMERDETAIL_SEQ,
+        DEPARTMENT_SEQ,
+        EMPLOYEE_SEQ,
+        MANAGER_SEQ,
+        ORDER_SEQ,
+        ORDERDETAIL_SEQ,
+        PAYMENT_SEQ,
+        PRODUCT_SEQ,
+        SALE_SEQ,
+        TOKEN_SEQ
+    )
 
     override fun getTables(): List<Table<*>> = listOf(
         BankTransaction.BANK_TRANSACTION,

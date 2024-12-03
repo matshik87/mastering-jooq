@@ -17,9 +17,9 @@ import org.packt.jooq.model.schema.tables.BatchWars
 @Suppress("UNCHECKED_CAST")
 open class BatchWarsRecord() : UpdatableRecordImpl<BatchWarsRecord>(BatchWars.BATCH_WARS) {
 
-    open var batchId: Long?
+    open var batchId: Int?
         set(value): Unit = set(0, value)
-        get(): Long? = get(0) as Long?
+        get(): Int? = get(0) as Int?
 
     open var key: String?
         set(value): Unit = set(1, value)
@@ -45,12 +45,12 @@ open class BatchWarsRecord() : UpdatableRecordImpl<BatchWarsRecord>(BatchWars.BA
     // Primary key information
     // -------------------------------------------------------------------------
 
-    override fun key(): Record1<Long?> = super.key() as Record1<Long?>
+    override fun key(): Record1<Int?> = super.key() as Record1<Int?>
 
     /**
      * Create a detached, initialised BatchWarsRecord
      */
-    constructor(batchId: Long? = null, key: String? = null, value: Int? = null, version: Int? = null, creationdate: LocalDateTime? = null, updatedate: LocalDateTime? = null): this() {
+    constructor(batchId: Int? = null, key: String? = null, value: Int? = null, version: Int? = null, creationdate: LocalDateTime? = null, updatedate: LocalDateTime? = null): this() {
         this.batchId = batchId
         this.key = key
         this.value = value

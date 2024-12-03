@@ -1,5 +1,5 @@
--- Data for the table `office`
-insert into `office`.`office`(`office_code`, `city`, `phone`, `address_line_first`, `address_line_second`, `state`, `country`, `postal_code`, `territory`, `internal_budget`) values
+-- Data for the table "office"
+insert into "office"."office"("office_code", "city", "phone", "address_line_first", "address_line_second", "state", "country", "postal_code", "territory", "internal_budget") values
 
 ('1', 'San Francisco', '+1 650 219 4782', '100 Market Street', 'Suite 300', 'CA', 'USA', 'AZ934VB', 'NA', 90000),
 
@@ -29,4 +29,4 @@ insert into `office`.`office`(`office_code`, `city`, `phone`, `address_line_firs
 
 ('14', 'San Diego', '+1 222 4345 5553', '220 Ternary Street', 'Alio 73', 'CA', 'USA', 'AZ948VB', 'NA', 65000),
 
-('15', 'Springfield', '+1 0009 9000 777', '155 Market Place', 'Suite 107', 'MA', 'USA', 'XX521SS', 'NA', 55000) ON DUPLICATE KEY UPDATE `office_code`=`office_code`;
+('15', 'Springfield', '+1 0009 9000 777', '155 Market Place', 'Suite 107', 'MA', 'USA', 'XX521SS', 'NA', 55000) ON CONFLICT(office_code) DO NOTHING;

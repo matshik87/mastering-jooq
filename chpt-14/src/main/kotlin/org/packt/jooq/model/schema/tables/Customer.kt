@@ -23,9 +23,9 @@ import org.jooq.impl.Internal
 import org.jooq.impl.SQLDataType
 import org.jooq.impl.TableImpl
 import org.packt.jooq.model.schema.DefaultSchema
-import org.packt.jooq.model.schema.keys.CUSTOMER_EMPLOYEE_FK
-import org.packt.jooq.model.schema.keys.KEY_CUSTOMER_CUSTOMER_NAME_UK
-import org.packt.jooq.model.schema.keys.KEY_CUSTOMER_PRIMARY
+import org.packt.jooq.model.schema.keys.CUSTOMER_NAME_UK
+import org.packt.jooq.model.schema.keys.CUSTOMER_PK
+import org.packt.jooq.model.schema.keys.CUSTOMER__CUSTOMER_EMPLOYEE_FK
 import org.packt.jooq.model.schema.tables.records.CustomerRecord
 
 
@@ -95,7 +95,7 @@ open class Customer(
     /**
      * The column <code>customer.credit_limit</code>.
      */
-    val CREDIT_LIMIT: TableField<CustomerRecord, BigDecimal?> = createField(DSL.name("credit_limit"), SQLDataType.DECIMAL(10, 2), this, "")
+    val CREDIT_LIMIT: TableField<CustomerRecord, BigDecimal?> = createField(DSL.name("credit_limit"), SQLDataType.NUMERIC(10, 2).defaultValue(DSL.field(DSL.raw("NULL::numeric"), SQLDataType.NUMERIC)), this, "")
 
     /**
      * The column <code>customer.first_buy_date</code>.
@@ -123,9 +123,9 @@ open class Customer(
     constructor(child: Table<out Record>, key: ForeignKey<out Record, CustomerRecord>): this(Internal.createPathAlias(child, key), child, key, CUSTOMER, null)
     override fun getSchema(): Schema? = if (aliased()) null else DefaultSchema.DEFAULT_SCHEMA
     override fun getIdentity(): Identity<CustomerRecord, Long?> = super.getIdentity() as Identity<CustomerRecord, Long?>
-    override fun getPrimaryKey(): UniqueKey<CustomerRecord> = KEY_CUSTOMER_PRIMARY
-    override fun getUniqueKeys(): List<UniqueKey<CustomerRecord>> = listOf(KEY_CUSTOMER_CUSTOMER_NAME_UK)
-    override fun getReferences(): List<ForeignKey<CustomerRecord, *>> = listOf(CUSTOMER_EMPLOYEE_FK)
+    override fun getPrimaryKey(): UniqueKey<CustomerRecord> = CUSTOMER_PK
+    override fun getUniqueKeys(): List<UniqueKey<CustomerRecord>> = listOf(CUSTOMER_NAME_UK)
+    override fun getReferences(): List<ForeignKey<CustomerRecord, *>> = listOf(CUSTOMER__CUSTOMER_EMPLOYEE_FK)
 
     private lateinit var _employee: Employee
 
@@ -134,7 +134,7 @@ open class Customer(
      */
     fun employee(): Employee {
         if (!this::_employee.isInitialized)
-            _employee = Employee(this, CUSTOMER_EMPLOYEE_FK)
+            _employee = Employee(this, CUSTOMER__CUSTOMER_EMPLOYEE_FK)
 
         return _employee;
     }

@@ -23,8 +23,8 @@ import org.jooq.impl.Internal
 import org.jooq.impl.SQLDataType
 import org.jooq.impl.TableImpl
 import org.packt.jooq.model.schema.DefaultSchema
-import org.packt.jooq.model.schema.keys.KEY_PRODUCT_PRIMARY
-import org.packt.jooq.model.schema.keys.PRODUCT_PRODUCTLINE_FK
+import org.packt.jooq.model.schema.keys.PRODUCT_PK
+import org.packt.jooq.model.schema.keys.PRODUCT__PRODUCT_PRODUCTLINE_FK
 import org.packt.jooq.model.schema.tables.records.ProductRecord
 
 
@@ -69,12 +69,12 @@ open class Product(
     /**
      * The column <code>product.product_name</code>.
      */
-    val PRODUCT_NAME: TableField<ProductRecord, String?> = createField(DSL.name("product_name"), SQLDataType.VARCHAR(70), this, "")
+    val PRODUCT_NAME: TableField<ProductRecord, String?> = createField(DSL.name("product_name"), SQLDataType.VARCHAR(70).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "")
 
     /**
      * The column <code>product.product_line</code>.
      */
-    val PRODUCT_LINE: TableField<ProductRecord, String?> = createField(DSL.name("product_line"), SQLDataType.VARCHAR(50), this, "")
+    val PRODUCT_LINE: TableField<ProductRecord, String?> = createField(DSL.name("product_line"), SQLDataType.VARCHAR(50).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "")
 
     /**
      * The column <code>product.code</code>.
@@ -84,12 +84,12 @@ open class Product(
     /**
      * The column <code>product.product_scale</code>.
      */
-    val PRODUCT_SCALE: TableField<ProductRecord, String?> = createField(DSL.name("product_scale"), SQLDataType.VARCHAR(10), this, "")
+    val PRODUCT_SCALE: TableField<ProductRecord, String?> = createField(DSL.name("product_scale"), SQLDataType.VARCHAR(10).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "")
 
     /**
      * The column <code>product.product_vendor</code>.
      */
-    val PRODUCT_VENDOR: TableField<ProductRecord, String?> = createField(DSL.name("product_vendor"), SQLDataType.VARCHAR(50), this, "")
+    val PRODUCT_VENDOR: TableField<ProductRecord, String?> = createField(DSL.name("product_vendor"), SQLDataType.VARCHAR(50).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "")
 
     /**
      * The column <code>product.product_description</code>.
@@ -99,27 +99,24 @@ open class Product(
     /**
      * The column <code>product.quantity_in_stock</code>.
      */
-    val QUANTITY_IN_STOCK: TableField<ProductRecord, Int?> = createField(DSL.name("quantity_in_stock"), SQLDataType.INTEGER.defaultValue(DSL.inline("0", SQLDataType.INTEGER)), this, "")
+    val QUANTITY_IN_STOCK: TableField<ProductRecord, Int?> = createField(DSL.name("quantity_in_stock"), SQLDataType.INTEGER.defaultValue(DSL.field(DSL.raw("0"), SQLDataType.INTEGER)), this, "")
 
     /**
      * The column <code>product.buy_price</code>.
      */
-    val BUY_PRICE: TableField<ProductRecord, BigDecimal?> = createField(DSL.name("buy_price"), SQLDataType.DECIMAL(10, 2).nullable(false).defaultValue(DSL.inline("0.00", SQLDataType.DECIMAL)), this, "")
+    val BUY_PRICE: TableField<ProductRecord, BigDecimal?> = createField(DSL.name("buy_price"), SQLDataType.NUMERIC(10, 2).nullable(false).defaultValue(DSL.field(DSL.raw("0.0"), SQLDataType.NUMERIC)), this, "")
 
     /**
      * The column <code>product.msrp</code>.
      */
-    val MSRP: TableField<ProductRecord, BigDecimal?> = createField(DSL.name("msrp"), SQLDataType.DECIMAL(10, 2).nullable(false).defaultValue(DSL.inline("0.00", SQLDataType.DECIMAL)), this, "")
-
-    /**
-     * The column <code>product.specs</code>.
-     */
-    val SPECS: TableField<ProductRecord, String?> = createField(DSL.name("specs"), SQLDataType.CLOB, this, "")
+    val MSRP: TableField<ProductRecord, BigDecimal?> = createField(DSL.name("msrp"), SQLDataType.NUMERIC(10, 2).nullable(false).defaultValue(DSL.field(DSL.raw("0.0"), SQLDataType.NUMERIC)), this, "")
+    @Deprecated(message = "Unknown data type. If this is a qualified, user-defined type, it may have been excluded from code generation. If this is a built-in type, you can define an explicit org.jooq.Binding to specify how this type should be handled. Deprecation can be turned off using <deprecationOnUnknownTypes/> in your code generator configuration.")
+    val SPECS: TableField<ProductRecord, Any?> = createField(DSL.name("specs"), org.jooq.impl.DefaultDataType.getDefaultDataType("\"public\".\"hstore\""), this, "")
 
     /**
      * The column <code>product.product_uid</code>.
      */
-    val PRODUCT_UID: TableField<ProductRecord, Long?> = createField(DSL.name("product_uid"), SQLDataType.BIGINT.defaultValue(DSL.inline("10", SQLDataType.BIGINT)), this, "")
+    val PRODUCT_UID: TableField<ProductRecord, Long?> = createField(DSL.name("product_uid"), SQLDataType.BIGINT.defaultValue(DSL.field(DSL.raw("10"), SQLDataType.BIGINT)), this, "")
 
     private constructor(alias: Name, aliased: Table<ProductRecord>?): this(alias, null, null, aliased, null)
     private constructor(alias: Name, aliased: Table<ProductRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, aliased, parameters)
@@ -142,8 +139,8 @@ open class Product(
     constructor(child: Table<out Record>, key: ForeignKey<out Record, ProductRecord>): this(Internal.createPathAlias(child, key), child, key, PRODUCT, null)
     override fun getSchema(): Schema? = if (aliased()) null else DefaultSchema.DEFAULT_SCHEMA
     override fun getIdentity(): Identity<ProductRecord, Long?> = super.getIdentity() as Identity<ProductRecord, Long?>
-    override fun getPrimaryKey(): UniqueKey<ProductRecord> = KEY_PRODUCT_PRIMARY
-    override fun getReferences(): List<ForeignKey<ProductRecord, *>> = listOf(PRODUCT_PRODUCTLINE_FK)
+    override fun getPrimaryKey(): UniqueKey<ProductRecord> = PRODUCT_PK
+    override fun getReferences(): List<ForeignKey<ProductRecord, *>> = listOf(PRODUCT__PRODUCT_PRODUCTLINE_FK)
 
     private lateinit var _productline: Productline
 
@@ -152,7 +149,7 @@ open class Product(
      */
     fun productline(): Productline {
         if (!this::_productline.isInitialized)
-            _productline = Productline(this, PRODUCT_PRODUCTLINE_FK)
+            _productline = Productline(this, PRODUCT__PRODUCT_PRODUCTLINE_FK)
 
         return _productline;
     }

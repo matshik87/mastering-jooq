@@ -8,6 +8,7 @@ import kotlin.collections.List
 
 import org.jooq.Field
 import org.jooq.ForeignKey
+import org.jooq.Identity
 import org.jooq.Name
 import org.jooq.Record
 import org.jooq.Schema
@@ -20,9 +21,9 @@ import org.jooq.impl.Internal
 import org.jooq.impl.SQLDataType
 import org.jooq.impl.TableImpl
 import org.packt.jooq.model.schema.DefaultSchema
-import org.packt.jooq.model.schema.keys.EMPLOYEE_EMPLOYEE_FK
-import org.packt.jooq.model.schema.keys.EMPLOYEE_OFFICE_FK
-import org.packt.jooq.model.schema.keys.KEY_EMPLOYEE_PRIMARY
+import org.packt.jooq.model.schema.keys.EMPLOYEE_PK
+import org.packt.jooq.model.schema.keys.EMPLOYEE__EMPLOYEE_EMPLOYEE_FK
+import org.packt.jooq.model.schema.keys.EMPLOYEE__EMPLOYEE_OFFICE_FK
 import org.packt.jooq.model.schema.tables.records.EmployeeRecord
 
 
@@ -62,7 +63,7 @@ open class Employee(
     /**
      * The column <code>employee.employee_number</code>.
      */
-    val EMPLOYEE_NUMBER: TableField<EmployeeRecord, Long?> = createField(DSL.name("employee_number"), SQLDataType.BIGINT.nullable(false), this, "")
+    val EMPLOYEE_NUMBER: TableField<EmployeeRecord, Long?> = createField(DSL.name("employee_number"), SQLDataType.BIGINT.nullable(false).identity(true), this, "")
 
     /**
      * The column <code>employee.last_name</code>.
@@ -112,12 +113,12 @@ open class Employee(
     /**
      * The column <code>employee.employee_of_year</code>.
      */
-    val EMPLOYEE_OF_YEAR: TableField<EmployeeRecord, String?> = createField(DSL.name("employee_of_year"), SQLDataType.VARCHAR(500), this, "")
+    val EMPLOYEE_OF_YEAR: TableField<EmployeeRecord, String?> = createField(DSL.name("employee_of_year"), SQLDataType.VARCHAR(500).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "")
 
     /**
      * The column <code>employee.monthly_bonus</code>.
      */
-    val MONTHLY_BONUS: TableField<EmployeeRecord, String?> = createField(DSL.name("monthly_bonus"), SQLDataType.VARCHAR(500), this, "")
+    val MONTHLY_BONUS: TableField<EmployeeRecord, String?> = createField(DSL.name("monthly_bonus"), SQLDataType.VARCHAR(500).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "")
 
     private constructor(alias: Name, aliased: Table<EmployeeRecord>?): this(alias, null, null, aliased, null)
     private constructor(alias: Name, aliased: Table<EmployeeRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, aliased, parameters)
@@ -139,8 +140,9 @@ open class Employee(
 
     constructor(child: Table<out Record>, key: ForeignKey<out Record, EmployeeRecord>): this(Internal.createPathAlias(child, key), child, key, EMPLOYEE, null)
     override fun getSchema(): Schema? = if (aliased()) null else DefaultSchema.DEFAULT_SCHEMA
-    override fun getPrimaryKey(): UniqueKey<EmployeeRecord> = KEY_EMPLOYEE_PRIMARY
-    override fun getReferences(): List<ForeignKey<EmployeeRecord, *>> = listOf(EMPLOYEE_OFFICE_FK, EMPLOYEE_EMPLOYEE_FK)
+    override fun getIdentity(): Identity<EmployeeRecord, Long?> = super.getIdentity() as Identity<EmployeeRecord, Long?>
+    override fun getPrimaryKey(): UniqueKey<EmployeeRecord> = EMPLOYEE_PK
+    override fun getReferences(): List<ForeignKey<EmployeeRecord, *>> = listOf(EMPLOYEE__EMPLOYEE_OFFICE_FK, EMPLOYEE__EMPLOYEE_EMPLOYEE_FK)
 
     private lateinit var _office: Office
     private lateinit var _employee: Employee
@@ -150,7 +152,7 @@ open class Employee(
      */
     fun office(): Office {
         if (!this::_office.isInitialized)
-            _office = Office(this, EMPLOYEE_OFFICE_FK)
+            _office = Office(this, EMPLOYEE__EMPLOYEE_OFFICE_FK)
 
         return _office;
     }
@@ -163,7 +165,7 @@ open class Employee(
      */
     fun employee(): Employee {
         if (!this::_employee.isInitialized)
-            _employee = Employee(this, EMPLOYEE_EMPLOYEE_FK)
+            _employee = Employee(this, EMPLOYEE__EMPLOYEE_EMPLOYEE_FK)
 
         return _employee;
     }

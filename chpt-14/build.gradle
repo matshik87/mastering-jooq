@@ -16,7 +16,8 @@ dependencies {
     implementation "org.springframework.boot:spring-boot-starter-web"
     implementation "org.springframework.boot:spring-boot-starter-validation"
     implementation "org.liquibase:liquibase-core"
-    jooqGenerator "com.mysql:mysql-connector-j"
+    implementation 'org.postgresql:postgresql:42.5.6'
+    jooqGenerator 'org.postgresql:postgresql:42.5.6'
     jooqGenerator "org.jooq:jooq-meta-extensions:$jooqVersion"
     implementation 'com.vividsolutions:jts:1.13'
     implementation 'jakarta.persistence:jakarta.persistence-api:3.0.0'
@@ -42,15 +43,15 @@ jooq {
             generationTool {
                 logging = org.jooq.meta.jaxb.Logging.WARN
                 jdbc {
-                    driver = 'com.mysql.cj.jdbc.Driver'
-                    url = 'jdbc:mysql://localhost:3306/office'
+                    driver = 'org.postgresql.Driver'
+                    url = 'jdbc:postgresql://localhost:5432/office'
                     user = '****'
                     password = '*****'
                 }
                 generator {
                     name = 'org.jooq.codegen.KotlinGenerator'
                     database {
-                        name = 'org.jooq.meta.mysql.MySQLDatabase'
+                        name = 'org.jooq.meta.postgres.PostgresDatabase'
                         includes = '.*'
                         excludes = 'DATABASECHANGELOG|DATABASECHANGELOGLOCK'
                         inputSchema = 'office'

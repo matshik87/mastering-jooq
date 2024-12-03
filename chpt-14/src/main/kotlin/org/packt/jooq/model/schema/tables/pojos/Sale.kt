@@ -15,17 +15,17 @@ import java.io.Serializable
  */
 @Suppress("UNCHECKED_CAST")
 data class Sale(
-        var saleId: Long? = null,
-        var fiscalYear: Int? = null,
-        var sale: Double? = null,
-        var employeeNumber: Long? = null,
-        var hot: Byte? = null,
-        var rate: RateTypes? = null,
-        var vat: VatTypes? = null,
-        var fiscalMonth: Int? = null,
-        var revenueGrowth: Double? = null,
-        var trend: Trends? = null
-) : Serializable {
+    var saleId: Long? = null,
+    var fiscalYear: Int? = null,
+    var sale: Double? = null,
+    var employeeNumber: Long? = null,
+    var hot: Boolean? = null,
+    var rate: RateTypes? = null,
+    var vat: VatTypes? = null,
+    var fiscalMonth: Int? = null,
+    var revenueGrowth: Double? = null,
+    var trend: Trends? = null
+): Serializable {
 
 
     override fun equals(other: Any?): Boolean {

@@ -8,6 +8,7 @@ import kotlin.collections.List
 
 import org.jooq.Field
 import org.jooq.ForeignKey
+import org.jooq.Identity
 import org.jooq.Name
 import org.jooq.Record
 import org.jooq.Schema
@@ -20,9 +21,9 @@ import org.jooq.impl.Internal
 import org.jooq.impl.SQLDataType
 import org.jooq.impl.TableImpl
 import org.packt.jooq.model.schema.DefaultSchema
-import org.packt.jooq.model.schema.keys.CUSTOMERDETAIL_CUSTOMER_FK
-import org.packt.jooq.model.schema.keys.KEY_CUSTOMERDETAIL_CUSTOMERDETAIL_ADDRESS_LINE_FIRST_UK
-import org.packt.jooq.model.schema.keys.KEY_CUSTOMERDETAIL_PRIMARY
+import org.packt.jooq.model.schema.keys.CUSTOMERDETAIL_ADDRESS_LINE_FIRST_UK
+import org.packt.jooq.model.schema.keys.CUSTOMERDETAIL_PK
+import org.packt.jooq.model.schema.keys.CUSTOMERDETAIL__CUSTOMERDETAIL_CUSTOMER_FK
 import org.packt.jooq.model.schema.tables.records.CustomerdetailRecord
 
 
@@ -62,7 +63,7 @@ open class Customerdetail(
     /**
      * The column <code>customerdetail.customer_number</code>.
      */
-    val CUSTOMER_NUMBER: TableField<CustomerdetailRecord, Long?> = createField(DSL.name("customer_number"), SQLDataType.BIGINT.nullable(false), this, "")
+    val CUSTOMER_NUMBER: TableField<CustomerdetailRecord, Long?> = createField(DSL.name("customer_number"), SQLDataType.BIGINT.nullable(false).identity(true), this, "")
 
     /**
      * The column <code>customerdetail.address_line_first</code>.
@@ -72,27 +73,27 @@ open class Customerdetail(
     /**
      * The column <code>customerdetail.address_line_second</code>.
      */
-    val ADDRESS_LINE_SECOND: TableField<CustomerdetailRecord, String?> = createField(DSL.name("address_line_second"), SQLDataType.VARCHAR(50), this, "")
+    val ADDRESS_LINE_SECOND: TableField<CustomerdetailRecord, String?> = createField(DSL.name("address_line_second"), SQLDataType.VARCHAR(50).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "")
 
     /**
      * The column <code>customerdetail.city</code>.
      */
-    val CITY: TableField<CustomerdetailRecord, String?> = createField(DSL.name("city"), SQLDataType.VARCHAR(50), this, "")
+    val CITY: TableField<CustomerdetailRecord, String?> = createField(DSL.name("city"), SQLDataType.VARCHAR(50).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "")
 
     /**
      * The column <code>customerdetail.state</code>.
      */
-    val STATE: TableField<CustomerdetailRecord, String?> = createField(DSL.name("state"), SQLDataType.VARCHAR(50), this, "")
+    val STATE: TableField<CustomerdetailRecord, String?> = createField(DSL.name("state"), SQLDataType.VARCHAR(50).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "")
 
     /**
      * The column <code>customerdetail.postal_code</code>.
      */
-    val POSTAL_CODE: TableField<CustomerdetailRecord, String?> = createField(DSL.name("postal_code"), SQLDataType.VARCHAR(15), this, "")
+    val POSTAL_CODE: TableField<CustomerdetailRecord, String?> = createField(DSL.name("postal_code"), SQLDataType.VARCHAR(15).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "")
 
     /**
      * The column <code>customerdetail.country</code>.
      */
-    val COUNTRY: TableField<CustomerdetailRecord, String?> = createField(DSL.name("country"), SQLDataType.VARCHAR(50), this, "")
+    val COUNTRY: TableField<CustomerdetailRecord, String?> = createField(DSL.name("country"), SQLDataType.VARCHAR(50).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "")
 
     private constructor(alias: Name, aliased: Table<CustomerdetailRecord>?): this(alias, null, null, aliased, null)
     private constructor(alias: Name, aliased: Table<CustomerdetailRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, aliased, parameters)
@@ -114,9 +115,10 @@ open class Customerdetail(
 
     constructor(child: Table<out Record>, key: ForeignKey<out Record, CustomerdetailRecord>): this(Internal.createPathAlias(child, key), child, key, CUSTOMERDETAIL, null)
     override fun getSchema(): Schema? = if (aliased()) null else DefaultSchema.DEFAULT_SCHEMA
-    override fun getPrimaryKey(): UniqueKey<CustomerdetailRecord> = KEY_CUSTOMERDETAIL_PRIMARY
-    override fun getUniqueKeys(): List<UniqueKey<CustomerdetailRecord>> = listOf(KEY_CUSTOMERDETAIL_CUSTOMERDETAIL_ADDRESS_LINE_FIRST_UK)
-    override fun getReferences(): List<ForeignKey<CustomerdetailRecord, *>> = listOf(CUSTOMERDETAIL_CUSTOMER_FK)
+    override fun getIdentity(): Identity<CustomerdetailRecord, Long?> = super.getIdentity() as Identity<CustomerdetailRecord, Long?>
+    override fun getPrimaryKey(): UniqueKey<CustomerdetailRecord> = CUSTOMERDETAIL_PK
+    override fun getUniqueKeys(): List<UniqueKey<CustomerdetailRecord>> = listOf(CUSTOMERDETAIL_ADDRESS_LINE_FIRST_UK)
+    override fun getReferences(): List<ForeignKey<CustomerdetailRecord, *>> = listOf(CUSTOMERDETAIL__CUSTOMERDETAIL_CUSTOMER_FK)
 
     private lateinit var _customer: Customer
 
@@ -125,7 +127,7 @@ open class Customerdetail(
      */
     fun customer(): Customer {
         if (!this::_customer.isInitialized)
-            _customer = Customer(this, CUSTOMERDETAIL_CUSTOMER_FK)
+            _customer = Customer(this, CUSTOMERDETAIL__CUSTOMERDETAIL_CUSTOMER_FK)
 
         return _customer;
     }

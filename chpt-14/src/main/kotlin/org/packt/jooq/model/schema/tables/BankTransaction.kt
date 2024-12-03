@@ -28,8 +28,8 @@ import org.packt.jooq.model.bank.transactions.TransactionStatus
 import org.packt.jooq.model.converters.BankTransactionConverter
 import org.packt.jooq.model.converters.CardTypeConverter
 import org.packt.jooq.model.schema.DefaultSchema
-import org.packt.jooq.model.schema.keys.BANK_TRANSACTION_CUSTOMER_FK
-import org.packt.jooq.model.schema.keys.KEY_BANK_TRANSACTION_PRIMARY
+import org.packt.jooq.model.schema.keys.BANK_TRANSACTION_PK
+import org.packt.jooq.model.schema.keys.BANK_TRANSACTION__BANK_TRANSACTION_CUSTOMER_FK
 import org.packt.jooq.model.schema.tables.records.BankTransactionRecord
 
 
@@ -86,12 +86,12 @@ open class BankTransaction(
     /**
      * The column <code>bank_transaction.transfer_amount</code>.
      */
-    val TRANSFER_AMOUNT: TableField<BankTransactionRecord, BigDecimal?> = createField(DSL.name("transfer_amount"), SQLDataType.DECIMAL(10, 2).nullable(false), this, "")
+    val TRANSFER_AMOUNT: TableField<BankTransactionRecord, BigDecimal?> = createField(DSL.name("transfer_amount"), SQLDataType.NUMERIC(10, 2).nullable(false), this, "")
 
     /**
      * The column <code>bank_transaction.caching_date</code>.
      */
-    val CACHING_DATE: TableField<BankTransactionRecord, LocalDateTime?> = createField(DSL.name("caching_date"), SQLDataType.LOCALDATETIME(0).nullable(false).defaultValue(DSL.field(DSL.raw("CURRENT_TIMESTAMP"), SQLDataType.LOCALDATETIME)), this, "")
+    val CACHING_DATE: TableField<BankTransactionRecord, LocalDateTime?> = createField(DSL.name("caching_date"), SQLDataType.LOCALDATETIME(6).nullable(false).defaultValue(DSL.field(DSL.raw("now()"), SQLDataType.LOCALDATETIME)), this, "")
 
     /**
      * The column <code>bank_transaction.customer_number</code>.
@@ -111,7 +111,7 @@ open class BankTransaction(
     /**
      * The column <code>bank_transaction.status</code>.
      */
-    val STATUS: TableField<BankTransactionRecord, TransactionStatus?> = createField(DSL.name("status"), SQLDataType.VARCHAR(50).nullable(false).defaultValue(DSL.inline("SUCCESS", SQLDataType.VARCHAR)), this, "", TRANSACTION_STATUS_CONVERTER)
+    val STATUS: TableField<BankTransactionRecord, TransactionStatus?> = createField(DSL.name("status"), SQLDataType.VARCHAR(50).nullable(false).defaultValue(DSL.field(DSL.raw("'SUCCESS'::character varying"), SQLDataType.VARCHAR)), this, "", TRANSACTION_STATUS_CONVERTER)
 
     private constructor(alias: Name, aliased: Table<BankTransactionRecord>?): this(alias, null, null, aliased, null)
     private constructor(alias: Name, aliased: Table<BankTransactionRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, aliased, parameters)
@@ -134,8 +134,8 @@ open class BankTransaction(
     constructor(child: Table<out Record>, key: ForeignKey<out Record, BankTransactionRecord>): this(Internal.createPathAlias(child, key), child, key, BANK_TRANSACTION, null)
     override fun getSchema(): Schema? = if (aliased()) null else DefaultSchema.DEFAULT_SCHEMA
     override fun getIdentity(): Identity<BankTransactionRecord, Long?> = super.getIdentity() as Identity<BankTransactionRecord, Long?>
-    override fun getPrimaryKey(): UniqueKey<BankTransactionRecord> = KEY_BANK_TRANSACTION_PRIMARY
-    override fun getReferences(): List<ForeignKey<BankTransactionRecord, *>> = listOf(BANK_TRANSACTION_CUSTOMER_FK)
+    override fun getPrimaryKey(): UniqueKey<BankTransactionRecord> = BANK_TRANSACTION_PK
+    override fun getReferences(): List<ForeignKey<BankTransactionRecord, *>> = listOf(BANK_TRANSACTION__BANK_TRANSACTION_CUSTOMER_FK)
 
     private lateinit var _payment: Payment
 
@@ -144,7 +144,7 @@ open class BankTransaction(
      */
     fun payment(): Payment {
         if (!this::_payment.isInitialized)
-            _payment = Payment(this, BANK_TRANSACTION_CUSTOMER_FK)
+            _payment = Payment(this, BANK_TRANSACTION__BANK_TRANSACTION_CUSTOMER_FK)
 
         return _payment;
     }

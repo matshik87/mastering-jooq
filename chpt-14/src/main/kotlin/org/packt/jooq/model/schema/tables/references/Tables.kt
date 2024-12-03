@@ -42,7 +42,7 @@ val BATCH_WARS: BatchWars = BatchWars.BATCH_WARS
 val CUSTOMER: Customer = Customer.CUSTOMER
 
 /**
- * VIEW
+ * The table <code>customer_master</code>.
  */
 val CUSTOMER_MASTER: CustomerMaster = CustomerMaster.CUSTOMER_MASTER
 
@@ -77,7 +77,7 @@ val OFFICE: Office = Office.OFFICE
 val OFFICE_HAS_MANAGER: OfficeHasManager = OfficeHasManager.OFFICE_HAS_MANAGER
 
 /**
- * VIEW
+ * The table <code>office_master</code>.
  */
 val OFFICE_MASTER: OfficeMaster = OfficeMaster.OFFICE_MASTER
 
@@ -102,7 +102,7 @@ val PAYMENT: Payment = Payment.PAYMENT
 val PRODUCT: Product = Product.PRODUCT
 
 /**
- * VIEW
+ * The table <code>product_master</code>.
  */
 val PRODUCT_MASTER: ProductMaster = ProductMaster.PRODUCT_MASTER
 
