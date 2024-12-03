@@ -105,4 +105,7 @@ class SalesController(val repository: SalesRepository) {
 
     @GetMapping("cet2")
     fun cet2(): Unit = repository.cetWithTable()
+
+    @GetMapping("cet3")
+    fun cet3(): Unit = repository.cteAsInsert()
 }

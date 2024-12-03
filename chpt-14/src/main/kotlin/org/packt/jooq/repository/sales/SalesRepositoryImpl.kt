@@ -346,21 +346,22 @@ class SalesRepositoryImpl(private val context: DSLContext) :
                 .`as`(
                     DSL.insertInto(
                         DSL.table(DSL.name(schema, tmpSale)),
+                        DSL.field(DSL.name(schema, tmpSale, "sale_id"), Int::class.java),
                         DSL.field(DSL.name(schema, tmpSale, "fiscal_year"), Int::class.java),
                         DSL.field(DSL.name(schema, tmpSale, "sale"), Double::class.java),
                         DSL.field(DSL.name(schema, tmpSale, "employee_number"), Long::class.java),
                         DSL.field(DSL.name(schema, tmpSale, "fiscal_month"), Int::class.java),
                         DSL.field(DSL.name(schema, tmpSale, "revenue_growth"), Double::class.java)
                     )
-                        .values(2005, 1250.55, 1504L, 1, 0.0)
+                        .values(0,2005, 1250.55, 1504L, 1, 0.0)
                         //mysql does not support returning on insert
                         .returningResult(DSL.field(DSL.name(tmpSale, saleId), Long::class.java))
-                ).selectFrom(DSL.name(schema, tmpCte)).fetch()
+                ).selectFrom(DSL.name(tmpCte)).fetch()
                 .forEach { logger.info("Result {}", it) }
         }
 
         context.transaction { transactional ->
-            DSL.using(transactional).dropTableIfExists(DSL.name(schema, tmpSale))
+            DSL.using(transactional).dropTableIfExists(DSL.name(schema, tmpSale)).execute()
         }
     }
 
