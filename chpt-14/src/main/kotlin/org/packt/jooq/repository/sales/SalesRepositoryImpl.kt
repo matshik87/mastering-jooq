@@ -327,6 +327,8 @@ class SalesRepositoryImpl(private val context: DSLContext) :
                     )
                 ).execute()
 
+            DSL.using(transactional).select(DSL.asterisk()).from(tmpTableName)
+                .fetch().forEach { logger.info("result: {}", it) }
             DSL.using(transactional).dropTableIfExists(tmpTableName).execute()
         }
     }
