@@ -355,7 +355,7 @@ class SalesRepositoryImpl(private val context: DSLContext) :
                         DSL.field(DSL.name(schema, tmpSale, "fiscal_month"), Int::class.java),
                         DSL.field(DSL.name(schema, tmpSale, "revenue_growth"), Double::class.java)
                     )
-                        .values(0,2005, 1250.55, 1504L, 1, 0.0)
+                        .values(0, 2005, 1250.55, 1504L, 1, 0.0)
                         //mysql does not support returning on insert
                         .returningResult(DSL.field(DSL.name(tmpSale, saleId), Long::class.java))
                 ).selectFrom(DSL.name(tmpCte)).fetch()
@@ -364,6 +364,31 @@ class SalesRepositoryImpl(private val context: DSLContext) :
 
         context.transaction { transactional ->
             DSL.using(transactional).dropTableIfExists(DSL.name(schema, tmpSale)).execute()
+        }
+    }
+
+    override fun getResultFromCte(): Unit {
+        context.transaction { transactional ->
+            val table = "cte"
+            val tmpSales = DSL.table(DSL.name("office", "sale_copy"))
+            DSL.using(transactional).with(table, "sale_idik", "employee_nbr")
+                .`as`(
+                    DSL.insertInto(
+                        tmpSales,
+                        DSL.field(DSL.name("fiscal_year"), Long::class.java),
+                        DSL.field(DSL.name("sale"), Double::class.java),
+                        DSL.field(DSL.name("employee_number"), Long::class.java),
+                        DSL.field(DSL.name("fiscal_month"), Int::class.java),
+                        DSL.field(DSL.name("revenue_growth"), Double::class.java)
+                    ).values(2005, 1250.55, 1504L, 1, 0.0)
+                        .returningResult(
+                            DSL.field(DSL.name("sale_id"), Long::class.java),
+                            DSL.field(DSL.name("employee_number"), Long::class.java)
+                        )
+                )
+                .selectFrom(DSL.name(table))
+                .fetch()
+                .forEach { logger.info("Result $it") }
         }
     }
 
