@@ -24,6 +24,8 @@ import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
 import java.math.BigDecimal
+import java.time.OffsetDateTime
+import java.time.ZonedDateTime
 
 @Repository
 class ProductRepositoryImpl(private val context: DSLContext) :
@@ -498,5 +500,61 @@ class ProductRepositoryImpl(private val context: DSLContext) :
 
     override fun getId(instance: Product?): Long? {
         return instance?.productId
+    }
+
+    override fun cetProduct(): Unit {
+        val officeSchema = "office"
+        val tmpProduct = "tmp_product"
+        val productId = "product_id"
+        val buyPrice = "buy_price"
+        val updatedField = "updated"
+        val temporalTable = DSL.table(DSL.name(officeSchema, tmpProduct))
+        context.transaction { transactional ->
+            DSL.using(transactional).createTableIfNotExists(temporalTable)
+                .column(productId, SQLDataType.BIGINT)
+                .column(buyPrice, SQLDataType.DECIMAL(10, 2))
+                .column("new", SQLDataType.VARCHAR(5))
+                .column(updatedField, SQLDataType.TIMESTAMPWITHTIMEZONE)
+                .`as`(
+                    DSL.select(
+                        PRODUCT.PRODUCT_ID, PRODUCT.BUY_PRICE, DSL.inline("?"),
+                        DSL.inline(null, SQLDataType.TIMESTAMPWITHTIMEZONE)
+                    ).from(PRODUCT)
+                )
+                .withData()
+                .execute()
+        }
+
+        context.transaction { transactional ->
+            val maxBuyPrice = "max_buy_price"
+            val cteTable = "product_cte"
+            val cteTableObject = DSL.table(cteTable)
+            DSL.using(transactional)
+                .with(cteTableObject.name, productId, maxBuyPrice)
+                .`as`(
+                    DSL.select(ORDERDETAIL.PRODUCT_ID, DSL.max(ORDERDETAIL.PRICE_EACH))
+                        .from(ORDERDETAIL)
+                        .groupBy(ORDERDETAIL.PRODUCT_ID)
+                ).update(temporalTable)
+                .set(DSL.field(DSL.name(buyPrice), BigDecimal::class.java), DSL.field(maxBuyPrice, BigDecimal::class.java))
+           /*     .set(DSL.field(buyPrice), DSL.coalesce(
+                        DSL.field(
+                            DSL.select(DSL.field(DSL.name(maxBuyPrice), BigDecimal::class.java))
+                                .from(cteTableObject)
+                                .where(
+                                    cteTableObject.field(productId, Long::class.java)
+                                        ?.eq(temporalTable.field(productId, Long::class.java))
+                                )
+                        )
+                    )
+                )*/
+                .set(DSL.field("new", String::class.java), "yes")
+                .set(DSL.field(updatedField, OffsetDateTime::class.java), OffsetDateTime.now())
+                .from(cteTableObject)
+                .where(
+                    DSL.field(DSL.name(tmpProduct, productId), Long::class.java).eq(DSL.field(DSL.name(cteTable, productId), Long::class.java))
+                )
+                .execute()
+        }
     }
 }
