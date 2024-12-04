@@ -14,6 +14,7 @@ import org.packt.jooq.model.schema.tables.Customer
 import org.packt.jooq.model.schema.tables.Customerdetail
 import org.packt.jooq.model.schema.tables.Department
 import org.packt.jooq.model.schema.tables.Employee
+import org.packt.jooq.model.schema.tables.EmployeeStatus
 import org.packt.jooq.model.schema.tables.Manager
 import org.packt.jooq.model.schema.tables.Office
 import org.packt.jooq.model.schema.tables.OfficeHasManager
@@ -31,6 +32,7 @@ import org.packt.jooq.model.schema.tables.records.CustomerRecord
 import org.packt.jooq.model.schema.tables.records.CustomerdetailRecord
 import org.packt.jooq.model.schema.tables.records.DepartmentRecord
 import org.packt.jooq.model.schema.tables.records.EmployeeRecord
+import org.packt.jooq.model.schema.tables.records.EmployeeStatusRecord
 import org.packt.jooq.model.schema.tables.records.ManagerRecord
 import org.packt.jooq.model.schema.tables.records.OfficeHasManagerRecord
 import org.packt.jooq.model.schema.tables.records.OfficeMasterRecord
@@ -58,6 +60,7 @@ val CUSTOMERDETAIL_PK: UniqueKey<CustomerdetailRecord> = Internal.createUniqueKe
 val DEPARTMENT_CODE_UK: UniqueKey<DepartmentRecord> = Internal.createUniqueKey(Department.DEPARTMENT, DSL.name("department_code_uk"), arrayOf(Department.DEPARTMENT.CODE), true)
 val DEPARTMENT_PK: UniqueKey<DepartmentRecord> = Internal.createUniqueKey(Department.DEPARTMENT, DSL.name("department_pk"), arrayOf(Department.DEPARTMENT.DEPARTMENT_ID), true)
 val EMPLOYEE_PK: UniqueKey<EmployeeRecord> = Internal.createUniqueKey(Employee.EMPLOYEE, DSL.name("employee_pk"), arrayOf(Employee.EMPLOYEE.EMPLOYEE_NUMBER), true)
+val ID_PK: UniqueKey<EmployeeStatusRecord> = Internal.createUniqueKey(EmployeeStatus.EMPLOYEE_STATUS, DSL.name("id_pk"), arrayOf(EmployeeStatus.EMPLOYEE_STATUS.ID), true)
 val MANAGER_PK: UniqueKey<ManagerRecord> = Internal.createUniqueKey(Manager.MANAGER, DSL.name("manager_pk"), arrayOf(Manager.MANAGER.MANAGER_ID), true)
 val OFFICE_PK: UniqueKey<OfficeRecord> = Internal.createUniqueKey(Office.OFFICE, DSL.name("office_pk"), arrayOf(Office.OFFICE.OFFICE_CODE), true)
 val OFFICE_POSTAL_CODE_UK: UniqueKey<OfficeRecord> = Internal.createUniqueKey(Office.OFFICE, DSL.name("office_postal_code_uk"), arrayOf(Office.OFFICE.POSTAL_CODE), true)
@@ -84,6 +87,7 @@ val CUSTOMERDETAIL__CUSTOMERDETAIL_CUSTOMER_FK: ForeignKey<CustomerdetailRecord,
 val DEPARTMENT__DEPARTMENT_OFFICE_FK: ForeignKey<DepartmentRecord, OfficeRecord> = Internal.createForeignKey(Department.DEPARTMENT, DSL.name("department_office_fk"), arrayOf(Department.DEPARTMENT.OFFICE_CODE), org.packt.jooq.model.schema.keys.OFFICE_PK, arrayOf(Office.OFFICE.OFFICE_CODE), true)
 val EMPLOYEE__EMPLOYEE_EMPLOYEE_FK: ForeignKey<EmployeeRecord, EmployeeRecord> = Internal.createForeignKey(Employee.EMPLOYEE, DSL.name("employee_employee_fk"), arrayOf(Employee.EMPLOYEE.REPORTS_TO), org.packt.jooq.model.schema.keys.EMPLOYEE_PK, arrayOf(Employee.EMPLOYEE.EMPLOYEE_NUMBER), true)
 val EMPLOYEE__EMPLOYEE_OFFICE_FK: ForeignKey<EmployeeRecord, OfficeRecord> = Internal.createForeignKey(Employee.EMPLOYEE, DSL.name("employee_office_fk"), arrayOf(Employee.EMPLOYEE.OFFICE_CODE), org.packt.jooq.model.schema.keys.OFFICE_PK, arrayOf(Office.OFFICE.OFFICE_CODE), true)
+val EMPLOYEE_STATUS__EMPLOYEE_STATUS_EMPLOYEE_FK: ForeignKey<EmployeeStatusRecord, EmployeeRecord> = Internal.createForeignKey(EmployeeStatus.EMPLOYEE_STATUS, DSL.name("employee_status_employee_fk"), arrayOf(EmployeeStatus.EMPLOYEE_STATUS.EMPLOYEE_NUMBER), org.packt.jooq.model.schema.keys.EMPLOYEE_PK, arrayOf(Employee.EMPLOYEE.EMPLOYEE_NUMBER), true)
 val OFFICE_HAS_MANAGER__MANAGER_FK: ForeignKey<OfficeHasManagerRecord, ManagerRecord> = Internal.createForeignKey(OfficeHasManager.OFFICE_HAS_MANAGER, DSL.name("manager_fk"), arrayOf(OfficeHasManager.OFFICE_HAS_MANAGER.MANAGERS_MANAGER_ID), org.packt.jooq.model.schema.keys.MANAGER_PK, arrayOf(Manager.MANAGER.MANAGER_ID), true)
 val OFFICE_HAS_MANAGER__OFFICE_FK: ForeignKey<OfficeHasManagerRecord, OfficeRecord> = Internal.createForeignKey(OfficeHasManager.OFFICE_HAS_MANAGER, DSL.name("office_fk"), arrayOf(OfficeHasManager.OFFICE_HAS_MANAGER.OFFICES_OFFICE_CODE), org.packt.jooq.model.schema.keys.OFFICE_PK, arrayOf(Office.OFFICE.OFFICE_CODE), true)
 val ORDER__ORDER_CUSTOMER_FK: ForeignKey<OrderRecord, CustomerRecord> = Internal.createForeignKey(Order.ORDER, DSL.name("order_customer_fk"), arrayOf(Order.ORDER.CUSTOMER_NUMBER), org.packt.jooq.model.schema.keys.CUSTOMER_PK, arrayOf(Customer.CUSTOMER.CUSTOMER_NUMBER), true)

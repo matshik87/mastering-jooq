@@ -62,6 +62,11 @@ val PAYMENT_SEQ: Sequence<Long> = Internal.createSequence("payment_seq", Default
 val PRODUCT_SEQ: Sequence<Long> = Internal.createSequence("product_seq", DefaultSchema.DEFAULT_SCHEMA, SQLDataType.BIGINT.nullable(false), 111, null, null, null, true, null)
 
 /**
+ * The sequence <code>sale_cpy_seq</code>
+ */
+val SALE_CPY_SEQ: Sequence<Long> = Internal.createSequence("sale_cpy_seq", DefaultSchema.DEFAULT_SCHEMA, SQLDataType.BIGINT.nullable(false), 26, null, null, null, true, null)
+
+/**
  * The sequence <code>sale_seq</code>
  */
 val SALE_SEQ: Sequence<Long> = Internal.createSequence("sale_seq", DefaultSchema.DEFAULT_SCHEMA, SQLDataType.BIGINT.nullable(false), 26, null, null, null, true, null)

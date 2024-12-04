@@ -11,6 +11,7 @@ import org.packt.jooq.model.schema.tables.CustomerMaster
 import org.packt.jooq.model.schema.tables.Customerdetail
 import org.packt.jooq.model.schema.tables.Department
 import org.packt.jooq.model.schema.tables.Employee
+import org.packt.jooq.model.schema.tables.EmployeeStatus
 import org.packt.jooq.model.schema.tables.Manager
 import org.packt.jooq.model.schema.tables.Office
 import org.packt.jooq.model.schema.tables.OfficeHasManager
@@ -22,6 +23,8 @@ import org.packt.jooq.model.schema.tables.Product
 import org.packt.jooq.model.schema.tables.ProductMaster
 import org.packt.jooq.model.schema.tables.Productline
 import org.packt.jooq.model.schema.tables.Sale
+import org.packt.jooq.model.schema.tables.SaleCopy
+import org.packt.jooq.model.schema.tables.TmpProduct
 import org.packt.jooq.model.schema.tables.Token
 
 
@@ -60,6 +63,11 @@ val DEPARTMENT: Department = Department.DEPARTMENT
  * The table <code>employee</code>.
  */
 val EMPLOYEE: Employee = Employee.EMPLOYEE
+
+/**
+ * The table <code>employee_status</code>.
+ */
+val EMPLOYEE_STATUS: EmployeeStatus = EmployeeStatus.EMPLOYEE_STATUS
 
 /**
  * The table <code>manager</code>.
@@ -115,6 +123,16 @@ val PRODUCTLINE: Productline = Productline.PRODUCTLINE
  * The table <code>sale</code>.
  */
 val SALE: Sale = Sale.SALE
+
+/**
+ * The table <code>sale_copy</code>.
+ */
+val SALE_COPY: SaleCopy = SaleCopy.SALE_COPY
+
+/**
+ * The table <code>tmp_product</code>.
+ */
+val TMP_PRODUCT: TmpProduct = TmpProduct.TMP_PRODUCT
 
 /**
  * The table <code>token</code>.

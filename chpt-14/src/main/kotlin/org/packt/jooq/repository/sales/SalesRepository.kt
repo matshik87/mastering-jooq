@@ -28,4 +28,5 @@ interface SalesRepository {
     fun cetWithTable(): Unit
     fun cteAsInsert(): Unit
     fun getResultFromCte(): Unit
+    fun updateSalesByEmployee(): Unit
 }

@@ -8,14 +8,13 @@ import org.packt.jooq.model.error.ResourceNotFoundException
 import org.packt.jooq.model.sale.*
 import org.packt.jooq.model.schema.tables.pojos.Sale
 import org.packt.jooq.model.schema.tables.records.SaleRecord
-import org.packt.jooq.model.schema.tables.references.EMPLOYEE
-import org.packt.jooq.model.schema.tables.references.OFFICE
-import org.packt.jooq.model.schema.tables.references.SALE
+import org.packt.jooq.model.schema.tables.references.*
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
 import java.math.BigDecimal
+import java.time.LocalDate
 
 @Repository
 class SalesRepositoryImpl(private val context: DSLContext) :
@@ -389,6 +388,39 @@ class SalesRepositoryImpl(private val context: DSLContext) :
                 .selectFrom(DSL.name(table))
                 .fetch()
                 .forEach { logger.info("Result $it") }
+        }
+    }
+
+    override fun updateSalesByEmployee(): Unit {
+        context.transaction { transactional ->
+            DSL.using(transactional).truncate(SALE_COPY).execute()
+            DSL.using(transactional).insertInto(SALE_COPY)
+                .select(DSL.selectFrom(SALE))
+                .execute()
+        }
+
+        //update all employees with null comission(in sales)
+        context.transaction { transactional ->
+            val cteTable = "cte"
+            val cteColumn = "employee_nbr"
+            DSL.using(transactional).with(cteTable, cteColumn)
+                .`as`(
+                    DSL.update(SALE_COPY).set(SALE_COPY.REVENUE_GROWTH, 0.0)
+                        .where(SALE_COPY.EMPLOYEE_NUMBER.`in`(
+                            DSL.select(EMPLOYEE.EMPLOYEE_NUMBER).from(EMPLOYEE).where(EMPLOYEE.COMMISSION.isNull))
+                        ).returningResult(SALE_COPY.EMPLOYEE_NUMBER)
+                ).insertInto(EMPLOYEE_STATUS, EMPLOYEE_STATUS.EMPLOYEE_NUMBER, EMPLOYEE_STATUS.STATUS,
+                    EMPLOYEE_STATUS.ACQUIRED_DATE)
+                .select(DSL.selectDistinct(DSL.field(DSL.name(cteColumn), Long::class.java), DSL.`val`("REGULAR"),
+                    DSL.`val`(LocalDate.now())).from(cteTable))
+                .execute()
+        }
+        //retrieve all
+        context.transaction { transactional ->
+            DSL.using(transactional).selectFrom(EMPLOYEE_STATUS)
+                .fetch().forEach { logger.info("Result: $it") }
+            DSL.using(transactional).truncate(SALE_COPY).execute()
+            DSL.using(transactional).truncate(EMPLOYEE_STATUS).execute()
         }
     }
 
