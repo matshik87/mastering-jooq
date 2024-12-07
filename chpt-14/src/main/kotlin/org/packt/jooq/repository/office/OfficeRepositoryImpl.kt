@@ -235,5 +235,44 @@ class OfficeRepositoryImpl(private val context: DSLContext) :
         }
     }
 
+    override fun getDetailedOfficeInfo(): List<OfficeSalaryDetails> {
+        return context.transactionResult { transactional ->
+            val avgPerOfficeTable = "avg_per_office"
+            val avgSalaryPerOfficeColumn = "avg_salary_per_office"
+            val minSalaryTable = "min_salary_office"
+            val minSalaryColumn = "min_salary"
+            val maxSalaryPerOfficeTable = "max_salary_per_office"
+            val maxSalaryColumn = "max_salary"
+            val officeCodeColumn = "office_code"
+            DSL.using(transactional).with(avgPerOfficeTable)
+                .`as`(
+                    DSL.select(
+                        EMPLOYEE.OFFICE_CODE.`as`(officeCodeColumn),
+                        DSL.avg(EMPLOYEE.SALARY).`as`(avgSalaryPerOfficeColumn)
+                    )
+                        .from(EMPLOYEE).groupBy(EMPLOYEE.OFFICE_CODE)
+                ).with(minSalaryTable).`as`(
+                    DSL.select(
+                        EMPLOYEE.OFFICE_CODE.`as`(officeCodeColumn),
+                        DSL.min(EMPLOYEE.SALARY).`as`(minSalaryColumn)
+                    ).from(EMPLOYEE)
+                        .groupBy(EMPLOYEE.OFFICE_CODE)
+                ).with(maxSalaryPerOfficeTable).`as`(
+                    DSL.select(
+                        EMPLOYEE.OFFICE_CODE.`as`(officeCodeColumn),
+                        DSL.max(EMPLOYEE.SALARY).`as`(maxSalaryColumn)
+                    ).from(EMPLOYEE)
+                        .groupBy(EMPLOYEE.OFFICE_CODE)
+                ).select()
+                .from(DSL.name(avgPerOfficeTable))
+                .join(DSL.name(minSalaryTable)).on(
+                    DSL.field(DSL.name(avgPerOfficeTable, officeCodeColumn)).eq(DSL.field(DSL.name(minSalaryTable, officeCodeColumn)))
+                )
+                .join(DSL.name(maxSalaryPerOfficeTable)).on(
+                    DSL.field(DSL.name(avgPerOfficeTable, officeCodeColumn)).eq(DSL.field(DSL.name(maxSalaryPerOfficeTable, officeCodeColumn)))
+                ).orderBy(DSL.field(DSL.name(avgPerOfficeTable, officeCodeColumn))).fetch()
+        }.into(OfficeSalaryDetails::class.java)
+    }
+
     override fun getId(instance: Office?): String? = instance?.officeCode
 }
