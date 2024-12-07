@@ -25,7 +25,6 @@ import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
 import java.math.BigDecimal
 import java.time.OffsetDateTime
-import java.time.ZonedDateTime
 
 @Repository
 class ProductRepositoryImpl(private val context: DSLContext) :
@@ -536,25 +535,79 @@ class ProductRepositoryImpl(private val context: DSLContext) :
                         .from(ORDERDETAIL)
                         .groupBy(ORDERDETAIL.PRODUCT_ID)
                 ).update(temporalTable)
-                .set(DSL.field(DSL.name(buyPrice), BigDecimal::class.java), DSL.field(maxBuyPrice, BigDecimal::class.java))
-           /*     .set(DSL.field(buyPrice), DSL.coalesce(
-                        DSL.field(
-                            DSL.select(DSL.field(DSL.name(maxBuyPrice), BigDecimal::class.java))
-                                .from(cteTableObject)
-                                .where(
-                                    cteTableObject.field(productId, Long::class.java)
-                                        ?.eq(temporalTable.field(productId, Long::class.java))
-                                )
-                        )
-                    )
-                )*/
+                .set(
+                    DSL.field(DSL.name(buyPrice), BigDecimal::class.java),
+                    DSL.field(maxBuyPrice, BigDecimal::class.java)
+                )
+                /*     .set(DSL.field(buyPrice), DSL.coalesce(
+                             DSL.field(
+                                 DSL.select(DSL.field(DSL.name(maxBuyPrice), BigDecimal::class.java))
+                                     .from(cteTableObject)
+                                     .where(
+                                         cteTableObject.field(productId, Long::class.java)
+                                             ?.eq(temporalTable.field(productId, Long::class.java))
+                                     )
+                             )
+                         )
+                     )*/
                 .set(DSL.field("new", String::class.java), "yes")
                 .set(DSL.field(updatedField, OffsetDateTime::class.java), OffsetDateTime.now())
                 .from(cteTableObject)
                 .where(
-                    DSL.field(DSL.name(tmpProduct, productId), Long::class.java).eq(DSL.field(DSL.name(cteTable, productId), Long::class.java))
+                    DSL.field(DSL.name(tmpProduct, productId), Long::class.java)
+                        .eq(DSL.field(DSL.name(cteTable, productId), Long::class.java))
                 )
                 .execute()
         }
+    }
+
+    override fun getDetailedProductSales(): List<DetailedProductSales> {
+        return context.transactionResult { transactional ->
+            val productLinesCountTable = "cte_productline_counts"
+            val productLineSalesTable = "cte_productlineSales"
+            val productCount = "product_count"
+            val productDescription = "description"
+            val productName = "product_name"
+            val sales = "sales"
+            val productLineColumn = "product_line"
+
+            DSL.using(transactional)
+                .with(productLinesCountTable)
+                .`as`(
+                    DSL.select(
+                        PRODUCTLINE.PRODUCT_LINE, PRODUCT.CODE,
+                        DSL.count(PRODUCT.PRODUCT_ID).`as`(productCount),
+                        PRODUCTLINE.TEXT_DESCRIPTION.`as`(productDescription)
+                    ).from(PRODUCTLINE).join(PRODUCT)
+                        .on(PRODUCTLINE.PRODUCT_LINE.eq(PRODUCT.PRODUCT_LINE).and(PRODUCTLINE.CODE.eq(PRODUCT.CODE)))
+                        .groupBy(PRODUCTLINE.PRODUCT_LINE, PRODUCT.CODE, PRODUCTLINE.TEXT_DESCRIPTION)
+                )
+                .with(productLineSalesTable)
+                .`as`(
+                    DSL.select(
+                        PRODUCT.PRODUCT_LINE,
+                        DSL.sum(ORDERDETAIL.QUANTITY_ORDERED).mul(ORDERDETAIL.PRICE_EACH).`as`(sales)
+                    ).from(PRODUCT)
+                        .join(ORDERDETAIL)
+                        .on(PRODUCT.PRODUCT_ID.eq(ORDERDETAIL.PRODUCT_ID))
+                        .groupBy(PRODUCT.PRODUCT_LINE, ORDERDETAIL.PRICE_EACH)
+                )
+                .select(
+                    DSL.field(DSL.name(productLinesCountTable, productLineColumn)),
+                    DSL.field(DSL.name(productLinesCountTable, "code")),
+                    DSL.field(DSL.name(productLinesCountTable, productCount)),
+                    DSL.field(DSL.name(productLinesCountTable, productDescription)),
+                    DSL.sum(DSL.field(DSL.name(productLineSalesTable, sales), BigDecimal::class.java)).`as`(sales)
+                ).from(DSL.table(DSL.name(productLinesCountTable)))
+                .join(DSL.table(DSL.name(productLineSalesTable)))
+                .on(
+                    DSL.field(DSL.name(productLinesCountTable, productLineColumn))
+                        .eq(DSL.field(DSL.name(productLineSalesTable, productLineColumn)))
+                )
+                .groupBy(DSL.field(DSL.name(productLinesCountTable, productLineColumn)),  DSL.field(DSL.name(productLinesCountTable, "code")),
+                    DSL.field(DSL.name(productLinesCountTable, productCount)), DSL.field(DSL.name(productLinesCountTable, productDescription)))
+                .orderBy(DSL.field(DSL.name(productLinesCountTable, productLineColumn)))
+                .fetch()
+        }.into(DetailedProductSales::class.java)
     }
 }

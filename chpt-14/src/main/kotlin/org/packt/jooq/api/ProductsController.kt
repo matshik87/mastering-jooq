@@ -149,4 +149,7 @@ class ProductsController(val repository: ProductRepository) {
 
     @GetMapping("cet1")
     fun cet1(): Unit = repository.cetProduct()
+
+    @GetMapping("detailedResults")
+    fun getDetailedProductSales(): List<DetailedProductSales> = repository.getDetailedProductSales()
 }

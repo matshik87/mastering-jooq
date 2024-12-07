@@ -38,4 +38,5 @@ interface ProductRepository {
     fun derivedTable1(): Unit
     fun derivedTable2(): Unit
     fun cetProduct(): Unit
+    fun getDetailedProductSales(): List<DetailedProductSales>
 }
