@@ -19,4 +19,5 @@ interface OrdersRepository {
     fun getPeriodsPerStatus(): List<WindowedOrderSummary>
     fun orderRanked(): List<RankedOrderDate>
     fun datesInBothDirections(): List<DatedOrders>
+    fun getOrderReport(): Unit
 }

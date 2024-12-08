@@ -48,4 +48,7 @@ class OrdersController(val repository: OrdersRepository) {
 
     @GetMapping("/betweenDates")
     fun betweenDate(): List<DatedOrders> = repository.datesInBothDirections()
+
+    @GetMapping("/materialized")
+    fun getMaterialized(): Unit = repository.getOrderReport()
 }
