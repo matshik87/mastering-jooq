@@ -29,4 +29,5 @@ interface SalesRepository {
     fun cteAsInsert(): Unit
     fun getResultFromCte(): Unit
     fun updateSalesByEmployee(): Unit
+    fun getSalePrice(productId: Long, fraction: Float): Float
 }

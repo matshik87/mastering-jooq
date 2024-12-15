@@ -114,4 +114,7 @@ class SalesController(val repository: SalesRepository) {
 
     @GetMapping("cet5")
     fun cet5(): Unit = repository.updateSalesByEmployee()
+
+    @GetMapping("fraction/{productId}/{fraction}")
+    fun getPriceFraction(@PathVariable productId: Long, @PathVariable fraction: Float): Float? = repository.getSalePrice(productId, fraction)
 }

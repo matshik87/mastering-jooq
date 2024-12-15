@@ -6,6 +6,7 @@ import org.jooq.impl.DSL
 import org.packt.jooq.api.responses.NewSale
 import org.packt.jooq.model.error.ResourceNotFoundException
 import org.packt.jooq.model.sale.*
+import org.packt.jooq.model.schema.routines.SalePrice
 import org.packt.jooq.model.schema.tables.pojos.Sale
 import org.packt.jooq.model.schema.tables.records.SaleRecord
 import org.packt.jooq.model.schema.tables.references.*
@@ -422,6 +423,26 @@ class SalesRepositoryImpl(private val context: DSLContext) :
             DSL.using(transactional).truncate(SALE_COPY).execute()
             DSL.using(transactional).truncate(EMPLOYEE_STATUS).execute()
         }
+    }
+
+    override fun getSalePrice(productId: Long, fraction: Float): Float {
+        return context.transactionResult { transactional ->
+            val salePrice = SalePrice()
+            salePrice.setListPrice(
+                DSL.field(
+                    DSL.select(PRODUCT.MSRP.coerce(Float::class.java))
+                        .from(PRODUCT).where(PRODUCT.PRODUCT_ID.eq(productId))
+                )
+            )
+            salePrice.setQuantity(
+                DSL.field(
+                    DSL.select(PRODUCT.QUANTITY_IN_STOCK).from(PRODUCT).where(PRODUCT.PRODUCT_ID.eq(productId))
+                )
+            )
+            salePrice.setFractionOfPrice(fraction)
+            salePrice.execute(DSL.using(transactional).configuration())
+            salePrice
+        }?.returnValue ?: Float.NaN
     }
 
     override fun getId(instance: Sale): Long? = instance.saleId
