@@ -2,6 +2,7 @@ package org.packt.jooq.api
 
 import org.packt.jooq.api.responses.OrderSummary
 import org.packt.jooq.model.orders.DetailedOrderDetailsByOrder
+import org.packt.jooq.model.orders.PromotionOrderDetails
 import org.packt.jooq.model.orders.ext.OrderDetailsInfo
 import org.packt.jooq.model.orders.ext.PageOrder
 import org.packt.jooq.model.schema.tables.pojos.Orderdetail
@@ -57,4 +58,8 @@ class OrderDetailsController(val repository: OrderDetailsRepository) {
 
     @GetMapping("cet")
     fun cet(): Unit = repository.updateFictionalOrderPrices()
+
+    @GetMapping("fractBy/{fraction}")
+    fun fracturedPrices(@PathVariable fraction: Float): List<PromotionOrderDetails> =
+        repository.getNewPriceListForPromotion(fraction)
 }

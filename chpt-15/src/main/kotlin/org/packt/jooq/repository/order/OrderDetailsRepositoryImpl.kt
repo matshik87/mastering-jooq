@@ -8,8 +8,10 @@ import org.jooq.impl.DSL.sum
 import org.jooq.impl.DSL.`val`
 import org.packt.jooq.api.responses.OrderSummary
 import org.packt.jooq.model.orders.DetailedOrderDetailsByOrder
+import org.packt.jooq.model.orders.PromotionOrderDetails
 import org.packt.jooq.model.orders.ext.OrderDetailsInfo
 import org.packt.jooq.model.orders.ext.PageOrder
+import org.packt.jooq.model.schema.routines.references.salePrice
 import org.packt.jooq.model.schema.tables.pojos.Orderdetail
 import org.packt.jooq.model.schema.tables.records.OrderdetailRecord
 import org.packt.jooq.model.schema.tables.references.ORDERDETAIL
@@ -219,6 +221,25 @@ class OrderDetailsRepositoryImpl(private val context: DSLContext) :
             using.selectFrom(tmpTableTable).fetch()
             using.dropTableIfExists(tmpTableTable).execute()
         }
+    }
+
+    override fun getNewPriceListForPromotion(fraction: Float): List<PromotionOrderDetails> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                ORDERDETAIL.ORDER_ID,
+                DSL.coalesce(
+                    sum(
+                        salePrice(
+                            ORDERDETAIL.QUANTITY_ORDERED, ORDERDETAIL.PRICE_EACH.coerce(Float::class.java),
+                            DSL.`value`(fraction)
+                        )
+                    ), Float.NaN
+                ).`as`("sum_sale_price")
+            ).from(ORDERDETAIL)
+                .groupBy(ORDERDETAIL.ORDER_ID)
+                .orderBy(DSL.field(DSL.name("sum_sale_price")).desc())
+                .fetch()
+        }.into(PromotionOrderDetails::class.java)
     }
 
     override fun getId(instance: Orderdetail?): Long? = instance?.orderdetailId
