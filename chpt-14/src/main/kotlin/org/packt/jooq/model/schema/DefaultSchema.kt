@@ -20,6 +20,7 @@ import org.packt.jooq.model.schema.sequences.ORDERDETAIL_SEQ
 import org.packt.jooq.model.schema.sequences.ORDER_SEQ
 import org.packt.jooq.model.schema.sequences.PAYMENT_SEQ
 import org.packt.jooq.model.schema.sequences.PRODUCT_SEQ
+import org.packt.jooq.model.schema.sequences.SALE_CPY_SEQ
 import org.packt.jooq.model.schema.sequences.SALE_SEQ
 import org.packt.jooq.model.schema.sequences.TOKEN_SEQ
 import org.packt.jooq.model.schema.tables.BankTransaction
@@ -29,6 +30,7 @@ import org.packt.jooq.model.schema.tables.CustomerMaster
 import org.packt.jooq.model.schema.tables.Customerdetail
 import org.packt.jooq.model.schema.tables.Department
 import org.packt.jooq.model.schema.tables.Employee
+import org.packt.jooq.model.schema.tables.EmployeeStatus
 import org.packt.jooq.model.schema.tables.Manager
 import org.packt.jooq.model.schema.tables.Office
 import org.packt.jooq.model.schema.tables.OfficeHasManager
@@ -40,6 +42,8 @@ import org.packt.jooq.model.schema.tables.Product
 import org.packt.jooq.model.schema.tables.ProductMaster
 import org.packt.jooq.model.schema.tables.Productline
 import org.packt.jooq.model.schema.tables.Sale
+import org.packt.jooq.model.schema.tables.SaleCopy
+import org.packt.jooq.model.schema.tables.TmpProduct
 import org.packt.jooq.model.schema.tables.Token
 
 
@@ -90,6 +94,11 @@ open class DefaultSchema : SchemaImpl("", DefaultCatalog.DEFAULT_CATALOG) {
      * The table <code>employee</code>.
      */
     val EMPLOYEE: Employee get() = Employee.EMPLOYEE
+
+    /**
+     * The table <code>employee_status</code>.
+     */
+    val EMPLOYEE_STATUS: EmployeeStatus get() = EmployeeStatus.EMPLOYEE_STATUS
 
     /**
      * The table <code>manager</code>.
@@ -147,6 +156,16 @@ open class DefaultSchema : SchemaImpl("", DefaultCatalog.DEFAULT_CATALOG) {
     val SALE: Sale get() = Sale.SALE
 
     /**
+     * The table <code>sale_copy</code>.
+     */
+    val SALE_COPY: SaleCopy get() = SaleCopy.SALE_COPY
+
+    /**
+     * The table <code>tmp_product</code>.
+     */
+    val TMP_PRODUCT: TmpProduct get() = TmpProduct.TMP_PRODUCT
+
+    /**
      * The table <code>token</code>.
      */
     val TOKEN: Token get() = Token.TOKEN
@@ -164,6 +183,7 @@ open class DefaultSchema : SchemaImpl("", DefaultCatalog.DEFAULT_CATALOG) {
         ORDERDETAIL_SEQ,
         PAYMENT_SEQ,
         PRODUCT_SEQ,
+        SALE_CPY_SEQ,
         SALE_SEQ,
         TOKEN_SEQ
     )
@@ -176,6 +196,7 @@ open class DefaultSchema : SchemaImpl("", DefaultCatalog.DEFAULT_CATALOG) {
         Customerdetail.CUSTOMERDETAIL,
         Department.DEPARTMENT,
         Employee.EMPLOYEE,
+        EmployeeStatus.EMPLOYEE_STATUS,
         Manager.MANAGER,
         Office.OFFICE,
         OfficeHasManager.OFFICE_HAS_MANAGER,
@@ -187,6 +208,8 @@ open class DefaultSchema : SchemaImpl("", DefaultCatalog.DEFAULT_CATALOG) {
         ProductMaster.PRODUCT_MASTER,
         Productline.PRODUCTLINE,
         Sale.SALE,
+        SaleCopy.SALE_COPY,
+        TmpProduct.TMP_PRODUCT,
         Token.TOKEN
     )
 }

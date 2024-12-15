@@ -14,7 +14,10 @@ import org.packt.jooq.model.schema.tables.Order.Companion.ORDER
 import org.packt.jooq.model.schema.tables.pojos.Order
 import org.packt.jooq.model.schema.tables.records.OrderRecord
 import org.packt.jooq.model.schema.tables.references.CUSTOMER
+import org.packt.jooq.model.schema.tables.references.ORDERDETAIL
 import org.packt.jooq.repository.transaction.TransactionsRepositoryImpl
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
 
@@ -25,6 +28,10 @@ class OrdersRepositoryImpl(
 ) :
     DAOImpl<OrderRecord, Order, Long>(ORDER, Order::class.java, context.configuration()),
     OrdersRepository {
+    companion object {
+        private val logger: Logger = LoggerFactory.getLogger(this::class.java)
+    }
+
     private fun getTableReference() = ORDER
 
     @Transactional(readOnly = true)
@@ -126,6 +133,44 @@ class OrdersRepositoryImpl(
         }.into(
             DatedOrders::class.java
         )
+    }
+
+    override fun getOrderReport(): Unit {
+        context.transaction { transactional ->
+            val cteTable = "cte"
+            val customerNumberColumn = "customer_number"
+            val orderLineNumberColumn = "order_line_number"
+            val sumPriceColumn = "sum_price"
+            val sumQuantityColumn = "sum_quantity"
+            DSL.using(transactional)
+                .with(cteTable, customerNumberColumn, orderLineNumberColumn, sumPriceColumn, sumQuantityColumn)
+                .asMaterialized(
+                    DSL.select(
+                        ORDER.CUSTOMER_NUMBER, ORDERDETAIL.ORDER_LINE_NUMBER, DSL.sum(ORDERDETAIL.PRICE_EACH),
+                        DSL.sum(ORDERDETAIL.QUANTITY_ORDERED)
+                    ).from(ORDER).join(ORDERDETAIL)
+                        .on(ORDER.ORDER_ID.eq(ORDERDETAIL.ORDER_ID))
+                        .groupBy(ORDER.CUSTOMER_NUMBER, ORDERDETAIL.ORDER_LINE_NUMBER)
+                )
+                .select(
+                    DSL.field(DSL.name(customerNumberColumn)), DSL.inline("OrderLine Number").`as`("metric"),
+                    DSL.field(DSL.name(orderLineNumberColumn))
+                )
+                .from(cteTable)
+                .unionAll(
+                    DSL.select(
+                        DSL.field(DSL.name(customerNumberColumn)), DSL.inline("Sum Price").`as`("metric"),
+                        DSL.field(DSL.name(sumPriceColumn))
+                    ).from(cteTable)
+                ).unionAll(
+                    DSL.select(
+                        DSL.field(DSL.name(customerNumberColumn)), DSL.inline("SumQuantity").`as`("metric"),
+                        DSL.field(DSL.name(sumQuantityColumn))
+                    ).from(cteTable)
+                )
+                .fetch()
+                .forEach { logger.info("result: ${it}") }
+        }
     }
 
     override fun getId(instance: Order?): Long? = instance?.orderId

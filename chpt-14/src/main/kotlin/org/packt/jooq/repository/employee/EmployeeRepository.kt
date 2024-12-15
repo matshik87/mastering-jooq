@@ -32,5 +32,7 @@ interface EmployeeRepository : DAO<EmployeeRecord, Employee, Long> {
     fun aggregateEmployeesFirstNames(): Unit
     fun calcEmployees(): Unit
     fun employeesWithUncomissionedSalaries(): List<UncommissionedSalary>
+    fun cteWithWindow(): Unit
+    fun getEmployeesAboveAverage(): List<EmployeeAvgSalary>
 
 }

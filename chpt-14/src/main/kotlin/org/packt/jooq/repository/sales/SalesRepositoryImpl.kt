@@ -8,14 +8,13 @@ import org.packt.jooq.model.error.ResourceNotFoundException
 import org.packt.jooq.model.sale.*
 import org.packt.jooq.model.schema.tables.pojos.Sale
 import org.packt.jooq.model.schema.tables.records.SaleRecord
-import org.packt.jooq.model.schema.tables.references.EMPLOYEE
-import org.packt.jooq.model.schema.tables.references.OFFICE
-import org.packt.jooq.model.schema.tables.references.SALE
+import org.packt.jooq.model.schema.tables.references.*
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
 import java.math.BigDecimal
+import java.time.LocalDate
 
 @Repository
 class SalesRepositoryImpl(private val context: DSLContext) :
@@ -327,6 +326,8 @@ class SalesRepositoryImpl(private val context: DSLContext) :
                     )
                 ).execute()
 
+            DSL.using(transactional).select(DSL.asterisk()).from(tmpTableName)
+                .fetch().forEach { logger.info("result: {}", it) }
             DSL.using(transactional).dropTableIfExists(tmpTableName).execute()
         }
     }
@@ -346,21 +347,80 @@ class SalesRepositoryImpl(private val context: DSLContext) :
                 .`as`(
                     DSL.insertInto(
                         DSL.table(DSL.name(schema, tmpSale)),
+                        DSL.field(DSL.name(schema, tmpSale, "sale_id"), Int::class.java),
                         DSL.field(DSL.name(schema, tmpSale, "fiscal_year"), Int::class.java),
                         DSL.field(DSL.name(schema, tmpSale, "sale"), Double::class.java),
                         DSL.field(DSL.name(schema, tmpSale, "employee_number"), Long::class.java),
                         DSL.field(DSL.name(schema, tmpSale, "fiscal_month"), Int::class.java),
                         DSL.field(DSL.name(schema, tmpSale, "revenue_growth"), Double::class.java)
                     )
-                        .values(2005, 1250.55, 1504L, 1, 0.0)
+                        .values(0, 2005, 1250.55, 1504L, 1, 0.0)
                         //mysql does not support returning on insert
                         .returningResult(DSL.field(DSL.name(tmpSale, saleId), Long::class.java))
-                ).selectFrom(DSL.name(schema, tmpCte)).fetch()
+                ).selectFrom(DSL.name(tmpCte)).fetch()
                 .forEach { logger.info("Result {}", it) }
         }
 
         context.transaction { transactional ->
-            DSL.using(transactional).dropTableIfExists(DSL.name(schema, tmpSale))
+            DSL.using(transactional).dropTableIfExists(DSL.name(schema, tmpSale)).execute()
+        }
+    }
+
+    override fun getResultFromCte(): Unit {
+        context.transaction { transactional ->
+            val table = "cte"
+            val tmpSales = DSL.table(DSL.name("office", "sale_copy"))
+            DSL.using(transactional).with(table, "sale_idik", "employee_nbr")
+                .`as`(
+                    DSL.insertInto(
+                        tmpSales,
+                        DSL.field(DSL.name("fiscal_year"), Long::class.java),
+                        DSL.field(DSL.name("sale"), Double::class.java),
+                        DSL.field(DSL.name("employee_number"), Long::class.java),
+                        DSL.field(DSL.name("fiscal_month"), Int::class.java),
+                        DSL.field(DSL.name("revenue_growth"), Double::class.java)
+                    ).values(2005, 1250.55, 1504L, 1, 0.0)
+                        .returningResult(
+                            DSL.field(DSL.name("sale_id"), Long::class.java),
+                            DSL.field(DSL.name("employee_number"), Long::class.java)
+                        )
+                )
+                .selectFrom(DSL.name(table))
+                .fetch()
+                .forEach { logger.info("Result $it") }
+        }
+    }
+
+    override fun updateSalesByEmployee(): Unit {
+        context.transaction { transactional ->
+            DSL.using(transactional).truncate(SALE_COPY).execute()
+            DSL.using(transactional).insertInto(SALE_COPY)
+                .select(DSL.selectFrom(SALE))
+                .execute()
+        }
+
+        //update all employees with null comission(in sales)
+        context.transaction { transactional ->
+            val cteTable = "cte"
+            val cteColumn = "employee_nbr"
+            DSL.using(transactional).with(cteTable, cteColumn)
+                .`as`(
+                    DSL.update(SALE_COPY).set(SALE_COPY.REVENUE_GROWTH, 0.0)
+                        .where(SALE_COPY.EMPLOYEE_NUMBER.`in`(
+                            DSL.select(EMPLOYEE.EMPLOYEE_NUMBER).from(EMPLOYEE).where(EMPLOYEE.COMMISSION.isNull))
+                        ).returningResult(SALE_COPY.EMPLOYEE_NUMBER)
+                ).insertInto(EMPLOYEE_STATUS, EMPLOYEE_STATUS.EMPLOYEE_NUMBER, EMPLOYEE_STATUS.STATUS,
+                    EMPLOYEE_STATUS.ACQUIRED_DATE)
+                .select(DSL.selectDistinct(DSL.field(DSL.name(cteColumn), Long::class.java), DSL.`val`("REGULAR"),
+                    DSL.`val`(LocalDate.now())).from(cteTable))
+                .execute()
+        }
+        //retrieve all
+        context.transaction { transactional ->
+            DSL.using(transactional).selectFrom(EMPLOYEE_STATUS)
+                .fetch().forEach { logger.info("Result: $it") }
+            DSL.using(transactional).truncate(SALE_COPY).execute()
+            DSL.using(transactional).truncate(EMPLOYEE_STATUS).execute()
         }
     }
 

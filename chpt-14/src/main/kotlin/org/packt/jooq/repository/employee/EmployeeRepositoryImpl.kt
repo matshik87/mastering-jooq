@@ -331,5 +331,51 @@ class EmployeeRepositoryImpl(
         }.into(UncommissionedSalary::class.java)
     }
 
+    override fun cteWithWindow(): Unit {
+        context.transaction { transactional ->
+            val absentData = "absent_data_grp"
+            val dataVal = "data_val"
+            DSL.using(transactional).with("t", "data_val", "data_seq", absentData)
+                .`as`(
+                    DSL.select(
+                        EMPLOYEE.EMPLOYEE_NUMBER, DSL.rowNumber().over().orderBy(EMPLOYEE.EMPLOYEE_NUMBER),
+                        EMPLOYEE.EMPLOYEE_NUMBER.minus(DSL.rowNumber().over().orderBy(EMPLOYEE.EMPLOYEE_NUMBER))
+                    )
+                        .from(EMPLOYEE)
+                ).select(
+                    DSL.field(DSL.name(absentData)),
+                    DSL.count(),
+                    DSL.min(DSL.field(DSL.name(dataVal))).`as`("start_data_val")
+                )
+                .from("t")
+                .groupBy(DSL.field(absentData))
+                .orderBy(DSL.field(absentData))
+                .fetch()
+                .forEach { logger.info("Result -> $it") }
+        }
+    }
+
+    override fun getEmployeesAboveAverage(): List<EmployeeAvgSalary> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                EMPLOYEE.FIRST_NAME, EMPLOYEE.LAST_NAME, DSL.sum(SALE.SALE_),
+                DSL.field(DSL.select(DSL.sum(SALE.SALE_)).from(SALE)).divide(
+                    DSL.field(DSL.select(DSL.countDistinct(SALE.EMPLOYEE_NUMBER)).from(SALE))
+                ).`as`("avg_sales")
+            ).from(EMPLOYEE)
+                .innerJoin(SALE)
+                .on(EMPLOYEE.EMPLOYEE_NUMBER.eq(SALE.EMPLOYEE_NUMBER))
+                .groupBy(EMPLOYEE.FIRST_NAME, EMPLOYEE.LAST_NAME)
+                .having(
+                    DSL.sum(SALE.SALE_).gt(
+                        DSL.select(
+                            DSL.sum(SALE.SALE_)
+                                .divide(DSL.field(DSL.select(DSL.countDistinct(SALE.EMPLOYEE_NUMBER)).from(SALE)))
+                        ).from(SALE)
+                    )
+                ).fetch()
+        }.into(EmployeeAvgSalary::class.java)
+    }
+
     override fun getId(instance: Employee?): Long? = instance?.employeeNumber
 }

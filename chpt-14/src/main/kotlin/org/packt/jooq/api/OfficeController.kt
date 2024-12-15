@@ -88,4 +88,7 @@ class OfficeController(val repository: OfficeRepository) {
 
     @GetMapping("/nextSalary")
     fun getNextSalary(): List<SalaryByOffice> = repository.getSalariesByOffice()
+
+    @GetMapping("averageSalary")
+    fun getAverageSalaryPerOffice(): List<OfficeSalaryDetails> = repository.getDetailedOfficeInfo()
 }

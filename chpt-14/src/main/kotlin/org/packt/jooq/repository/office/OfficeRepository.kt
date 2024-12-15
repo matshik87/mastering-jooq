@@ -22,4 +22,5 @@ interface OfficeRepository : DAO<OfficeRecord, Office, String> {
     fun getOfficesByEmployeeDensityUsingQualifier(min: Int, max: Int): Map<Office, List<Employee>>
     fun funTriesWithOffice(): List<OfficeTmp>
     fun getSalariesByOffice(): List<SalaryByOffice>
+    fun getDetailedOfficeInfo(): List<OfficeSalaryDetails>
 }

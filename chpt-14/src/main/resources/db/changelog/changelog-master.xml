@@ -21,4 +21,6 @@ http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
     <include file="db/changeSets/token_schema.sql"/>
     <include file="db/changeSets/batch_wars_schema.sql"/>
     <include file="db/changeSets/views_schema.sql"/>
+    <include file="db/changeSets/sale_copy_schema.sql"/>
+    <include file="db/changeSets/employee_status-schema.sql"/>
 </databaseChangeLog>

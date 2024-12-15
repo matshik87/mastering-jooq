@@ -116,4 +116,10 @@ class EmployeesController(private val repository: EmployeeRepository) {
 
     @GetMapping("cumulativeSalary")
     fun cumulativeSalary(): List<UncommissionedSalary> = repository.employeesWithUncomissionedSalaries()
+
+    @GetMapping("cteWin")
+    fun cteWithWindow(): Unit = repository.cteWithWindow()
+
+    @GetMapping("employeeAvg")
+    fun employeeWithAvgSalary(): List<EmployeeAvgSalary> = repository.getEmployeesAboveAverage()
 }
