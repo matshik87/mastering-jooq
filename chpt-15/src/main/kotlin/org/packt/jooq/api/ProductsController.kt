@@ -154,8 +154,13 @@ class ProductsController(val repository: ProductRepository) {
     fun getDetailedProductSales(): List<DetailedProductSales> = repository.getDetailedProductSales()
 
     @GetMapping("fraction1/{productId}/{fraction}")
-    fun getPriceFraction1(@PathVariable productId: Long, @PathVariable fraction: Float): Float? = repository.getFracturedProductPrice(productId, fraction)
+    fun getPriceFraction1(@PathVariable productId: Long, @PathVariable fraction: Float): Float? =
+        repository.getFracturedProductPrice(productId, fraction)
 
     @GetMapping("fraction2/{productId}/{fraction}")
-    fun getPriceFraction2(@PathVariable productId: Long, @PathVariable fraction: Float): Float? = repository.getFracturedProductPrice2(productId, fraction)
+    fun getPriceFraction2(@PathVariable productId: Long, @PathVariable fraction: Float): Float? =
+        repository.getFracturedProductPrice2(productId, fraction)
+
+    @PutMapping("msrp/{debit}")
+    fun updateMsrp(@PathVariable debit: Int): List<UpdatedProducts> = repository.overrideMsrps(debit)
 }

@@ -7,6 +7,7 @@ package org.packt.jooq.model.schema.routines.references
 import org.jooq.Configuration
 import org.jooq.Field
 import org.packt.jooq.model.schema.routines.SalePrice
+import org.packt.jooq.model.schema.routines.UpdateMsrp
 
 
 
@@ -56,6 +57,50 @@ fun salePrice(
     f.setQuantity(quantity)
     f.setListPrice(listPrice)
     f.setFractionOfPrice(fractionOfPrice)
+
+    return f.asField()
+}
+
+/**
+ * Call <code>update_msrp</code>
+ */
+fun updateMsrp(
+      configuration: Configuration
+    , id: Long?
+    , debit: Int?
+): Float? {
+    val f = UpdateMsrp()
+    f.setId(id)
+    f.setDebit(debit)
+
+    f.execute(configuration)
+    return f.returnValue
+}
+
+/**
+ * Get <code>update_msrp</code> as a field.
+ */
+fun updateMsrp(
+      id: Long?
+    , debit: Int?
+): Field<Float?> {
+    val f = UpdateMsrp()
+    f.setId(id)
+    f.setDebit(debit)
+
+    return f.asField()
+}
+
+/**
+ * Get <code>update_msrp</code> as a field.
+ */
+fun updateMsrp(
+      id: Field<Long?>
+    , debit: Field<Int?>
+): Field<Float?> {
+    val f = UpdateMsrp()
+    f.setId(id)
+    f.setDebit(debit)
 
     return f.asField()
 }

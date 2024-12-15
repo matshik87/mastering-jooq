@@ -15,6 +15,7 @@ import org.packt.jooq.model.product.ext.ProductItem
 import org.packt.jooq.model.product.ext.ProductLine
 import org.packt.jooq.model.schema.routines.SalePrice
 import org.packt.jooq.model.schema.routines.references.salePrice
+import org.packt.jooq.model.schema.routines.references.updateMsrp
 import org.packt.jooq.model.schema.tables.pojos.Product
 import org.packt.jooq.model.schema.tables.pojos.Productline
 import org.packt.jooq.model.schema.tables.records.ProductRecord
@@ -652,5 +653,16 @@ class ProductRepositoryImpl(private val context: DSLContext) :
                 )
             ) ?: Float.NaN
         }
+    }
+
+    override fun overrideMsrps(debit: Int): List<UpdatedProducts> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).select(
+                PRODUCT.PRODUCT_ID,
+                PRODUCT.PRODUCT_NAME,
+                PRODUCT.MSRP.`as`("obsolete_msrp"),
+                updateMsrp(PRODUCT.PRODUCT_ID, DSL.inline(debit)).coerce(BigDecimal::class.java).`as`("updated_msrp")
+            ).from(PRODUCT).fetch()
+        }.into(UpdatedProducts::class.java)
     }
 }

@@ -24,4 +24,5 @@ http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
     <include file="db/changeSets/sale_copy_schema.sql"/>
     <include file="db/changeSets/employee_status-schema.sql"/>
     <include file="db/changeSets/sale_price_function.sql"/>
+    <include file="db/changeSets/update_msrp_function.sql"/>
 </databaseChangeLog>

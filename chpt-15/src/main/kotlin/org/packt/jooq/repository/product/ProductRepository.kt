@@ -41,4 +41,5 @@ interface ProductRepository {
     fun getDetailedProductSales(): List<DetailedProductSales>
     fun getFracturedProductPrice(productId: Long, fraction: Float): Float
     fun getFracturedProductPrice2(productId: Long, fraction: Float): Float
+    fun overrideMsrps(debit: Int): List<UpdatedProducts>
 }
