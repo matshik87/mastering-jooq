@@ -39,4 +39,6 @@ interface ProductRepository {
     fun derivedTable2(): Unit
     fun cetProduct(): Unit
     fun getDetailedProductSales(): List<DetailedProductSales>
+    fun getFracturedProductPrice(productId: Long, fraction: Float): Float
+    fun getFracturedProductPrice2(productId: Long, fraction: Float): Float
 }

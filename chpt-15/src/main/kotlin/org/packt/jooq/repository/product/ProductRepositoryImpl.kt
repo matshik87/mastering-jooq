@@ -13,6 +13,8 @@ import org.packt.jooq.model.product.ext.AggregatedProductLines
 import org.packt.jooq.model.product.ext.AggregatedProducts
 import org.packt.jooq.model.product.ext.ProductItem
 import org.packt.jooq.model.product.ext.ProductLine
+import org.packt.jooq.model.schema.routines.SalePrice
+import org.packt.jooq.model.schema.routines.references.salePrice
 import org.packt.jooq.model.schema.tables.pojos.Product
 import org.packt.jooq.model.schema.tables.pojos.Productline
 import org.packt.jooq.model.schema.tables.records.ProductRecord
@@ -604,10 +606,51 @@ class ProductRepositoryImpl(private val context: DSLContext) :
                     DSL.field(DSL.name(productLinesCountTable, productLineColumn))
                         .eq(DSL.field(DSL.name(productLineSalesTable, productLineColumn)))
                 )
-                .groupBy(DSL.field(DSL.name(productLinesCountTable, productLineColumn)),  DSL.field(DSL.name(productLinesCountTable, "code")),
-                    DSL.field(DSL.name(productLinesCountTable, productCount)), DSL.field(DSL.name(productLinesCountTable, productDescription)))
+                .groupBy(
+                    DSL.field(DSL.name(productLinesCountTable, productLineColumn)),
+                    DSL.field(DSL.name(productLinesCountTable, "code")),
+                    DSL.field(DSL.name(productLinesCountTable, productCount)),
+                    DSL.field(DSL.name(productLinesCountTable, productDescription))
+                )
                 .orderBy(DSL.field(DSL.name(productLinesCountTable, productLineColumn)))
                 .fetch()
         }.into(DetailedProductSales::class.java)
+    }
+
+    override fun getFracturedProductPrice(productId: Long, fraction: Float): Float {
+        return context.transactionResult { transactional ->
+            val salePrice = SalePrice()
+            salePrice.setListPrice(
+                DSL.field(
+                    DSL.select(PRODUCT.MSRP.coerce(Float::class.java))
+                        .from(PRODUCT).where(PRODUCT.PRODUCT_ID.eq(productId))
+                )
+            )
+            salePrice.setQuantity(
+                DSL.field(
+                    DSL.select(PRODUCT.QUANTITY_IN_STOCK).from(PRODUCT).where(PRODUCT.PRODUCT_ID.eq(productId))
+                )
+            )
+            salePrice.setFractionOfPrice(fraction)
+            salePrice.execute(DSL.using(transactional).configuration())
+            salePrice
+        }?.returnValue ?: Float.NaN
+    }
+
+    override fun getFracturedProductPrice2(productId: Long, fraction: Float): Float {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).fetchValue(
+                salePrice(
+                    DSL.field(
+                        DSL.select(PRODUCT.QUANTITY_IN_STOCK).from(PRODUCT).where(PRODUCT.PRODUCT_ID.eq(productId))
+                    ),
+                    DSL.field(
+                        DSL.select(PRODUCT.MSRP.coerce(Float::class.java)).from(PRODUCT)
+                            .where(PRODUCT.PRODUCT_ID.eq(productId))
+                    ),
+                    DSL.value(fraction)
+                )
+            ) ?: Float.NaN
+        }
     }
 }

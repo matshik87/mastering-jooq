@@ -425,25 +425,5 @@ class SalesRepositoryImpl(private val context: DSLContext) :
         }
     }
 
-    override fun getSalePrice(productId: Long, fraction: Float): Float {
-        return context.transactionResult { transactional ->
-            val salePrice = SalePrice()
-            salePrice.setListPrice(
-                DSL.field(
-                    DSL.select(PRODUCT.MSRP.coerce(Float::class.java))
-                        .from(PRODUCT).where(PRODUCT.PRODUCT_ID.eq(productId))
-                )
-            )
-            salePrice.setQuantity(
-                DSL.field(
-                    DSL.select(PRODUCT.QUANTITY_IN_STOCK).from(PRODUCT).where(PRODUCT.PRODUCT_ID.eq(productId))
-                )
-            )
-            salePrice.setFractionOfPrice(fraction)
-            salePrice.execute(DSL.using(transactional).configuration())
-            salePrice
-        }?.returnValue ?: Float.NaN
-    }
-
     override fun getId(instance: Sale): Long? = instance.saleId
 }

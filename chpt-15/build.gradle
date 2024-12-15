@@ -110,6 +110,7 @@ jooq {
                         kotlinNotNullInterfaceAttributes = false
                         kotlinDefaultedNullablePojoAttributes = true
                         kotlinDefaultedNullableRecordAttributes = true
+                        routines = true
                     }
                 }
             }
