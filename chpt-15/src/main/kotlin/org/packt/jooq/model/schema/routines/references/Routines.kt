@@ -8,6 +8,7 @@ import org.jooq.Configuration
 import org.jooq.Field
 import org.packt.jooq.model.schema.routines.DepartmentTopicArr
 import org.packt.jooq.model.schema.routines.EmployeeOfficeArr
+import org.packt.jooq.model.schema.routines.EmployeeOfficeArrFun
 import org.packt.jooq.model.schema.routines.SalePrice
 import org.packt.jooq.model.schema.routines.UpdateMsrp
 
@@ -85,6 +86,44 @@ fun employeeOfficeArr(
 ): Field<Array<Long?>?> {
     val f = EmployeeOfficeArr()
     f.setOffice(office)
+
+    return f.asField()
+}
+
+/**
+ * Call <code>employee_office_arr_fun</code>
+ */
+fun employeeOfficeArrFun(
+      configuration: Configuration
+    , officeId: String?
+): Array<Long?>? {
+    val f = EmployeeOfficeArrFun()
+    f.setOfficeId(officeId)
+
+    f.execute(configuration)
+    return f.returnValue
+}
+
+/**
+ * Get <code>employee_office_arr_fun</code> as a field.
+ */
+fun employeeOfficeArrFun(
+      officeId: String?
+): Field<Array<Long?>?> {
+    val f = EmployeeOfficeArrFun()
+    f.setOfficeId(officeId)
+
+    return f.asField()
+}
+
+/**
+ * Get <code>employee_office_arr_fun</code> as a field.
+ */
+fun employeeOfficeArrFun(
+      officeId: Field<String?>
+): Field<Array<Long?>?> {
+    val f = EmployeeOfficeArrFun()
+    f.setOfficeId(officeId)
 
     return f.asField()
 }

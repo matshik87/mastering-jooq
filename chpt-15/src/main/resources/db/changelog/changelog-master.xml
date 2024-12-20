@@ -27,4 +27,5 @@ http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
     <include file="db/changeSets/update_msrp_function.sql"/>
     <include file="db/changeSets/department_topic_func.sql"/>
     <include file="db/changeSets/emp_office_arr.sql"/>
+    <include file="db/changeSets/employee_office_fun.sql"/>
 </databaseChangeLog>
