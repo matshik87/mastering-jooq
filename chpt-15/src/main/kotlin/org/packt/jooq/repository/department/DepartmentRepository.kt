@@ -15,4 +15,5 @@ interface DepartmentRepository : DAO<DepartmentRecord, Department, Long> {
     fun departmentsWithFinIndex(): List<DepartmentWithIndex>
     fun getCustomDepartment(): List<Department2>
     fun aggregateDepartments(): Unit
+    fun viewTopicsByDepartment(departmentId: Long): Unit
 }

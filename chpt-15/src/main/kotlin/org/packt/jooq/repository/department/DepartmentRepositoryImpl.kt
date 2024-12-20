@@ -7,6 +7,7 @@ import org.packt.jooq.model.department.department.Department1
 import org.packt.jooq.model.department.department.Department2
 import org.packt.jooq.model.department.department.DepartmentWithIndex
 import org.packt.jooq.model.department.department.SimpleDepartment
+import org.packt.jooq.model.schema.routines.references.departmentTopicArr
 import org.packt.jooq.model.schema.tables.pojos.Department
 import org.packt.jooq.model.schema.tables.records.DepartmentRecord
 import org.packt.jooq.model.schema.tables.references.DEPARTMENT
@@ -122,5 +123,11 @@ class DepartmentRepositoryImpl(private val context: DSLContext) :
         }.forEach { logger.info("value: {}", it.value1()) }
     }
 
+    override fun viewTopicsByDepartment(departmentId: Long): Unit {
+        context.transaction { transactional ->
+            DSL.using(transactional).select(departmentTopicArr(departmentId))
+                .fetch().forEach { logger.info("Result: ${it}") }
+        }
+    }
     override fun getId(instance: Department?): Long? = instance?.departmentId
 }

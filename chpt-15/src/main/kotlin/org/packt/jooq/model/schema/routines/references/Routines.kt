@@ -6,10 +6,88 @@ package org.packt.jooq.model.schema.routines.references
 
 import org.jooq.Configuration
 import org.jooq.Field
+import org.packt.jooq.model.schema.routines.DepartmentTopicArr
+import org.packt.jooq.model.schema.routines.EmployeeOfficeArr
 import org.packt.jooq.model.schema.routines.SalePrice
 import org.packt.jooq.model.schema.routines.UpdateMsrp
 
 
+
+/**
+ * Call <code>department_topic_arr</code>
+ */
+fun departmentTopicArr(
+      configuration: Configuration
+    , id: Long?
+): Array<String?>? {
+    val f = DepartmentTopicArr()
+    f.setId(id)
+
+    f.execute(configuration)
+    return f.returnValue
+}
+
+/**
+ * Get <code>department_topic_arr</code> as a field.
+ */
+fun departmentTopicArr(
+      id: Long?
+): Field<Array<String?>?> {
+    val f = DepartmentTopicArr()
+    f.setId(id)
+
+    return f.asField()
+}
+
+/**
+ * Get <code>department_topic_arr</code> as a field.
+ */
+fun departmentTopicArr(
+      id: Field<Long?>
+): Field<Array<String?>?> {
+    val f = DepartmentTopicArr()
+    f.setId(id)
+
+    return f.asField()
+}
+
+/**
+ * Call <code>employee_office_arr</code>
+ */
+fun employeeOfficeArr(
+      configuration: Configuration
+    , office: String?
+): Array<Long?>? {
+    val f = EmployeeOfficeArr()
+    f.setOffice(office)
+
+    f.execute(configuration)
+    return f.returnValue
+}
+
+/**
+ * Get <code>employee_office_arr</code> as a field.
+ */
+fun employeeOfficeArr(
+      office: String?
+): Field<Array<Long?>?> {
+    val f = EmployeeOfficeArr()
+    f.setOffice(office)
+
+    return f.asField()
+}
+
+/**
+ * Get <code>employee_office_arr</code> as a field.
+ */
+fun employeeOfficeArr(
+      office: Field<String?>
+): Field<Array<Long?>?> {
+    val f = EmployeeOfficeArr()
+    f.setOffice(office)
+
+    return f.asField()
+}
 
 /**
  * Call <code>sale_price</code>

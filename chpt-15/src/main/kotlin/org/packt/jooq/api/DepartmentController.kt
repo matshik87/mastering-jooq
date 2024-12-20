@@ -8,6 +8,7 @@ import org.packt.jooq.model.schema.tables.pojos.Department
 import org.packt.jooq.repository.department.DepartmentRepository
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 
@@ -36,4 +37,7 @@ class DepartmentController(private val repository: DepartmentRepository) {
 
     @GetMapping("filter")
     fun filterIt(): Unit = repository.aggregateDepartments()
+
+    @GetMapping("view/{deptId}")
+    fun view(@PathVariable deptId: Long): Unit = repository.viewTopicsByDepartment(deptId)
 }
