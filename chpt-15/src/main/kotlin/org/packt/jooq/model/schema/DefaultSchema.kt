@@ -7,6 +7,9 @@ package org.packt.jooq.model.schema
 import kotlin.collections.List
 
 import org.jooq.Catalog
+import org.jooq.Configuration
+import org.jooq.Field
+import org.jooq.Result
 import org.jooq.Sequence
 import org.jooq.Table
 import org.jooq.impl.SchemaImpl
@@ -40,11 +43,13 @@ import org.packt.jooq.model.schema.tables.Orderdetail
 import org.packt.jooq.model.schema.tables.Payment
 import org.packt.jooq.model.schema.tables.Product
 import org.packt.jooq.model.schema.tables.ProductMaster
+import org.packt.jooq.model.schema.tables.ProductOfProductLine
 import org.packt.jooq.model.schema.tables.Productline
 import org.packt.jooq.model.schema.tables.Sale
 import org.packt.jooq.model.schema.tables.SaleCopy
 import org.packt.jooq.model.schema.tables.TmpProduct
 import org.packt.jooq.model.schema.tables.Token
+import org.packt.jooq.model.schema.tables.records.ProductOfProductLineRecord
 
 
 /**
@@ -146,6 +151,39 @@ open class DefaultSchema : SchemaImpl("", DefaultCatalog.DEFAULT_CATALOG) {
     val PRODUCT_MASTER: ProductMaster get() = ProductMaster.PRODUCT_MASTER
 
     /**
+     * The table <code>product_of_product_line</code>.
+     */
+    val PRODUCT_OF_PRODUCT_LINE: ProductOfProductLine get() = ProductOfProductLine.PRODUCT_OF_PRODUCT_LINE
+
+    /**
+     * Call <code>product_of_product_line</code>.
+     */
+    fun PRODUCT_OF_PRODUCT_LINE(
+          configuration: Configuration
+        , pLineIn: String?
+    ): Result<ProductOfProductLineRecord> = configuration.dsl().selectFrom(org.packt.jooq.model.schema.tables.ProductOfProductLine.PRODUCT_OF_PRODUCT_LINE.call(
+          pLineIn
+    )).fetch()
+
+    /**
+     * Get <code>product_of_product_line</code> as a table.
+     */
+    fun PRODUCT_OF_PRODUCT_LINE(
+          pLineIn: String?
+    ): ProductOfProductLine = org.packt.jooq.model.schema.tables.ProductOfProductLine.PRODUCT_OF_PRODUCT_LINE.call(
+        pLineIn
+    )
+
+    /**
+     * Get <code>product_of_product_line</code> as a table.
+     */
+    fun PRODUCT_OF_PRODUCT_LINE(
+          pLineIn: Field<String?>
+    ): ProductOfProductLine = org.packt.jooq.model.schema.tables.ProductOfProductLine.PRODUCT_OF_PRODUCT_LINE.call(
+        pLineIn
+    )
+
+    /**
      * The table <code>productline</code>.
      */
     val PRODUCTLINE: Productline get() = Productline.PRODUCTLINE
@@ -206,6 +244,7 @@ open class DefaultSchema : SchemaImpl("", DefaultCatalog.DEFAULT_CATALOG) {
         Payment.PAYMENT,
         Product.PRODUCT,
         ProductMaster.PRODUCT_MASTER,
+        ProductOfProductLine.PRODUCT_OF_PRODUCT_LINE,
         Productline.PRODUCTLINE,
         Sale.SALE,
         SaleCopy.SALE_COPY,

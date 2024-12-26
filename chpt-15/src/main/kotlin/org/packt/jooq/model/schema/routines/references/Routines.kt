@@ -6,12 +6,15 @@ package org.packt.jooq.model.schema.routines.references
 
 import org.jooq.Configuration
 import org.jooq.Field
+import org.jooq.Result
 import org.packt.jooq.model.schema.routines.DepartmentTopicArr
 import org.packt.jooq.model.schema.routines.EmployeeOfficeArr
 import org.packt.jooq.model.schema.routines.EmployeeOfficeArrFun
 import org.packt.jooq.model.schema.routines.GetSalaryStat
 import org.packt.jooq.model.schema.routines.SalePrice
 import org.packt.jooq.model.schema.routines.UpdateMsrp
+import org.packt.jooq.model.schema.tables.ProductOfProductLine
+import org.packt.jooq.model.schema.tables.records.ProductOfProductLineRecord
 
 
 
@@ -234,3 +237,31 @@ fun updateMsrp(
 
     return f.asField()
 }
+
+/**
+ * Call <code>product_of_product_line</code>.
+ */
+fun productOfProductLine(
+      configuration: Configuration
+    , pLineIn: String?
+): Result<ProductOfProductLineRecord> = configuration.dsl().selectFrom(org.packt.jooq.model.schema.tables.ProductOfProductLine.PRODUCT_OF_PRODUCT_LINE.call(
+      pLineIn
+)).fetch()
+
+/**
+ * Get <code>product_of_product_line</code> as a table.
+ */
+fun productOfProductLine(
+      pLineIn: String?
+): ProductOfProductLine = org.packt.jooq.model.schema.tables.ProductOfProductLine.PRODUCT_OF_PRODUCT_LINE.call(
+    pLineIn
+)
+
+/**
+ * Get <code>product_of_product_line</code> as a table.
+ */
+fun productOfProductLine(
+      pLineIn: Field<String?>
+): ProductOfProductLine = org.packt.jooq.model.schema.tables.ProductOfProductLine.PRODUCT_OF_PRODUCT_LINE.call(
+    pLineIn
+)
