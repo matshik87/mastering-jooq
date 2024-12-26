@@ -9,6 +9,7 @@ import org.jooq.Field
 import org.packt.jooq.model.schema.routines.DepartmentTopicArr
 import org.packt.jooq.model.schema.routines.EmployeeOfficeArr
 import org.packt.jooq.model.schema.routines.EmployeeOfficeArrFun
+import org.packt.jooq.model.schema.routines.GetSalaryStat
 import org.packt.jooq.model.schema.routines.SalePrice
 import org.packt.jooq.model.schema.routines.UpdateMsrp
 
@@ -126,6 +127,18 @@ fun employeeOfficeArrFun(
     f.setOfficeId(officeId)
 
     return f.asField()
+}
+
+/**
+ * Call <code>get_salary_stat</code>
+ */
+fun getSalaryStat(
+      configuration: Configuration
+): GetSalaryStat {
+    val p = GetSalaryStat()
+
+    p.execute(configuration)
+    return p
 }
 
 /**
