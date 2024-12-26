@@ -19,10 +19,7 @@ import org.packt.jooq.model.schema.routines.references.updateMsrp
 import org.packt.jooq.model.schema.tables.pojos.Product
 import org.packt.jooq.model.schema.tables.pojos.Productline
 import org.packt.jooq.model.schema.tables.records.ProductRecord
-import org.packt.jooq.model.schema.tables.references.ORDERDETAIL
-import org.packt.jooq.model.schema.tables.references.PRODUCT
-import org.packt.jooq.model.schema.tables.references.PRODUCTLINE
-import org.packt.jooq.model.schema.tables.references.PRODUCT_MASTER
+import org.packt.jooq.model.schema.tables.references.*
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
@@ -664,5 +661,12 @@ class ProductRepositoryImpl(private val context: DSLContext) :
                 updateMsrp(PRODUCT.PRODUCT_ID, DSL.inline(debit)).coerce(BigDecimal::class.java).`as`("updated_msrp")
             ).from(PRODUCT).fetch()
         }.into(UpdatedProducts::class.java)
+    }
+
+    override fun getFunctionAsTable(productType: String): List<ProductAsTable> {
+        return context.transactionResult { transactional ->
+            DSL.using(transactional).selectFrom(PRODUCT_OF_PRODUCT_LINE.call(productType))
+                .fetch()
+        }.into(ProductAsTable::class.java)
     }
 }
