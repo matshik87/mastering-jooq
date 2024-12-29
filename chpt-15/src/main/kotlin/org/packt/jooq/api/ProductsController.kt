@@ -64,13 +64,13 @@ class ProductsController(val repository: ProductRepository) {
     fun getProductLineByCompositeKey1(
         @PathVariable productLine: String,
         @PathVariable productCode: Long
-    ): ProductLineRecord = repository.retrieveByCompositeKey(productLine, productCode)
+    ): ProductLineRecord = repository.retrieveByCompositeKey(ProductLines.fromString(productLine), productCode)
 
     @GetMapping("/line2/{productLine}/code/{productCode}")
     fun getProductLineByCompositeKey2(
         @PathVariable productLine: String,
         @PathVariable productCode: Long
-    ): ProductLineRecord = repository.retrieveByCompositeKey2(productLine, productCode)
+    ): ProductLineRecord = repository.retrieveByCompositeKey2(ProductLines.fromString(productLine), productCode)
 
     @GetMapping("page/1/{page}/{offset}")
     fun getBasicPage(@PathVariable page: Int, @PathVariable offset: Int): List<Product> {

@@ -18,8 +18,8 @@ interface ProductRepository {
     fun getFlattenProductLine(): List<FlatProductLine>
     fun getExtendedProductLineList(): List<ProductLine>
     fun getAggregatedProductLines(): List<AggregatedProductLines>
-    fun retrieveByCompositeKey(productLine: String, productCode: Long): ProductLineRecord
-    fun retrieveByCompositeKey2(productLine: String, productCode: Long): ProductLineRecord
+    fun retrieveByCompositeKey(productLine: ProductLines, productCode: Long): ProductLineRecord
+    fun retrieveByCompositeKey2(productLine: ProductLines, productCode: Long): ProductLineRecord
     fun basicPageIt(pageable: PageIt): List<Product>
     fun springPageIt(pageable: PageIt): List<Product>
     fun pageByKeySet(productId: Long, size: Int): List<Product>

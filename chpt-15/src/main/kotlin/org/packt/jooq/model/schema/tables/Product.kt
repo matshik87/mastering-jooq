@@ -22,6 +22,8 @@ import org.jooq.impl.DSL
 import org.jooq.impl.Internal
 import org.jooq.impl.SQLDataType
 import org.jooq.impl.TableImpl
+import org.packt.jooq.model.bindings.ProductLinesBinding
+import org.packt.jooq.model.product.ProductLines
 import org.packt.jooq.model.schema.DefaultSchema
 import org.packt.jooq.model.schema.keys.PRODUCT_PK
 import org.packt.jooq.model.schema.keys.PRODUCT__PRODUCT_PRODUCTLINE_FK
@@ -74,7 +76,7 @@ open class Product(
     /**
      * The column <code>product.product_line</code>.
      */
-    val PRODUCT_LINE: TableField<ProductRecord, String?> = createField(DSL.name("product_line"), SQLDataType.VARCHAR(50).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "")
+    val PRODUCT_LINE: TableField<ProductRecord, ProductLines?> = createField(DSL.name("product_line"), SQLDataType.VARCHAR(50).nullable(false).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "", ProductLinesBinding())
 
     /**
      * The column <code>product.code</code>.

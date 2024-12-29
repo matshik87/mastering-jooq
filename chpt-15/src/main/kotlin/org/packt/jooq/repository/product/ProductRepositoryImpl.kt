@@ -154,7 +154,7 @@ class ProductRepositoryImpl(private val context: DSLContext) :
             .fetchInto(AggregatedProductLines::class.java)
     }
 
-    override fun retrieveByCompositeKey(productLine: String, productCode: Long): ProductLineRecord {
+    override fun retrieveByCompositeKey(productLine: ProductLines, productCode: Long): ProductLineRecord {
         return context.transactionResult { transactional ->
             DSL.using(transactional).select(
                 PRODUCTLINE.PRODUCT_LINE, PRODUCTLINE.CODE, PRODUCTLINE.TEXT_DESCRIPTION,
@@ -167,7 +167,7 @@ class ProductRepositoryImpl(private val context: DSLContext) :
             .orElseThrow { ResourceNotFoundException("Could not find product line $productLine with code $productCode") }
     }
 
-    override fun retrieveByCompositeKey2(productLine: String, productCode: Long): ProductLineRecord {
+    override fun retrieveByCompositeKey2(productLine: ProductLines, productCode: Long): ProductLineRecord {
         return context.transactionResult { transactional ->
             DSL.using(transactional).select(
                 PRODUCTLINE.PRODUCT_LINE, PRODUCTLINE.CODE, PRODUCTLINE.TEXT_DESCRIPTION,
