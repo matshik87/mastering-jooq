@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <include file="db/changeSets/office-schema.sql" />
+    <include file="db/changeSets/populate-office-data.sql"/>
+    <include file="db/changeSets/employee_schema.sql"/>
+    <include file="db/changeSets/customer_schema.sql"/>
+    <include file="db/changeSets/order_schema.sql"/>
+    <include file="db/changeSets/customerdetails_table.sql"/>
+    <include file="db/changeSets/manager-table.sql"/>
+    <include file="db/changeSets/product_schema.sql"/>
+    <include file="db/changeSets/order_detail_schema.sql"/>
+    <include file="db/changeSets/payment_schema.sql"/>
+    <include file="db/changeSets/sale_schema.sql"/>
+    <include file="db/changeSets/office_has_manager_schema.sql"/>
+    <include file="db/changeSets/department_schema.sql"/>
+    <include file="db/changeSets/bank_transaction_schema.sql"/>
+    <include file="db/changeSets/token_schema.sql"/>
+    <include file="db/changeSets/batch_wars_schema.sql"/>
+    <include file="db/changeSets/views_schema.sql"/>
+    <include file="db/changeSets/sale_copy_schema.sql"/>
+    <include file="db/changeSets/employee_status-schema.sql"/>
+    <include file="db/changeSets/sale_price_function.sql"/>
+    <include file="db/changeSets/update_msrp_function.sql"/>
+    <include file="db/changeSets/department_topic_func.sql"/>
+    <include file="db/changeSets/emp_office_arr.sql"/>
+    <include file="db/changeSets/employee_office_fun.sql"/>
+    <include file="db/changeSets/get_salary_stat.sql"/>
+    <include file="db/changeSets/function-as-table.sql"/>
+    <include file="db/changeSets/product_non-nullable-product_line.sql"/>
+    <include file="db/changeSets/average_price_procedure.sql"/>
+</databaseChangeLog>
