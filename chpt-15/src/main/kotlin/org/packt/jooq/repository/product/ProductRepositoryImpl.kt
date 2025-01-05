@@ -14,6 +14,7 @@ import org.packt.jooq.model.product.ext.AggregatedProducts
 import org.packt.jooq.model.product.ext.ProductItem
 import org.packt.jooq.model.product.ext.ProductLine
 import org.packt.jooq.model.schema.routines.SalePrice
+import org.packt.jooq.model.schema.routines.references.getAvgPriceByProductLine
 import org.packt.jooq.model.schema.routines.references.salePrice
 import org.packt.jooq.model.schema.routines.references.updateMsrp
 import org.packt.jooq.model.schema.tables.pojos.Product
@@ -670,4 +671,16 @@ class ProductRepositoryImpl(private val context: DSLContext) :
         }.into(ProductAsTable::class.java)
     }
 
+    override fun getCosTam(): Unit {
+        val productLine = ProductLines.CLASSIC_CARS
+        context.transaction { transactional ->
+            DSL.using(transactional).select(PRODUCT.PRODUCT_ID, PRODUCT.PRODUCT_NAME, PRODUCT.BUY_PRICE)
+                .from(PRODUCT)
+                .where(PRODUCT.BUY_PRICE.coerce(BigDecimal::class.java)
+                    .gt(getAvgPriceByProductLine(context.configuration(), productLine.description))
+                    .and(PRODUCT.PRODUCT_LINE.eq(productLine))
+                ).fetch()
+                .forEach { logger.info("Result: ${it}") }
+        }
+    }
 }
