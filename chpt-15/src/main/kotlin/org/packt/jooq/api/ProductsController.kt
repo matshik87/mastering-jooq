@@ -165,5 +165,5 @@ class ProductsController(val repository: ProductRepository) {
     fun updateMsrp(@PathVariable debit: Int): List<UpdatedProducts> = repository.overrideMsrps(debit)
 
     @GetMapping("asTable/{productType}")
-    fun getAsTable(@PathVariable productType: String): List<ProductAsTable> = repository.getFunctionAsTable(productType)
+    fun getAsTable(@PathVariable productType: String): List<ProductAsTable> = repository.getFunctionAsTable(ProductLines.fromString(productType))
 }

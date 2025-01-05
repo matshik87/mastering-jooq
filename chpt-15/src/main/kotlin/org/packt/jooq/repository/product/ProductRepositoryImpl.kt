@@ -663,10 +663,11 @@ class ProductRepositoryImpl(private val context: DSLContext) :
         }.into(UpdatedProducts::class.java)
     }
 
-    override fun getFunctionAsTable(productType: String): List<ProductAsTable> {
+    override fun getFunctionAsTable(productType: ProductLines): List<ProductAsTable> {
         return context.transactionResult { transactional ->
-            DSL.using(transactional).selectFrom(PRODUCT_OF_PRODUCT_LINE.call(productType))
+            DSL.using(transactional).selectFrom(PRODUCT_OF_PRODUCT_LINE.call(productType.description))
                 .fetch()
         }.into(ProductAsTable::class.java)
     }
+
 }
