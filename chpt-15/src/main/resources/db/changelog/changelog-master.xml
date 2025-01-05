@@ -31,4 +31,5 @@ http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
     <include file="db/changeSets/get_salary_stat.sql"/>
     <include file="db/changeSets/function-as-table.sql"/>
     <include file="db/changeSets/product_non-nullable-product_line.sql"/>
+    <include file="db/changeSets/average_price_procedure.sql"/>
 </databaseChangeLog>

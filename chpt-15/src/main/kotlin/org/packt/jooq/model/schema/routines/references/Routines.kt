@@ -4,12 +4,15 @@
 package org.packt.jooq.model.schema.routines.references
 
 
+import java.math.BigDecimal
+
 import org.jooq.Configuration
 import org.jooq.Field
 import org.jooq.Result
 import org.packt.jooq.model.schema.routines.DepartmentTopicArr
 import org.packt.jooq.model.schema.routines.EmployeeOfficeArr
 import org.packt.jooq.model.schema.routines.EmployeeOfficeArrFun
+import org.packt.jooq.model.schema.routines.GetAvgPriceByProductLine
 import org.packt.jooq.model.schema.routines.GetSalaryStat
 import org.packt.jooq.model.schema.routines.SalePrice
 import org.packt.jooq.model.schema.routines.UpdateMsrp
@@ -130,6 +133,20 @@ fun employeeOfficeArrFun(
     f.setOfficeId(officeId)
 
     return f.asField()
+}
+
+/**
+ * Call <code>get_avg_price_by_product_line</code>
+ */
+fun getAvgPriceByProductLine(
+      configuration: Configuration
+    , pl: String?
+): BigDecimal? {
+    val p = GetAvgPriceByProductLine()
+    p.setPl(pl)
+
+    p.execute(configuration)
+    return p.getAverage()
 }
 
 /**
